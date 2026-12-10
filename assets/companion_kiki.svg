@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Pieghetta origami fox-spirit companion">
+  <defs>
+    <radialGradient id="bgWash" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="68%" stop-color="#FAF2E4"/>
+      <stop offset="100%" stop-color="#F2E4CC"/>
+    </radialGradient>
+    <linearGradient id="earCoral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EE9374"/>
+      <stop offset="100%" stop-color="#D46A4D"/>
+    </linearGradient>
+    <linearGradient id="earInner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE4D4"/>
+      <stop offset="100%" stop-color="#F4C7AE"/>
+    </linearGradient>
+    <linearGradient id="faceLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#F6E9D5"/>
+    </linearGradient>
+    <linearGradient id="tealScarf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3BA99D"/>
+      <stop offset="100%" stop-color="#22776E"/>
+    </linearGradient>
+    <filter id="origamiDrop" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#6B4D35" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="96" fill="url(#bgWash)"/>
+
+  <!-- Warm bokeh & delicate paper stars -->
+  <circle cx="96" cy="128" r="24" fill="#FFE7AE" opacity="0.48"/>
+  <circle cx="420" cy="142" r="18" fill="#BCE3DD" opacity="0.52"/>
+  <circle cx="105" cy="390" r="14" fill="#FAD2C2" opacity="0.55"/>
+  <path d="M402,350 L408,364 L422,370 L408,376 L402,390 L396,376 L382,370 L396,364 Z" fill="#E7B24B" opacity="0.72"/>
+  <path d="M108,195 L112,205 L122,209 L112,213 L108,223 L104,213 L94,209 L104,205 Z" fill="#2A8C82" opacity="0.55"/>
+
+  <!-- Character Group -->
+  <g filter="url(#origamiDrop)">
+    <!-- Fluffy folded origami tail behind -->
+    <polygon points="348,378 446,320 426,412 355,428" fill="url(#earCoral)"/>
+    <polygon points="446,320 412,352 426,412" fill="#FFFDF8"/>
+    <polygon points="348,378 412,352 355,428" fill="#C96144" opacity="0.25"/>
+
+    <!-- Body (folded paper kimono/cloak) -->
+    <polygon points="175,342 337,342 365,452 147,452" fill="#FFFBF3"/>
+    <polygon points="256,342 337,342 365,452 256,452" fill="#F2E2CC" opacity="0.65"/>
+
+    <!-- Teal painter ribbon scarf -->
+    <polygon points="172,332 340,332 325,374 187,374" fill="url(#tealScarf)"/>
+    <polygon points="278,365 322,360 342,432 292,424" fill="#2E968B"/>
+    <polygon points="244,368 272,368 265,436 232,426" fill="#22776E"/>
+    <!-- Gold origami star pin -->
+    <polygon points="256,345 266,356 256,368 246,356" fill="#F6C453"/>
+
+    <!-- Left & Right Folded Fox Ears -->
+    <polygon points="145,232 122,74 228,156" fill="url(#earCoral)"/>
+    <polygon points="145,232 122,74 184,186" fill="#C85D41" opacity="0.35"/>
+    <polygon points="150,210 135,104 205,165" fill="url(#earInner)"/>
+
+    <polygon points="367,232 390,74 284,156" fill="url(#earCoral)"/>
+    <polygon points="367,232 390,74 328,186" fill="#F0A286" opacity="0.35"/>
+    <polygon points="362,210 377,104 307,165" fill="url(#earInner)"/>
+
+    <!-- Head Crown Facets (Origami Fox Face) -->
+    <polygon points="135,232 184,142 256,132 328,142 377,232 348,318 256,348 164,318" fill="url(#faceLight)"/>
+    <!-- Subtle warm coral forehead cap & fold shadow -->
+    <polygon points="184,142 256,132 328,142 288,184 256,174 224,184" fill="#EB8B6D"/>
+    <polygon points="256,132 328,142 377,232 348,318 256,348" fill="#E8D3B8" opacity="0.22"/>
+    <polygon points="135,232 164,318 256,348 212,282" fill="#FFFDF9" opacity="0.6"/>
+
+    <!-- Soft watercolor cheeks -->
+    <ellipse cx="182" cy="276" rx="22" ry="13" fill="#F29F8A" opacity="0.48"/>
+    <ellipse cx="330" cy="276" rx="22" ry="13" fill="#F29F8A" opacity="0.48"/>
+
+    <!-- Expressive Anime Eyes -->
+    <g>
+      <ellipse cx="206" cy="242" rx="18" ry="22" fill="#2C2523"/>
+      <circle cx="200" cy="233" r="6.5" fill="#FFFFFF"/>
+      <circle cx="212" cy="250" r="3" fill="#FFFFFF" opacity="0.9"/>
+      <ellipse cx="306" cy="242" rx="18" ry="22" fill="#2C2523"/>
+      <circle cx="300" cy="233" r="6.5" fill="#FFFFFF"/>
+      <circle cx="312" cy="250" r="3" fill="#FFFFFF" opacity="0.9"/>
+    </g>
+    <!-- Gentle brows -->
+    <path d="M188,208 Q206,201 220,209" fill="none" stroke="#8C5E48" stroke-width="4" stroke-linecap="round"/>
+    <path d="M292,209 Q306,201 324,208" fill="none" stroke="#8C5E48" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Tiny nose & warm smile -->
+    <polygon points="248,274 264,274 256,284" fill="#3B2E2A"/>
+    <path d="M238,294 Q247,304 256,294 Q265,304 274,294" fill="none" stroke="#5E463B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

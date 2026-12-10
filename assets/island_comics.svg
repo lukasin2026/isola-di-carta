@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Piazza dei Fumetti sunlit Italian school courtyard and comic terrace">
+  <defs>
+    <linearGradient id="cSky" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#DDF0EE"/>
+      <stop offset="60%" stop-color="#FAF0DB"/>
+      <stop offset="100%" stop-color="#FFE4C9"/>
+    </linearGradient>
+    <linearGradient id="cWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF7E7"/>
+      <stop offset="100%" stop-color="#F2DEC1"/>
+    </linearGradient>
+    <linearGradient id="cArch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E79679"/>
+      <stop offset="100%" stop-color="#CE7254"/>
+    </linearGradient>
+    <filter id="cShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#694B36" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#cSky)"/>
+  <!-- Sunbeams -->
+  <polygon points="560,0 790,0 440,600 220,600" fill="#FFFDF1" opacity="0.32"/>
+
+  <!-- Pastel Courtyard Loggia Arches -->
+  <rect x="45" y="135" width="710" height="305" rx="18" fill="url(#cWall)" filter="url(#cShadow)"/>
+  <polygon points="28,138 400,64 772,138" fill="url(#cArch)"/>
+  <!-- Three arched doorways overlooking sunlit garden -->
+  <path d="M105,440 L105,230 A70,70 0 0 1 245,230 L245,440 Z" fill="#BCE3DD"/>
+  <path d="M330,440 L330,220 A70,70 0 0 1 470,220 L470,440 Z" fill="#D5ECEA"/>
+  <path d="M555,440 L555,230 A70,70 0 0 1 695,230 L695,440 Z" fill="#BCE3DD"/>
+  <!-- Courtyard floor -->
+  <rect x="0" y="438" width="800" height="162" fill="#F2DEC3"/>
+  <path d="M0,470 L800,470 M0,520 L800,520 M160,438 L120,600 M380,438 L370,600 M610,438 L640,600" stroke="#DFC4A0" stroke-width="2" opacity="0.6"/>
+
+  <!-- Potted Italian Lemon Tree -->
+  <g filter="url(#cShadow)">
+    <polygon points="105,400 155,400 146,456 114,456" fill="#D97B5D"/>
+    <rect x="126" y="345" width="8" height="58" fill="#7D563B"/>
+    <circle cx="130" cy="312" r="46" fill="#73AC76"/>
+    <circle cx="102" cy="328" r="30" fill="#5D9863"/>
+    <circle cx="158" cy="328" r="28" fill="#81B883"/>
+    <circle cx="112" cy="306" r="7" fill="#F8D85D"/>
+    <circle cx="145" cy="296" r="7" fill="#F8D85D"/>
+    <circle cx="136" cy="332" r="7" fill="#F8D85D"/>
+  </g>
+
+  <!-- Cafe Terrace Table with Open Illustrated Comic Sketchbook -->
+  <g filter="url(#cShadow)">
+    <ellipse cx="425" cy="465" rx="158" ry="42" fill="#FFF9EE"/>
+    <ellipse cx="425" cy="472" rx="154" ry="38" fill="#E3C49E" opacity="0.45"/>
+    <rect x="415" y="498" width="20" height="84" fill="#9D7354"/>
+    <!-- Open Comic Book -->
+    <polygon points="342,442 426,435 432,478 336,482" fill="#FFFDF9" stroke="#D7C3A5" stroke-width="2"/>
+    <polygon points="426,435 510,442 518,482 432,478" fill="#F6EBDC" stroke="#D7C3A5" stroke-width="2"/>
+    <!-- Mini comic frames drawn on pages -->
+    <rect x="355" y="447" width="26" height="16" rx="2" fill="#F5BCA8"/>
+    <rect x="387" y="445" width="28" height="16" rx="2" fill="#A6DDD7"/>
+    <rect x="352" y="466" width="64" height="10" rx="2" fill="#F5DF9D"/>
+    <rect x="442" y="445" width="56" height="28" rx="3" fill="#BCE3DD"/>
+    <!-- Colored pencils beside book -->
+    <rect x="524" y="454" width="44" height="7" rx="3" transform="rotate(-14 524 454)" fill="#DF7A5E"/>
+    <rect x="528" y="468" width="42" height="7" rx="3" transform="rotate(8 528 468)" fill="#2A8C82"/>
+  </g>
+
+  <!-- Floating Origami Speech Bubble Clouds & Paper Sparrows -->
+  <g filter="url(#cShadow)">
+    <path d="M245,180 Q245,148 286,148 L368,148 Q405,148 405,180 Q405,212 368,212 L315,212 L292,232 L296,212 L286,212 Q245,212 245,180 Z" fill="#FFFDF8"/>
+    <circle cx="302" cy="180" r="6" fill="#2A8C82"/>
+    <circle cx="326" cy="180" r="6" fill="#E7B24B"/>
+    <circle cx="350" cy="180" r="6" fill="#DF7A5E"/>
+
+    <path d="M448,145 Q448,118 484,118 L556,118 Q590,118 590,145 Q590,172 556,172 L538,172 L546,192 L516,172 L484,172 Q448,172 448,145 Z" fill="#FFF9EC"/>
+    <path d="M490,145 Q518,132 548,145" fill="none" stroke="#2A8C82" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Origami Sparrow 1 perched on left bubble -->
+    <g transform="translate(272, 118)">
+      <polygon points="0,24 22,6 40,24 18,32" fill="#DF7A5E"/>
+      <polygon points="22,6 40,24 28,36" fill="#F3A68E"/>
+      <polygon points="40,24 52,16 44,28" fill="#E7B24B"/>
+    </g>
+    <!-- Origami Sparrow 2 perched on right bubble -->
+    <g transform="translate(532, 92)">
+      <polygon points="0,24 18,8 36,24 14,30" fill="#2A8C82"/>
+      <polygon points="18,8 36,24 24,34" fill="#6BC4BA"/>
+    </g>
+  </g>
+</svg>

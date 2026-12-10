@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Faro delle Storie e dei Numeri pastel seaside lighthouse">
+  <defs>
+    <linearGradient id="lSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CEE9EB"/>
+      <stop offset="55%" stop-color="#F6ECD5"/>
+      <stop offset="100%" stop-color="#FCE1C7"/>
+    </linearGradient>
+    <linearGradient id="lSea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5DBAB2"/>
+      <stop offset="100%" stop-color="#277973"/>
+    </linearGradient>
+    <radialGradient id="lBeam" cx="0.38" cy="0.26" r="0.65">
+      <stop offset="0%" stop-color="#FFF2AE" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#FFF2AE" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#274E4A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#lSky)"/>
+  <!-- Light Beam from Lantern -->
+  <polygon points="300,152 800,45 800,315" fill="url(#lBeam)"/>
+
+  <!-- Golden Compass Star in Sky -->
+  <g transform="translate(640, 128)" filter="url(#lShadow)">
+    <polygon points="0,-40 10,-10 40,0 10,10 0,40 -10,10 -40,0 -10,-10" fill="#FFE082"/>
+    <circle cx="0" cy="0" r="10" fill="#FFFDF4"/>
+  </g>
+
+  <!-- Calm Layered Turquoise Sea -->
+  <rect x="0" y="380" width="800" height="220" fill="url(#lSea)"/>
+  <path d="M0,418 Q120,400 240,418 T480,418 T720,418 T820,418" fill="none" stroke="#B6EBE5" stroke-width="4" opacity="0.7"/>
+  <path d="M-40,475 Q110,458 260,475 T560,475 T840,475" fill="none" stroke="#96DFD7" stroke-width="4" opacity="0.6"/>
+  <path d="M0,535 Q160,518 320,535 T640,535 T820,535" fill="none" stroke="#B6EBE5" stroke-width="3" opacity="0.5"/>
+
+  <!-- Grassy Paper-Craft Cliff on Left -->
+  <g filter="url(#lShadow)">
+    <polygon points="0,350 405,392 330,600 0,600" fill="#C49A74"/>
+    <path d="M0,335 Q195,305 408,392 Q250,415 0,405 Z" fill="#7AB887"/>
+    <path d="M0,322 Q160,296 340,368 Q180,382 0,375 Z" fill="#90C99B"/>
+  </g>
+
+  <!-- Coral & Cream Striped Seaside Lighthouse -->
+  <g filter="url(#lShadow)">
+    <!-- Base cottage -->
+    <rect x="176" y="302" width="112" height="58" rx="6" fill="#FFF8EB"/>
+    <polygon points="166,304 232,265 298,304" fill="#2A8C82"/>
+    <!-- Tower -->
+    <polygon points="244,352 338,352 322,175 260,175" fill="#FFFDF8"/>
+    <polygon points="249,310 333,310 329,272 253,272" fill="#DF7A5E"/>
+    <polygon points="256,232 326,232 323,196 259,196" fill="#DF7A5E"/>
+    <!-- Gallery & Lantern Room -->
+    <rect x="252" y="168" width="78" height="12" rx="4" fill="#2A8C82"/>
+    <rect x="266" y="128" width="50" height="40" fill="#FFE68C"/>
+    <polygon points="256,130 291,92 326,130" fill="#2A8C82"/>
+    <circle cx="291" cy="148" r="14" fill="#FFFDF4"/>
+  </g>
+
+  <!-- Three Origami Sailboats Gliding on Turquoise Sea -->
+  <g filter="url(#lShadow)">
+    <g transform="translate(470, 405)">
+      <polygon points="0,34 94,34 78,56 16,56" fill="#FFFDF8"/>
+      <polygon points="18,34 46,-18 76,34" fill="#DF7A5E"/>
+      <polygon points="46,-18 76,34 46,34" fill="#F29E84"/>
+    </g>
+    <g transform="translate(615, 452) scale(0.84)">
+      <polygon points="0,34 94,34 78,56 16,56" fill="#FFFDF8"/>
+      <polygon points="18,34 46,-18 76,34" fill="#E7B24B"/>
+      <polygon points="46,-18 76,34 46,34" fill="#F5D07E"/>
+    </g>
+    <g transform="translate(380, 495) scale(0.72)">
+      <polygon points="0,34 94,34 78,56 16,56" fill="#FFFDF8"/>
+      <polygon points="18,34 46,-18 76,34" fill="#2A8C82"/>
+    </g>
+  </g>
+</svg>

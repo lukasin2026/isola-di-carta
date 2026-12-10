@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Atelier delle Parole artist studio with origami and watercolors">
+  <defs>
+    <linearGradient id="aSky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D7ECEC"/>
+      <stop offset="100%" stop-color="#FAF0DA"/>
+    </linearGradient>
+    <linearGradient id="aDesk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E7C69E"/>
+      <stop offset="100%" stop-color="#CCA073"/>
+    </linearGradient>
+    <filter id="aShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#5E432C" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <!-- Studio Cream Wall & Sunlit Window Overlooking Sea -->
+  <rect width="800" height="600" fill="#FAF2E4"/>
+  <rect x="220" y="48" width="360" height="295" rx="16" fill="url(#aSky)" stroke="#D9B993" stroke-width="14"/>
+  <!-- Sea horizon inside window -->
+  <rect x="227" y="255" width="346" height="82" fill="#77CAC2"/>
+  <path d="M227,276 Q320,264 410,276 T573,276" fill="none" stroke="#E0FAF7" stroke-width="3" opacity="0.7"/>
+  <!-- Window mullions -->
+  <line x1="400" y1="48" x2="400" y2="343" stroke="#E7CCA7" stroke-width="10"/>
+  <line x1="220" y1="196" x2="580" y2="196" stroke="#E7CCA7" stroke-width="10"/>
+
+  <!-- Warm Sunbeam Wash -->
+  <polygon points="220,343 580,343 720,600 80,600" fill="#FFFDF2" opacity="0.35"/>
+
+  <!-- Wooden Artist Desk -->
+  <polygon points="0,375 800,375 800,600 0,600" fill="url(#aDesk)"/>
+  <rect x="0" y="375" width="800" height="14" fill="#F2D7B4"/>
+
+  <!-- Ceramic Jar of Paintbrushes -->
+  <g filter="url(#aShadow)">
+    <rect x="120" y="295" width="64" height="92" rx="12" fill="#FFFDF8"/>
+    <path d="M120,335 Q152,348 184,335" fill="none" stroke="#2A8C82" stroke-width="8"/>
+    <line x1="138" y1="295" x2="122" y2="218" stroke="#A66B47" stroke-width="8" stroke-linecap="round"/>
+    <polygon points="118,220 126,216 116,196" fill="#DF7A5E"/>
+    <line x1="154" y1="295" x2="156" y2="205" stroke="#8C593B" stroke-width="9" stroke-linecap="round"/>
+    <polygon points="151,206 161,206 156,184" fill="#2A8C82"/>
+    <line x1="168" y1="295" x2="188" y2="225" stroke="#B67C56" stroke-width="7" stroke-linecap="round"/>
+    <polygon points="184,226 192,228 196,208" fill="#E7B24B"/>
+  </g>
+
+  <!-- Watercolor Palette -->
+  <g filter="url(#aShadow)">
+    <ellipse cx="242" cy="485" rx="92" ry="52" fill="#FFFDF8"/>
+    <circle cx="205" cy="465" r="14" fill="#DF7A5E"/>
+    <circle cx="244" cy="454" r="14" fill="#E7B24B"/>
+    <circle cx="282" cy="468" r="14" fill="#2A8C82"/>
+    <circle cx="268" cy="502" r="14" fill="#639CD9"/>
+    <circle cx="195" cy="502" r="12" fill="#F2E2CC"/>
+  </g>
+
+  <!-- Large Folded Origami Crane & Boat on Desk -->
+  <g filter="url(#aShadow)">
+    <!-- Folded Crane -->
+    <g transform="translate(365, 345)">
+      <polygon points="10,75 82,22 135,75 68,95" fill="#FFFDF8"/>
+      <polygon points="82,22 135,75 94,124 68,95" fill="#F4DFC7"/>
+      <polygon points="135,75 186,32 162,78" fill="#FFFDF8"/>
+      <polygon points="10,75 -26,42 -8,86" fill="#DF7A5E"/>
+      <polygon points="68,95 94,124 52,126" fill="#E5C8A6"/>
+    </g>
+    <!-- Folded Boat -->
+    <g transform="translate(565, 428)">
+      <polygon points="0,42 125,42 104,76 22,76" fill="#2A8C82"/>
+      <polygon points="28,42 62,0 96,42" fill="#FFFDF8"/>
+      <polygon points="62,0 96,42 62,42" fill="#D5ECEA"/>
+    </g>
+  </g>
+
+  <!-- Floating Illustrated Story Cards -->
+  <g filter="url(#aShadow)">
+    <g transform="translate(570, 185) rotate(8)">
+      <rect width="102" height="128" rx="12" fill="#FFFDF8"/>
+      <rect x="14" y="16" width="74" height="58" rx="8" fill="#FCECE7"/>
+      <circle cx="51" cy="45" r="18" fill="#DF7A5E"/>
+      <rect x="18" y="88" width="66" height="8" rx="4" fill="#C9BCA8"/>
+      <rect x="26" y="104" width="50" height="8" rx="4" fill="#DFD4C4"/>
+    </g>
+    <g transform="translate(115, 92) rotate(-10)">
+      <rect width="92" height="114" rx="12" fill="#FFFDF8"/>
+      <rect x="12" y="14" width="68" height="52" rx="8" fill="#E3F3F0"/>
+      <polygon points="46,24 64,54 28,54" fill="#2A8C82"/>
+      <rect x="18" y="78" width="56" height="8" rx="4" fill="#C9BCA8"/>
+    </g>
+  </g>
+</svg>
