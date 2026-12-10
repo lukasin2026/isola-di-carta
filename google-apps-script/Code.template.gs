@@ -459,9 +459,9 @@ function dailyProgressCheck() {
   }
 }
 
-function maybeSendPostPlayReport_(fromClientEnd, reasonLabel) {
-  const lock = LockService.getScriptLock();
-  if (!lock.tryLock(10000)) return false;
+function maybeSendPostPlayReport_(fromClientEnd, reasonLabel, alreadyLocked) {
+  const lock = alreadyLocked ? null : LockService.getScriptLock();
+  if (lock && !lock.tryLock(10000)) return false;
   try {
     const props = PropertiesService.getScriptProperties();
     const ss = ensureSheet_();
@@ -487,7 +487,7 @@ function maybeSendPostPlayReport_(fromClientEnd, reasonLabel) {
     });
     return true;
   } finally {
-    lock.releaseLock();
+    if (lock) lock.releaseLock();
   }
 }
 
@@ -877,7 +877,7 @@ function doPost(e) {
       let emailSent = false;
       if (payload.triggerEmailNow === true && eventName === 'session_ended' && questsInSession > 0) {
         try {
-          emailSent = maybeSendPostPlayReport_(true, '检测到羽墨游玩结束（静置自动汇总）');
+          emailSent = maybeSendPostPlayReport_(true, '检测到羽墨游玩结束（静置自动汇总）', true);
         } catch (mailErr) {
           Logger.log('Email error on session_ended: ' + mailErr);
         }
@@ -1608,6 +1608,9 @@ function generateAndSendChineseReport_(opts) {
     props.setProperty(PROP_LAST_REPORTED_SIG, latestSig);
   }
   props.setProperty(PROP_PENDING_REPORT, 'false');
+  if (progress.over80Pct) {
+    props.setProperty(PROP_LAST_80_ALERT_TOTAL, String(progress.totalQuests));
+  }
 
   return {
     ok: true,
