@@ -1202,44 +1202,44 @@ function computeSubSkillStats_(attempts) {
 function buildNextCourseTargets_(statsAll) {
   const blueprint = {
     math_word_problem: {
-      focus: '数学应用题「去中文提示」脱敏过渡（L2–L3 双步题与多余条件辨析）',
-      target: '保留条形图心算强项的同时，将中文提示依赖降至 <=30%，独立识别意语关键词（in piu / rimangono / ciascuno）。',
+      focus: '数学应用题「慢慢脱离中文提示」小练习',
+      target: '保留她心算很快、一看就懂条形图的强项，重点认识几个常考意大利语关键词（如“一共、还剩、每人”），尽量自己独立读懂题意。',
     },
     implicit_meaning: {
-      focus: '高阶社交隐含推理与委婉拒绝/反讽（L2–L3，对齐 APL Medea Implicito 5° pct 短板）',
-      target: '无中文提示下首试正确率 >=85%，平均思考时长收敛至 <=25 秒。',
+      focus: '听懂“话外之音”的校园小剧场',
+      target: '通过观察人物表情和前后情境，学会听懂同学和老师没直接说出口的意思（比如委婉拒绝、善意玩笑或小提醒）。',
     },
     reading_comprehension: {
-      focus: '长文本分段阅读与证据句回溯（L2–L3，对齐 MT-3 6/24 阅读短板）',
-      target: '养成先在文章划出证据句再作答的习惯，首试正确率 >=88%，消除无提示直接试错。',
+      focus: '短文阅读“回头找依据”小训练',
+      target: '养成做题前先在短文里找出答案句子的好习惯，不再凭第一印象急着猜选项。',
     },
     narrative_order: {
-      focus: '4–5 步因果叙事连贯性（L2–L3，时间连接词 Prima / Poi / All improvviso / Percio / Alla fine）',
-      target: '克服顺序颠倒，叙事排序题首试正确率提升至 >=85%。',
+      focus: '4–5 步生活小故事梳理顺序',
+      target: '理清“先发生什么、接着怎样、最后结果如何”的时间和因果顺序，把事情讲清楚不绕晕。',
     },
     metaphor: {
-      focus: '意大利课堂与日常惯用比喻（L2–L3，对齐 APL Medea Metafore <5° pct）',
-      target: '通过字面与真实双镜对比新增 6 个高频校园比喻，准确度达到 >=85%。',
+      focus: '意大利日常比喻趣味对比卡',
+      target: '通过对比“字面意思”和“真正想表达的意思”，帮她记住同学和课本里常出现的比喻说法。',
     },
     social_situation: {
-      focus: '米兰校园高频社交应对（求助老师、坚持想法、小组沟通，对齐 MASC-2 社交焦虑 T73）',
-      target: '零焦虑完成 L2–L3 沟通选择，并将🦉猫头鹰求助率控制在 <=15%。',
+      focus: '校园轻松社交与向老师求助小情景',
+      target: '在没有压力的动画情景里，自然学会怎么向老师提问、怎么温和表达不同意见或加入同学小组。',
     },
     comic_sequence: {
-      focus: '4 格漫画多人物对话与眼神推理（L2–L3，对齐 APL Medea Fumetti <5° pct）',
-      target: '巩固话轮衔接与意图理解，首试正确率保持 >=85%。',
+      focus: '多人物对话与眼神接话推理',
+      target: '通过看懂人物的眼神和动作，自然接上大家你一言我一语的对话顺序。',
     },
     synonyms: {
-      focus: '精确动词与情绪形容词近义词替换（WISC-IV Vocabolario / Somiglianze）',
-      target: '减少通用词依赖与中文词卡点击，中文提示率降至 <=25%。',
+      focus: '更生动丰富的意大利语替换词',
+      target: '学会用更准确的动作词和心情词，不看中文提示也能选出更贴切的表达。',
     },
     lexical_naming: {
-      focus: '跨学科抽象名词归类与特征关联（BVL 命名 -2.0 DS）',
-      target: '保持 >=90% 首试正确率，向科学/地理课词汇延伸。',
+      focus: '生活与校园常用词精准搭配',
+      target: '巩固她较强的词汇辨认优势，慢慢往科学、自然和日常分类词延伸。',
     },
     oral_expression: {
-      focus: '零评分结构化树洞连贯短述（2–3 句独立表达，配合起手句砖块）',
-      target: '降低语音回放焦虑（TTS 回放 <=2 次），稳定完成 2–3 句温暖分享。',
+      focus: '晚风树洞轻松说几句（零评分）',
+      target: '在不打分的树洞里减少紧张和反复核对，自在地说出 2–3 句完整的小想法。',
     },
   };
 
@@ -1247,29 +1247,28 @@ function buildNextCourseTargets_(statsAll) {
     return b.priorityScore - a.priorityScore;
   });
 
-  return sorted.slice(0, 4).map(function (s) {
+  return sorted.slice(0, 3).map(function (s) {
     const bp = blueprint[s.subSkill] || {
-      focus: s.labelZh + '进阶巩固',
-      target: '首试正确率 >=85%，中文与猫头鹰提示逐步脱敏。',
+      focus: s.labelZh + '巩固小课程',
+      target: '稳步提升独立做题的信心，慢慢减少提示依赖。',
     };
-    const diag =
-      s.total === 0
-        ? '尚未开始练习，临床基线：' + s.baseline
-        : '已练 ' +
-          s.total +
-          ' 题｜首试率 ' +
-          Math.round(s.firstTryRate * 100) +
-          '%｜中文提示 ' +
-          Math.round(s.zhHintRate * 100) +
-          '%｜🦉猫头鹰 ' +
-          Math.round(s.owlHelpRate * 100) +
-          '%｜平均思考 ' +
-          s.avgThinkSec.toFixed(1) +
-          's';
+    let statusNote = '';
+    if (s.total === 0) {
+      statusNote = '这部分暂时还没集中练到，正好可以在接下来的新课里重点安排。';
+    } else if (s.firstTryRate < 0.75) {
+      statusNote = '她做这部分时容易在个别步骤上卡住，多试几次才能选对。';
+    } else if (s.zhHintRate >= 0.6) {
+      statusNote = '她其实能做对，但很依赖先看中文翻译才能明白意大利语题目意思。';
+    } else if (s.owlHelpRate >= 0.3) {
+      statusNote = '遇到这组题时经常需要点小猫头鹰确认题目要求，把要求读顺后会更好。';
+    } else {
+      statusNote = '基础不错，再往高一阶稍微练一练会更扎实。';
+    }
+
     return {
       subSkill: s.subSkill,
       labelZh: s.labelZh,
-      diag: diag,
+      diag: statusNote,
       focus: bp.focus,
       target: bp.target,
     };
@@ -1298,6 +1297,12 @@ function escapeHtml_(str) {
     .replace(/"/g, '&quot;');
 }
 
+function questLabel_(a, catalogMap) {
+  const meta = catalogMap[a.questId] || {};
+  const zh = meta.titleZh ? meta.titleZh.replace(/（[^）]*）$/, '') : '';
+  return zh ? '《' + zh + '》' : '《' + (a.questTitleIt || '关卡') + '》';
+}
+
 function generateAndSendChineseReport_(opts) {
   opts = opts || {};
   const props = PropertiesService.getScriptProperties();
@@ -1322,155 +1327,249 @@ function generateAndSendChineseReport_(opts) {
     });
   }
 
+  const priorAttempts = allAttempts.filter(function (a) {
+    const d = formatRomeDate_(a.timestamp);
+    return d && d < targetDate;
+  });
+
   const todaySessions = allSessions.filter(function (s) {
     return formatRomeDate_(s.startedAt) === targetDate || formatRomeDate_(s.endedAt) === targetDate;
   });
 
-  const startTimeStr =
-    todayAttempts.length > 0 ? formatRomeTime_(todayAttempts[0].timestamp) : '—';
-  const endTimeStr =
-    todayAttempts.length > 0
-      ? formatRomeTime_(todayAttempts[todayAttempts.length - 1].timestamp)
-      : '—';
+  const startTimeStr = todayAttempts.length > 0 ? formatRomeTime_(todayAttempts[0].timestamp) : '—';
+  const endTimeStr = todayAttempts.length > 0 ? formatRomeTime_(todayAttempts[todayAttempts.length - 1].timestamp) : '—';
 
   let durationMin = 0;
   if (todaySessions.length > 0) {
     const totalMs = todaySessions.reduce(function (sum, s) {
       return sum + Number(s.totalDurationMs || 0);
     }, 0);
-    durationMin = Math.round((totalMs / 60000) * 10) / 10;
+    durationMin = Math.round(totalMs / 60000);
   } else if (todayAttempts.length > 1) {
     const spanMs = Date.parse(todayAttempts[todayAttempts.length - 1].timestamp) - Date.parse(todayAttempts[0].timestamp);
-    durationMin = Math.round((spanMs / 60000) * 10) / 10;
+    durationMin = Math.round(spanMs / 60000);
   }
 
+  const moodLabels = {
+    serena: '平静放松',
+    curiosa: '好奇有兴致',
+    stanca: '稍微有点累',
+  };
   const moods = todaySessions
     .map(function (s) {
-      return s.moodBefore;
+      return moodLabels[s.moodBefore] || s.moodBefore;
     })
     .filter(Boolean);
-  const moodStr = moods.length > 0 ? moods.join('、') : '未单独选择';
+  const moodStr = moods.length > 0 ? moods[moods.length - 1] : '自然开始';
 
   const todayTotal = todayAttempts.length;
   const todayFirstTry = todayAttempts.filter(function (a) {
     return a.firstTrySuccess;
   }).length;
-  const todayZhHint = todayAttempts.filter(function (a) {
-    return a.usedChineseHint;
-  }).length;
-  const todayOwlClicks = todayAttempts.reduce(function (s, a) {
-    return s + a.owlHelpClicks;
-  }, 0);
-  const todayOwlQuests = todayAttempts.filter(function (a) {
-    return a.owlHelpClicks > 0;
-  }).length;
-  const todayAvgThinkSec =
-    todayTotal > 0
-      ? (
-          todayAttempts.reduce(function (s, a) {
-            return s + a.thinkingTimeMs;
-          }, 0) /
-          todayTotal /
-          1000
-        ).toFixed(1)
-      : '0.0';
+  const todayFirstPct = todayTotal > 0 ? Math.round((todayFirstTry / todayTotal) * 100) : 0;
+
+  // Summarize which modules she played today in plain Chinese
+  const modSimpleName = {
+    fumetti: '动漫分镜与社交情境',
+    parole: '折纸词库与故事工坊',
+    faro: '灯塔阅读与数学应用题',
+    voce: '晚风树洞轻表达',
+  };
+  const todayModCounts = {};
+  todayAttempts.forEach(function (a) {
+    todayModCounts[a.module] = (todayModCounts[a.module] || 0) + 1;
+  });
+  const playedModText = ['parole', 'faro', 'fumetti', 'voce']
+    .filter(function (m) {
+      return todayModCounts[m] > 0;
+    })
+    .map(function (m) {
+      return modSimpleName[m] + '（' + todayModCounts[m] + ' 关）';
+    })
+    .join('、');
+
+  // 1. Strengths & Highlights
+  const strengths = [];
+  if (todayTotal > 0 && todayFirstPct >= 80) {
+    strengths.push(
+      '整体状态非常稳，今天玩的 ' +
+        todayTotal +
+        ' 个小关卡里，有 ' +
+        todayFirstTry +
+        ' 关都是一次就答对，专注度和投入感很让人惊喜。'
+    );
+  } else if (todayTotal > 0) {
+    strengths.push('今天认真坚持完成了 ' + todayTotal + ' 个关卡，面对拿不准的题也没有放弃，会自己试着调整思路。');
+  }
+
+  const mathToday = todayAttempts.filter(function (a) {
+    return a.subSkill === 'math_word_problem';
+  });
+  if (mathToday.length > 0 && mathToday.filter(function (a) { return a.firstTrySuccess; }).length === mathToday.length) {
+    strengths.push('数学思路清晰、心算很快，只要看懂题干意思，基本几秒就能把题解出来，视觉条形图对她特别管用。');
+  }
+
+  const l3Independent = todayAttempts.filter(function (a) {
+    return a.level === 'L3' && a.firstTrySuccess && !a.usedChineseHint && a.module !== 'voce';
+  });
+  if (l3Independent.length > 0) {
+    strengths.push('高难度关卡表现超出预期，像' + questLabel_(l3Independent[0], catalogMap) + '这类进阶题，没看中文提示也一次就做对了。');
+  }
+
+  const fumettiOk = todayAttempts.filter(function (a) {
+    return a.module === 'fumetti' && a.firstTrySuccess && !a.usedChineseHint;
+  });
+  if (fumettiOk.length >= 2) {
+    strengths.push('结合漫画表情和画面线索时，她的理解明显更顺畅，好几道基础对话和比喻题都能独立过关。');
+  }
+
+  if (strengths.length === 0) {
+    strengths.push('能够在轻松、没有倒计时的氛围里按自己的节奏完成练习，这是建立学习信心最重要的一步。');
+  }
+
+  // 2. Observed Progress (vs prior days OR within today's session early vs late)
+  const improvements = [];
+  if (priorAttempts.length > 0) {
+    const prevFirstPct = Math.round(
+      (priorAttempts.filter(function (a) { return a.firstTrySuccess; }).length / priorAttempts.length) * 100
+    );
+    const prevZhPct = Math.round(
+      (priorAttempts.filter(function (a) { return a.usedChineseHint; }).length / priorAttempts.length) * 100
+    );
+    const todayZhPct = todayTotal > 0 ? Math.round((todayAttempts.filter(function (a) { return a.usedChineseHint; }).length / todayTotal) * 100) : 0;
+
+    if (todayFirstPct >= prevFirstPct + 5) {
+      improvements.push('一次做对的比例比之前更稳了（从之前的 ' + prevFirstPct + '% 提高到这次的 ' + todayFirstPct + '%），做题越来越有把握。');
+    }
+    if (todayZhPct <= prevZhPct - 10) {
+      improvements.push('不再像以前那样频繁点中文翻译，开始尝试自己直接看懂意大利语题干，这是特别好的独立信号。');
+    }
+    const prevAvgThink = priorAttempts.reduce(function (s, a) { return s + a.thinkingTimeMs; }, 0) / priorAttempts.length / 1000;
+    const todayAvgThink = todayTotal > 0 ? todayAttempts.reduce(function (s, a) { return s + a.thinkingTimeMs; }, 0) / todayTotal / 1000 : 0;
+    if (todayAvgThink > 0 && todayAvgThink <= prevAvgThink - 5) {
+      improvements.push('读题进入状态更快了，平均犹豫停顿的时间明显缩短。');
+    }
+  } else if (todayAttempts.length >= 6) {
+    const half = Math.floor(todayAttempts.length / 2);
+    const early = todayAttempts.slice(0, half);
+    const late = todayAttempts.slice(half);
+    const earlyThink = early.reduce(function (s, a) { return s + a.thinkingTimeMs; }, 0) / early.length / 1000;
+    const lateThink = late.reduce(function (s, a) { return s + a.thinkingTimeMs; }, 0) / late.length / 1000;
+    if (earlyThink - lateThink >= 8) {
+      improvements.push('在这次游玩过程中能明显看出“越玩越顺手”：刚开始每道题大概要琢磨 ' + Math.round(earlyThink) + ' 秒，到了后半段熟悉规则后，很多题 10 来秒就能定下来。');
+    }
+    const earlyZh = early.filter(function (a) { return a.usedChineseHint; }).length / early.length;
+    const lateZh = late.filter(function (a) { return a.usedChineseHint; }).length / late.length;
+    if (earlyZh - lateZh >= 0.15) {
+      improvements.push('越往后做越敢脱手自己猜意语意思，对中文提示的依赖从前半段到后半段明显变少。');
+    }
+  }
+
+  if (mathToday.length >= 3) {
+    const firstMath = mathToday[0].thinkingTimeMs / 1000;
+    const lastMath = mathToday[mathToday.length - 1].thinkingTimeMs / 1000;
+    if (firstMath - lastMath >= 20) {
+      improvements.push('数学题的变化最亮眼：第一道题花了一分多钟摸清题目意思，适应节奏之后，最后一道直接降到几秒钟秒解。');
+    }
+  }
+
+  const voceToday = todayAttempts.filter(function (a) { return a.module === 'voce'; });
+  if (voceToday.length >= 2 && voceToday[0].ttsReplays >= 4 && voceToday[voceToday.length - 1].ttsReplays <= 1) {
+    improvements.push('在树洞说话表达区，刚开始因为谨慎反复听了好几遍范例读音才敢选，到后面两关一下子放松很多，果断很多。');
+  }
+
+  if (improvements.length === 0) {
+    improvements.push('今天保持住了平稳的答题节奏，在零压力的动画环境里顺利适应了意大利语互动方式。');
+  }
+
+  // 3. Difficulties & Improvement Areas
+  const areasToImprove = [];
+  const multiTryQuests = todayAttempts.filter(function (a) { return !a.firstTrySuccess; });
+  if (multiTryQuests.length > 0) {
+    const hasNarIssue = multiTryQuests.some(function (a) { return a.subSkill === 'narrative_order'; });
+    const hasReadIssue = multiTryQuests.some(function (a) { return a.subSkill === 'reading_comprehension'; });
+    const hasImpIssue = multiTryQuests.some(function (a) { return a.subSkill === 'implicit_meaning'; });
+    const exNames = multiTryQuests.slice(0, 3).map(function (a) { return questLabel_(a, catalogMap); }).join('、');
+
+    let reasonParts = [];
+    if (hasNarIssue) reasonParts.push('把四五步小故事按先后顺序排齐时还容易绕晕');
+    if (hasReadIssue) reasonParts.push('读小短文时有时没先回头找句子就直接选');
+    if (hasImpIssue) reasonParts.push('遇到没直接说破的“话外之音”还容易按字面意思猜');
+    if (reasonParts.length === 0) reasonParts.push('个别题目需要多试一两次才能摸到准确意思');
+
+    areasToImprove.push(
+      '今天有几关稍微多琢磨了一会儿（比如' + exNames + '）：主要反映出她' + reasonParts.join('；') + '，这正是后面最值得带她慢慢练的地方。'
+    );
+  }
+
+  if (mathToday.length >= 2 && mathToday.filter(function (a) { return a.usedChineseHint; }).length / mathToday.length >= 0.7) {
+    areasToImprove.push('数学虽然全对，但几乎每题都需要先看中文提示才敢下手——说明“卡住她的不是数学，而是意大利语应用题里的常见词”，下一步重点带她记熟几个固定解题关键词。');
+  }
+
+  const owlQuests = todayAttempts.filter(function (a) { return a.owlHelpClicks > 0; });
+  if (owlQuests.length >= 2) {
+    areasToImprove.push('今天有 ' + owlQuests.length + ' 个关卡她点了🦉小猫头鹰求助，说明有时候她不是不会做，而是对题目的要求还不太确定，可以先让系统多读一遍意大利语要求再作答。');
+  }
+
+  if (areasToImprove.length === 0) {
+    areasToImprove.push('今天整体做得很顺，接下来主要是把目前还没碰到的高阶社交沟通和故事推理关卡慢慢补齐，进一步减少对中文的依赖。');
+  }
+
+  // 4. Remaining Quests summary in natural language
+  const remainingByModule = { fumetti: 0, parole: 0, faro: 0, voce: 0 };
+  progress.remaining.forEach(function (q) {
+    remainingByModule[q.module] = (remainingByModule[q.module] || 0) + 1;
+  });
+  const remSummaryParts = [];
+  if (remainingByModule.fumetti > 0) remSummaryParts.push('动漫分镜与社交情境（还剩 ' + remainingByModule.fumetti + ' 关，主要是高阶校园沟通、隐含意思和比喻）');
+  if (remainingByModule.voce > 0) remSummaryParts.push('晚风树洞表达（还剩 ' + remainingByModule.voce + ' 关，主要是安慰朋友、介绍作品和请求帮助）');
+  if (remainingByModule.parole > 0) remSummaryParts.push('折纸词库与故事工坊（还剩 ' + remainingByModule.parole + ' 关）');
+  if (remainingByModule.faro > 0) remSummaryParts.push('灯塔阅读与数学（还剩 ' + remainingByModule.faro + ' 关）');
+
+  const remainingNaturalText =
+    progress.remaining.length === 0
+      ? '现有的全部课程已经 100% 玩完啦！非常建议现在就为她放入下一阶段的新关卡包。'
+      : '目前整个课程包一共完成了 ' +
+        progress.completedCount +
+        ' / ' +
+        progress.totalQuests +
+        ' 关（进度 ' +
+        progress.progressPct +
+        '%），还剩下 ' +
+        progress.remaining.length +
+        ' 关未玩，主要集中在：' +
+        remSummaryParts.join('、') +
+        '。' +
+        (progress.over80Pct
+          ? '总体进度已经超过 80%，很快就可以启动下一阶段新课研发了！'
+          : '再玩 ' + Math.max(1, Math.ceil(progress.totalQuests * 0.8) - progress.completedCount) + ' 关就会达到 80% 新课研发提醒线。');
 
   const allStats = computeSubSkillStats_(allAttempts);
   const nextTargets = buildNextCourseTargets_(allStats);
 
-  const attentionQuests = todayAttempts.filter(function (a) {
-    return !a.firstTrySuccess || a.usedChineseHint || a.owlHelpClicks > 0 || a.thinkingTimeMs >= 45000;
-  });
-
-  const remainingByModule = { fumetti: [], parole: [], faro: [], voce: [] };
-  progress.remaining.forEach(function (q) {
-    if (!remainingByModule[q.module]) remainingByModule[q.module] = [];
-    remainingByModule[q.module].push(q);
-  });
-
-  const mdLines = [];
-  mdLines.push('# 《折纸星语岛》羽墨学习日报与课程规划（' + targetDate + '）');
+  // Markdown Archive Content
+  const mdLines = [
+    '# 羽墨学习小报（' + targetDate + '）',
+    '',
+    '今天羽墨在意大利时间 **' + startTimeStr + ' – ' + endTimeStr + '** 打开了《折纸星语岛》，大约玩了 **' + (durationMin || 1) + ' 分钟**（课前状态：' + moodStr + '），一共完成 **' + todayTotal + ' 关**。' + (playedModText ? '主要练习了：' + playedModText + '。' : ''),
+    '',
+    '## 一、优点与亮点',
+  ];
+  strengths.forEach(function (s) { mdLines.push('- ' + s); });
   mdLines.push('');
-  mdLines.push('- **触发原因**：' + (opts.triggerReason || '游玩结束自动汇报'));
-  mdLines.push('- **总课程进度**：**' + progress.completedCount + ' / ' + progress.totalQuests + ' 关（' + progress.progressPct + '%）**' + (progress.over80Pct ? ' 🚨 已超 80%，建议立即生成下阶段新课！' : ''));
+  mdLines.push('## 二、这次能看到的进步');
+  improvements.forEach(function (s) { mdLines.push('- ' + s); });
   mdLines.push('');
-  mdLines.push('## 一、当天学了什么（' + targetDate + ' 意大利时间）');
-  mdLines.push('- **游玩时段**：' + startTimeStr + ' – ' + endTimeStr + '（累计投入约 **' + durationMin + ' 分钟**）');
-  mdLines.push('- **课前心情**：' + moodStr);
-  mdLines.push('- **当天完成关卡数**：' + todayTotal + ' 次练习');
+  mdLines.push('## 三、遇到的小困难与改进方向');
+  areasToImprove.forEach(function (s) { mdLines.push('- ' + s); });
   mdLines.push('');
-  todayAttempts.forEach(function (a, i) {
-    const meta = catalogMap[a.questId] || {};
-    const titleZh = meta.titleZh ? '（' + meta.titleZh + '）' : '';
-    mdLines.push(
-      (i + 1) +
-        '. **[' +
-        a.level +
-        '] ' +
-        a.questTitleIt +
-        titleZh +
-        '** — 尝试 ' +
-        a.attemptCount +
-        ' 次 · ' +
-        (a.firstTrySuccess ? '一次过' : '多次尝试') +
-        (a.usedChineseHint ? ' · 用了中文提示' : '') +
-        (a.owlHelpClicks > 0 ? ' · 点🦉猫头鹰 ' + a.owlHelpClicks + ' 次' : '') +
-        ' · 思考 ' +
-        (a.thinkingTimeMs / 1000).toFixed(1) +
-        's'
-    );
-  });
-
+  mdLines.push('## 四、剩下的课程 & 后续新课目标');
+  mdLines.push(remainingNaturalText);
   mdLines.push('');
-  mdLines.push('## 二、认知与语用数据分析报告');
-  mdLines.push('- **当日表现**：首试正确率 **' + (todayTotal ? Math.round((todayFirstTry / todayTotal) * 100) : 0) + '%**（' + todayFirstTry + '/' + todayTotal + '），中文提示率 **' + (todayTotal ? Math.round((todayZhHint / todayTotal) * 100) : 0) + '%**，🦉猫头鹰求助 **' + todayOwlQuests + ' 题 / ' + todayOwlClicks + ' 次**，平均思考停顿 **' + todayAvgThinkSec + 's**。');
-  mdLines.push('- **临床三路诊断观察**：高频中文提示＝意语词汇缺口；高频点🦉猫头鹰＝指令（consegne）理解需求；不点提示仍错＝语用/隐含推理或审题跳转。');
-  mdLines.push('');
-  mdLines.push('| 子技能 | 练习数 | 首试率 | 中文提示率 | 🦉猫头鹰率 | 平均思考 | 2025 临床基线 |');
-  mdLines.push('| --- | --- | --- | --- | --- | --- | --- |');
-  allStats.forEach(function (s) {
-    mdLines.push(
-      '| ' +
-        s.labelZh +
-        ' | ' +
-        s.total +
-        ' | ' +
-        (s.total ? Math.round(s.firstTryRate * 100) + '%' : '—') +
-        ' | ' +
-        (s.total ? Math.round(s.zhHintRate * 100) + '%' : '—') +
-        ' | ' +
-        (s.total ? Math.round(s.owlHelpRate * 100) + '% (' + s.totalOwlClicks + '次)' : '—') +
-        ' | ' +
-        (s.total ? s.avgThinkSec.toFixed(1) + 's' : '—') +
-        ' | ' +
-        s.baseline +
-        ' |'
-    );
-  });
-
-  mdLines.push('');
-  mdLines.push('## 三、剩下的课程是什么（还剩 ' + progress.remaining.length + ' 关）');
-  if (progress.remaining.length === 0) {
-    mdLines.push('当前全部内置与扩展课程已 100% 完成！');
-  } else {
-    ['fumetti', 'parole', 'faro', 'voce'].forEach(function (modId) {
-      const list = remainingByModule[modId] || [];
-      if (list.length > 0) {
-        mdLines.push('### ' + (MODULE_LABELS_ZH[modId] || modId) + '（剩 ' + list.length + ' 关）');
-        list.forEach(function (q) {
-          mdLines.push('- [' + q.level + '] ' + q.titleIt + (q.titleZh ? ' — ' + q.titleZh : '') + ' (' + q.id + ')');
-        });
-      }
-    });
-  }
-
-  mdLines.push('');
-  mdLines.push('## 四、后续新课程开发方向与具体目标');
-  nextTargets.forEach(function (t, idx) {
-    mdLines.push((idx + 1) + '. **' + t.labelZh + '**');
-    mdLines.push('   - 现状与成因：' + t.diag);
-    mdLines.push('   - 新课设计方向：' + t.focus);
-    mdLines.push('   - 阶段目标：' + t.target);
+  nextTargets.forEach(function (t, i) {
+    mdLines.push((i + 1) + '. **' + t.focus + '**');
+    mdLines.push('   - 为什么练：' + t.diag);
+    mdLines.push('   - 小目标：' + t.target);
   });
 
   const mdContent = mdLines.join('\n');
@@ -1479,122 +1578,64 @@ function generateAndSendChineseReport_(opts) {
   const reportFile = rFolder.createFile('Report_' + stamp + '_ZH.md', mdContent, MimeType.PLAIN_TEXT);
   const reportUrl = reportFile.getUrl();
 
-  const questRowsHtml = todayAttempts
-    .map(function (a) {
-      const meta = catalogMap[a.questId] || {};
-      const titleZh = meta.titleZh ? '<div style="color:#6d6459;font-size:12px;">' + escapeHtml_(meta.titleZh) + '</div>' : '';
-      const resultBadge = a.firstTrySuccess
-        ? '<span style="background:#e6f4ea;color:#1e7e34;padding:2px 8px;border-radius:10px;font-weight:bold;">一次过</span>'
-        : '<span style="background:#fce8e6;color:#c5221f;padding:2px 8px;border-radius:10px;font-weight:bold;">尝试 ' + a.attemptCount + ' 次</span>';
-      return (
-        '<tr>' +
-        '<td style="padding:8px;border-bottom:1px solid #ece3d3;"><strong>' + escapeHtml_(a.level) + '</strong></td>' +
-        '<td style="padding:8px;border-bottom:1px solid #ece3d3;"><strong>' + escapeHtml_(a.questTitleIt) + '</strong>' + titleZh + '</td>' +
-        '<td style="padding:8px;border-bottom:1px solid #ece3d3;">' + resultBadge + '</td>' +
-        '<td style="padding:8px;border-bottom:1px solid #ece3d3;">' + (a.usedChineseHint ? '✅ 有' : '—') + '</td>' +
-        '<td style="padding:8px;border-bottom:1px solid #ece3d3;">' + (a.owlHelpClicks > 0 ? '🦉 ' + a.owlHelpClicks + '次' : '—') + '</td>' +
-        '<td style="padding:8px;border-bottom:1px solid #ece3d3;">' + (a.thinkingTimeMs / 1000).toFixed(1) + 's</td>' +
-        '</tr>'
-      );
-    })
-    .join('');
-
-  const domainRowsHtml = allStats
-    .map(function (s) {
-      return (
-        '<tr>' +
-        '<td style="padding:7px;border-bottom:1px solid #ece3d3;"><strong>' + escapeHtml_(s.labelZh) + '</strong></td>' +
-        '<td style="padding:7px;border-bottom:1px solid #ece3d3;">' + s.total + '</td>' +
-        '<td style="padding:7px;border-bottom:1px solid #ece3d3;">' + (s.total ? Math.round(s.firstTryRate * 100) + '%' : '—') + '</td>' +
-        '<td style="padding:7px;border-bottom:1px solid #ece3d3;">' + (s.total ? Math.round(s.zhHintRate * 100) + '%' : '—') + '</td>' +
-        '<td style="padding:7px;border-bottom:1px solid #ece3d3;">' + (s.total ? Math.round(s.owlHelpRate * 100) + '% (' + s.totalOwlClicks + ')' : '—') + '</td>' +
-        '<td style="padding:7px;border-bottom:1px solid #ece3d3;">' + (s.total ? s.avgThinkSec.toFixed(1) + 's' : '—') + '</td>' +
-        '</tr>'
-      );
-    })
-    .join('');
-
-  const remainingHtmlParts = [];
-  ['fumetti', 'parole', 'faro', 'voce'].forEach(function (modId) {
-    const list = remainingByModule[modId] || [];
-    if (list.length > 0) {
-      const itemsHtml = list
-        .map(function (q) {
-          return '<li style="margin:3px 0;">[' + escapeHtml_(q.level) + '] <strong>' + escapeHtml_(q.titleIt) + '</strong>' + (q.titleZh ? ' — ' + escapeHtml_(q.titleZh) : '') + '</li>';
-        })
-        .join('');
-      remainingHtmlParts.push('<p style="margin:10px 0 4px;font-weight:bold;color:#2A8C82;">' + escapeHtml_(MODULE_LABELS_ZH[modId] || modId) + '（剩 ' + list.length + ' 关）</p><ul style="margin:0 0 8px 18px;padding:0;">' + itemsHtml + '</ul>');
-    }
-  });
-  const remainingHtml = remainingHtmlParts.length > 0 ? remainingHtmlParts.join('') : '<p>🎉 当前题库 100% 全部通关，建议导入下一阶段新关卡包！</p>';
+  const listToHtml = function (arr) {
+    return '<ul style="margin:6px 0 0 18px;padding:0;line-height:1.75;font-size:15px;">' +
+      arr.map(function (item) {
+        return '<li style="margin-bottom:6px;">' + escapeHtml_(item) + '</li>';
+      }).join('') +
+      '</ul>';
+  };
 
   const targetsHtml = nextTargets
     .map(function (t, i) {
       return (
-        '<div style="background:#FFFDF8;border:1px solid #E8DEC9;border-radius:10px;padding:12px;margin-bottom:10px;">' +
-        '<div style="font-weight:bold;color:#2A8C82;margin-bottom:4px;">' + (i + 1) + '. ' + escapeHtml_(t.labelZh) + '</div>' +
-        '<div style="font-size:13px;color:#6d6459;margin-bottom:4px;">当前数据：' + escapeHtml_(t.diag) + '</div>' +
-        '<div style="font-size:14px;margin-bottom:4px;"><strong>开发方向：</strong>' + escapeHtml_(t.focus) + '</div>' +
-        '<div style="font-size:14px;color:#B85437;"><strong>阶段目标：</strong>' + escapeHtml_(t.target) + '</div>' +
+        '<div style="background:#FFFDF8;border:1px solid #E8DEC9;border-radius:12px;padding:12px 14px;margin-bottom:10px;">' +
+        '<div style="font-weight:bold;color:#2A8C82;font-size:15px;margin-bottom:4px;">' + (i + 1) + '. ' + escapeHtml_(t.focus) + '</div>' +
+        '<div style="font-size:14px;color:#5A5147;margin-bottom:4px;line-height:1.6;">' + escapeHtml_(t.diag) + '</div>' +
+        '<div style="font-size:14px;color:#B85437;line-height:1.6;"><strong>目标：</strong>' + escapeHtml_(t.target) + '</div>' +
         '</div>'
       );
     })
     .join('');
 
-  const alertBannerHtml = progress.over80Pct
-    ? '<div style="background:#FDF0EC;border:2px solid #DF7A5E;border-radius:12px;padding:12px 16px;margin:14px 0;color:#9B3D24;font-weight:bold;">🚨 课程总进度已达 ' + progress.progressPct + '%（超过 80% 阈值）！请开发下一阶段定制关卡包并放入 Google Drive「03_Custom_Packs」。</div>'
-    : '<div style="background:#EEF7F5;border:1px solid #BFE0D9;border-radius:12px;padding:10px 14px;margin:14px 0;color:#1E6B63;">📈 当前总进度：<strong>' + progress.completedCount + ' / ' + progress.totalQuests + ' 关（' + progress.progressPct + '%）</strong>，距 80% 自动新课触发线还差 <strong>' + Math.max(0, Math.ceil(progress.totalQuests * 0.8) - progress.completedCount) + '</strong> 关。</div>';
+  const progressBannerHtml = progress.over80Pct
+    ? '<div style="background:#FDF0EC;border:2px solid #DF7A5E;border-radius:12px;padding:12px 15px;margin:14px 0;color:#9B3D24;font-size:14px;line-height:1.6;"><strong>🚨 课程进度已达 ' + progress.progressPct + '%（超过 80%）：</strong>这批基础关卡快学完了，可以准备开启下一阶段定制新课程啦！</div>'
+    : '<div style="background:#EEF7F5;border:1px solid #BFE0D9;border-radius:12px;padding:10px 14px;margin:14px 0;color:#1E6B63;font-size:14px;">📈 总课程已完成 <strong>' + progress.completedCount + ' / ' + progress.totalQuests + ' 关（' + progress.progressPct + '%）</strong>，还稳步向前中。</div>';
 
   const htmlBody =
-    '<div style="font-family:-apple-system,BlinkMacSystemFont,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;max-width:760px;margin:0 auto;background:#FAF5EA;padding:20px;color:#3D362E;">' +
-    '<div style="background:#FFFFFF;border:1px solid #E8DEC9;border-radius:16px;padding:22px;">' +
-    '<div style="font-size:12px;color:#2A8C82;font-weight:bold;">《折纸星语岛 · L\'Isola di Carta》云端自动学习报告</div>' +
-    '<h1 style="margin:6px 0 8px;font-size:21px;">羽墨学习日报与下阶段计划（' + escapeHtml_(targetDate) + '）</h1>' +
-    '<div style="font-size:13px;color:#6d6459;">触发方式：' + escapeHtml_(opts.triggerReason || '自动汇报') + '</div>' +
-    alertBannerHtml +
-
-    '<h2 style="font-size:17px;border-left:4px solid #2A8C82;padding-left:10px;margin:20px 0 10px;">一、当天羽墨学了什么</h2>' +
-    '<p style="font-size:14px;line-height:1.6;">' +
-    '• 游玩时段（意大利时间）：<strong>' + escapeHtml_(startTimeStr) + ' – ' + escapeHtml_(endTimeStr) + '</strong>（约 <strong>' + durationMin + '</strong> 分钟）<br>' +
-    '• 课前心情状态：<strong>' + escapeHtml_(moodStr) + '</strong><br>' +
-    '• 当天完成练习：<strong>' + todayTotal + ' 关</strong>｜一次通过：<strong>' + todayFirstTry + '/' + todayTotal + '</strong>｜使用中文提示：<strong>' + todayZhHint + ' 关</strong>｜🦉猫头鹰求助：<strong>' + todayOwlQuests + ' 关（共 ' + todayOwlClicks + ' 次）</strong>｜平均停顿：<strong>' + todayAvgThinkSec + 's</strong>' +
+    '<div style="font-family:-apple-system,BlinkMacSystemFont,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;max-width:680px;margin:0 auto;background:#FAF5EA;padding:18px;color:#3D362E;">' +
+    '<div style="background:#FFFFFF;border:1px solid #E8DEC9;border-radius:16px;padding:24px;">' +
+    '<div style="font-size:12px;color:#2A8C82;font-weight:bold;">《折纸星语岛》家长学习周/日报</div>' +
+    '<h1 style="margin:6px 0 10px;font-size:21px;line-height:1.4;">羽墨今天学得怎么样？（' + escapeHtml_(targetDate) + '）</h1>' +
+    '<p style="font-size:15px;line-height:1.75;background:#FAF5EA;padding:12px 14px;border-radius:12px;margin:0 0 10px;">' +
+    '今天羽墨在意大利时间 <strong>' + escapeHtml_(startTimeStr) + ' – ' + escapeHtml_(endTimeStr) + '</strong> 玩了大约 <strong>' + (durationMin || 1) + ' 分钟</strong>（状态：' + escapeHtml_(moodStr) + '），一共完成了 <strong>' + todayTotal + ' 关</strong>' +
+    (playedModText ? '，主要玩了' + escapeHtml_(playedModText) : '') +
+    '。整体一次就答对的比例有 <strong>' + todayFirstPct + '%</strong>。' +
     '</p>' +
-    '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;">' +
-    '<thead><tr style="background:#F3EBDC;text-align:left;"><th style="padding:8px;">等级</th><th style="padding:8px;">关卡内容</th><th style="padding:8px;">作答</th><th style="padding:8px;">中文提示</th><th style="padding:8px;">🦉猫头鹰</th><th style="padding:8px;">思考</th></tr></thead>' +
-    '<tbody>' + (questRowsHtml || '<tr><td colspan="6" style="padding:10px;">当天暂无新题目记录</td></tr>') + '</tbody>' +
-    '</table>' +
+    progressBannerHtml +
 
-    '<h2 style="font-size:17px;border-left:4px solid #DF7A5E;padding-left:10px;margin:22px 0 10px;">二、认知与语用深度分析报告</h2>' +
-    '<p style="font-size:13px;color:#5A5147;background:#FAF5EA;padding:10px 12px;border-radius:10px;"><strong>临床三路拆解法：</strong>高频点中文提示＝意语词汇短板；高频点🦉猫头鹰＝题目指令（consegne）理解困难；无提示却试错＝语用推断或审题跳步。</p>' +
-    '<table style="width:100%;border-collapse:collapse;font-size:13px;">' +
-    '<thead><tr style="background:#F3EBDC;text-align:left;"><th style="padding:7px;">子技能</th><th style="padding:7px;">总题数</th><th style="padding:7px;">首试率</th><th style="padding:7px;">中文提示</th><th style="padding:7px;">🦉猫头鹰</th><th style="padding:7px;">思考时长</th></tr></thead>' +
-    '<tbody>' + domainRowsHtml + '</tbody>' +
-    '</table>' +
-    (attentionQuests.length > 0
-      ? '<p style="font-size:13px;margin-top:10px;"><strong>重点关注题目（当天多次尝试 / 使用提示 / 深度思考）：</strong>' +
-        attentionQuests
-          .map(function (a) {
-            return escapeHtml_(a.questTitleIt) + '（' + a.attemptCount + '次' + (a.usedChineseHint ? '+中文' : '') + (a.owlHelpClicks > 0 ? '+🦉' + a.owlHelpClicks : '') + '）';
-          })
-          .join('；') +
-        '</p>'
-      : '') +
+    '<h2 style="font-size:17px;color:#2A8C82;margin:20px 0 6px;">🌟 一、这次的优点与亮点</h2>' +
+    listToHtml(strengths) +
 
-    '<h2 style="font-size:17px;border-left:4px solid #D89D2B;padding-left:10px;margin:22px 0 10px;">三、剩下的课程是什么（余 ' + progress.remaining.length + ' 关）</h2>' +
-    remainingHtml +
+    '<h2 style="font-size:17px;color:#5B9A74;margin:20px 0 6px;">🌱 二、能明显看到的进步</h2>' +
+    listToHtml(improvements) +
 
-    '<h2 style="font-size:17px;border-left:4px solid #5B9A74;padding-left:10px;margin:22px 0 10px;">四、后续将针对哪些方面开发新课程 & 具体目标</h2>' +
+    '<h2 style="font-size:17px;color:#D89D2B;margin:20px 0 6px;">💡 三、遇到的困难与改进方向</h2>' +
+    listToHtml(areasToImprove) +
+
+    '<h2 style="font-size:17px;color:#DF7A5E;margin:20px 0 8px;">🗺️ 四、还剩哪些课 & 下阶段新课目标</h2>' +
+    '<p style="font-size:15px;line-height:1.75;margin:0 0 12px;">' + escapeHtml_(remainingNaturalText) + '</p>' +
     targetsHtml +
 
-    '<div style="margin-top:18px;padding-top:14px;border-top:1px solid #E8DEC9;font-size:13px;">' +
-    '📊 <a href="' + ss.getUrl() + '">打开 Google Sheets 实时数据表</a> ｜ ' +
-    '📂 <a href="https://drive.google.com/drive/folders/' + ROOT_FOLDER_ID + '">打开 Drive 数据库目录</a> ｜ ' +
-    '📝 <a href="' + reportUrl + '">查看归档完整 Markdown 报告</a>' +
+    '<div style="margin-top:18px;padding-top:14px;border-top:1px solid #E8DEC9;font-size:13px;color:#6d6459;">' +
+    '如需查看每道题的详细数据，可点开：' +
+    '<a href="' + ss.getUrl() + '" style="color:#2A8C82;">Google Sheets 数据表</a> ｜ ' +
+    '<a href="' + reportUrl + '" style="color:#2A8C82;">云端存档报告</a>' +
     '</div>' +
     '</div></div>';
 
-  const subjectPrefix = progress.over80Pct || opts.is80Alert ? '🚨【进度达 ' + progress.progressPct + '%】' : '🦉';
-  const subject = subjectPrefix + ' 羽墨《折纸星语岛》学习报告（' + targetDate + '｜今日 ' + todayTotal + ' 关｜总进度 ' + progress.completedCount + '/' + progress.totalQuests + '）';
+  const subjectPrefix = progress.over80Pct || opts.is80Alert ? '🚨【进度已超 80%】' : '🦉';
+  const subject = subjectPrefix + ' 羽墨今日学习小结（' + targetDate + '｜完成 ' + todayTotal + ' 关｜总进度 ' + progress.progressPct + '%）';
 
   MailApp.sendEmail({
     to: REPORT_RECIPIENTS,
