@@ -1,7 +1,10 @@
 import type {
   AttemptRecord,
   CustomQuestPack,
+  EmailReportResult,
   ParentSettings,
+  PlaySessionEventPayload,
+  QuestCatalogItem,
   SessionRecord,
   VoiceClipRecord,
 } from '../types/curriculum';
@@ -111,7 +114,10 @@ export const driveSyncService = {
     }
   },
 
-  async flushQueue(settings: ParentSettings): Promise<SyncStatusResult> {
+  async flushQueue(
+    settings: ParentSettings,
+    catalog?: QuestCatalogItem[]
+  ): Promise<SyncStatusResult> {
     if (!settings.appsScriptUrl.trim() || !settings.syncToken.trim()) {
       return { ok: false, message: '未配置 Google Drive 同步参数（已保存在本地离线库）' };
     }
@@ -134,11 +140,15 @@ export const driveSyncService = {
     }
 
     try {
+      const payload: Record<string, unknown> = { attempts, sessions, voices };
+      if (catalog && catalog.length > 0) {
+        payload.catalog = catalog;
+      }
       const res = await postToAppsScript<{ ok: boolean; error?: string; written?: number }>(
         settings.appsScriptUrl,
         settings.syncToken,
         'sync_batch',
-        { attempts, sessions, voices }
+        payload
       );
       if (!res.ok) {
         return { ok: false, message: res.error || '云端写入返回异常' };
@@ -158,6 +168,119 @@ export const driveSyncService = {
       return {
         ok: false,
         message: `同步暂缓（稍后自动重传）：${err instanceof Error ? err.message : '网络异常'}`,
+      };
+    }
+  },
+
+  async sendPlayEvent(
+    settings: ParentSettings,
+    eventPayload: PlaySessionEventPayload
+  ): Promise<SyncStatusResult> {
+    if (!settings.appsScriptUrl.trim() || !settings.syncToken.trim()) {
+      return { ok: false, message: '未配置同步参数' };
+    }
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      return { ok: false, message: '当前离线' };
+    }
+    try {
+      const res = await postToAppsScript<{
+        ok: boolean;
+        error?: string;
+        emailSent?: boolean;
+      }>(settings.appsScriptUrl, settings.syncToken, 'play_session_event', eventPayload);
+      if (!res.ok) {
+        return { ok: false, message: res.error || '游玩状态上报异常' };
+      }
+      return {
+        ok: true,
+        message: res.emailSent
+          ? '已检测到游玩结束并触发中文邮件总结'
+          : '已同步游玩活跃状态',
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        message: err instanceof Error ? err.message : '网络异常',
+      };
+    }
+  },
+
+  sendSessionBeacon(
+    settings: ParentSettings,
+    eventPayload: PlaySessionEventPayload
+  ): boolean {
+    if (!settings.appsScriptUrl.trim() || !settings.syncToken.trim()) {
+      return false;
+    }
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      return false;
+    }
+
+    const url = settings.appsScriptUrl.trim();
+    const rawBody = JSON.stringify({
+      action: 'play_session_event',
+      token: settings.syncToken.trim(),
+      payload: eventPayload,
+    });
+
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        const blob = new Blob([rawBody], { type: 'text/plain;charset=utf-8' });
+        const sent = navigator.sendBeacon(url, blob);
+        if (sent) return true;
+      }
+      void fetch(url, {
+        method: 'POST',
+        redirect: 'follow',
+        keepalive: true,
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8',
+        },
+        body: rawBody,
+      }).catch(() => undefined);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
+  async triggerEmailReportNow(
+    settings: ParentSettings,
+    catalog?: QuestCatalogItem[]
+  ): Promise<EmailReportResult> {
+    if (!settings.appsScriptUrl.trim() || !settings.syncToken.trim()) {
+      return { ok: false, message: '请先配置 Apps Script 同步网址与密钥' };
+    }
+    try {
+      await this.flushQueue(settings, catalog);
+      const res = await postToAppsScript<{
+        ok: boolean;
+        error?: string;
+        completedToday?: number;
+        totalCompleted?: number;
+        totalQuests?: number;
+        progressPct?: number;
+        over80Pct?: boolean;
+      }>(settings.appsScriptUrl, settings.syncToken, 'send_report_now', {
+        catalog: catalog && catalog.length > 0 ? catalog : undefined,
+      });
+      if (!res.ok) {
+        return { ok: false, message: res.error || '邮件生成失败，请确认已部署新版 Apps Script' };
+      }
+      const progressText =
+        typeof res.totalCompleted === 'number' && typeof res.totalQuests === 'number'
+          ? `今日 ${res.completedToday ?? 0} 关，累计 ${res.totalCompleted}/${res.totalQuests}（${res.progressPct ?? 0}%）`
+          : '请查收家长邮箱';
+      const alertSuffix = res.over80Pct ? ' 🚨 进度已超 80%，邮件已附下阶段课程规划！' : '';
+      return {
+        ...res,
+        ok: true,
+        message: `已发送中文分析报告邮件！${progressText}${alertSuffix}`,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        message: `发送失败：${err instanceof Error ? err.message : '请确认已按最新版指南更新 Apps Script 部署并授权邮件权限'}`,
       };
     }
   },

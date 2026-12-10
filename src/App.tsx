@@ -28,7 +28,9 @@ import type {
   ModuleId,
   MoodOption,
   ParentSettings,
+  PlayMonitorState,
   Quest,
+  QuestCatalogItem,
   SessionRecord,
   StudioCanvasState,
   UserProfile,
@@ -45,6 +47,11 @@ export function App() {
   const sessionIdRef = useRef(`sess_${Date.now()}`);
   const sessionStartRef = useRef(Date.now());
   const questOwlClicksRef = useRef(0);
+  const playStartedAtRef = useRef<string | null>(null);
+  const lastPlayActivityAtRef = useRef<number>(Date.now());
+  const sessionQuestsCountRef = useRef<number>(0);
+  const hasNotifiedSessionEndRef = useRef<boolean>(false);
+  const hasNotifiedSessionStartRef = useRef<boolean>(false);
 
   const [ready, setReady] = useState(false);
   const [screen, setScreen] = useState<Screen>({ view: 'hub' });
@@ -57,6 +64,9 @@ export function App() {
   const [customPacks, setCustomPacks] = useState<CustomQuestPack[]>([]);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
   const [seenRuleKinds, setSeenRuleKinds] = useState<string[]>([]);
+  const [playMonitor, setPlayMonitor] = useState<PlayMonitorState>({
+    questsInSession: 0,
+  });
 
   const [selectedLevels, setSelectedLevels] = useState<Record<ModuleId, Level>>({
     fumetti: 'L1',
@@ -84,6 +94,34 @@ export function App() {
   } | null>(null);
   const [showParentGate, setShowParentGate] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
+
+  const allQuests = useMemo(() => mergeQuests(customPacks), [customPacks]);
+  const questCatalog: QuestCatalogItem[] = useMemo(
+    () =>
+      allQuests.map((q) => ({
+        id: q.id,
+        module: q.module,
+        subSkill: q.subSkill,
+        level: q.level,
+        titleIt: q.titleIt,
+        titleZh: q.titleZh,
+      })),
+    [allQuests]
+  );
+
+  const settingsRef = useRef(settings);
+  const catalogRef = useRef<QuestCatalogItem[]>(questCatalog);
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
+  useEffect(() => {
+    catalogRef.current = questCatalog;
+  }, [questCatalog]);
+
+  const dailyQuests = useMemo(
+    () => selectDailyAdventureQuests(allQuests, attempts, profile, settings),
+    [allQuests, attempts, profile, settings]
+  );
 
   const loadAllState = useCallback(async () => {
     const [p, st, stud, att, sess, vc, packs, q, seen] = await Promise.all([
@@ -118,9 +156,18 @@ export function App() {
     setSeenRuleKinds(seen);
     setReady(true);
 
+    const startupCatalog: QuestCatalogItem[] = mergeQuests(packs).map((item) => ({
+      id: item.id,
+      module: item.module,
+      subSkill: item.subSkill,
+      level: item.level,
+      titleIt: item.titleIt,
+      titleZh: item.titleZh,
+    }));
+
     // Pull latest custom packs silently if Drive sync is configured
     if (activeSettings.appsScriptUrl && activeSettings.syncToken) {
-      void driveSyncService.flushQueue(activeSettings).then(async () => {
+      void driveSyncService.flushQueue(activeSettings, startupCatalog).then(async () => {
         const nextQueue = await storageService.getSyncQueue();
         setPendingSyncCount(nextQueue.length);
       });
@@ -136,12 +183,52 @@ export function App() {
     void loadAllState();
   }, [loadAllState]);
 
+  const recordPlayActivity = useCallback((markStart = false) => {
+    const nowIso = new Date().toISOString();
+    lastPlayActivityAtRef.current = Date.now();
+    if (markStart && !playStartedAtRef.current) {
+      playStartedAtRef.current = nowIso;
+    }
+    setPlayMonitor((prev) => ({
+      ...prev,
+      startedAt: playStartedAtRef.current ?? prev.startedAt,
+      lastActivityAt: nowIso,
+      questsInSession: sessionQuestsCountRef.current,
+    }));
+
+    if (
+      markStart &&
+      !hasNotifiedSessionStartRef.current &&
+      settingsRef.current.appsScriptUrl &&
+      settingsRef.current.syncToken
+    ) {
+      hasNotifiedSessionStartRef.current = true;
+      const startedIso = playStartedAtRef.current ?? nowIso;
+      setPlayMonitor((prev) => ({
+        ...prev,
+        startedAt: startedIso,
+        lastActivityAt: nowIso,
+        lastSignalEvent: 'session_started',
+        lastSignalAt: nowIso,
+      }));
+      void driveSyncService.sendPlayEvent(settingsRef.current, {
+        event: 'session_started',
+        reason: 'quest_opened',
+        sessionId: sessionIdRef.current,
+        startedAt: startedIso,
+        lastActivityAt: nowIso,
+        questsInSession: sessionQuestsCountRef.current,
+        catalog: catalogRef.current,
+      });
+    }
+  }, []);
+
   // Unlock Web Audio on first iPad tap + auto flush sync queue when back online
   useEffect(() => {
     const unlockAudio = () => audioEngine.unlock();
     const handleOnline = () => {
       if (settings.appsScriptUrl && settings.syncToken) {
-        void driveSyncService.flushQueue(settings).then(async () => {
+        void driveSyncService.flushQueue(settings, catalogRef.current).then(async () => {
           setPendingSyncCount((await storageService.getSyncQueue()).length);
         });
       }
@@ -154,14 +241,110 @@ export function App() {
     };
   }, [settings]);
 
-  const allQuests = useMemo(() => mergeQuests(customPacks), [customPacks]);
-  const dailyQuests = useMemo(
-    () => selectDailyAdventureQuests(allQuests, attempts, profile, settings),
-    [allQuests, attempts, profile, settings]
-  );
+  // Detect when Yumo finishes playing (5 min idle timeout or iPad background/screen lock)
+  useEffect(() => {
+    const IDLE_FINISH_MS = 5 * 60 * 1000;
+
+    const handleLeave = (reason: string) => {
+      if (sessionQuestsCountRef.current <= 0 || hasNotifiedSessionEndRef.current) return;
+      const activeSettings = settingsRef.current;
+      if (!activeSettings.appsScriptUrl || !activeSettings.syncToken) return;
+
+      const nowIso = new Date().toISOString();
+      const startedIso =
+        playStartedAtRef.current ?? new Date(sessionStartRef.current).toISOString();
+      driveSyncService.sendSessionBeacon(activeSettings, {
+        event: 'session_paused',
+        reason,
+        sessionId: sessionIdRef.current,
+        startedAt: startedIso,
+        lastActivityAt: new Date(lastPlayActivityAtRef.current).toISOString(),
+        endedAt: nowIso,
+        questsInSession: sessionQuestsCountRef.current,
+        triggerEmailNow: false,
+        catalog: catalogRef.current,
+      });
+      setPlayMonitor((prev) => ({
+        ...prev,
+        lastSignalEvent: 'session_paused',
+        lastSignalAt: nowIso,
+      }));
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        handleLeave('visibilitychange');
+      } else if (document.visibilityState === 'visible' && sessionQuestsCountRef.current > 0) {
+        const nowIso = new Date().toISOString();
+        lastPlayActivityAtRef.current = Date.now();
+        setPlayMonitor((prev) => ({ ...prev, lastActivityAt: nowIso }));
+        const activeSettings = settingsRef.current;
+        if (activeSettings.appsScriptUrl && activeSettings.syncToken) {
+          void driveSyncService.sendPlayEvent(activeSettings, {
+            event: 'session_resumed',
+            reason: 'visibility_visible',
+            sessionId: sessionIdRef.current,
+            startedAt:
+              playStartedAtRef.current ?? new Date(sessionStartRef.current).toISOString(),
+            lastActivityAt: nowIso,
+            questsInSession: sessionQuestsCountRef.current,
+            catalog: catalogRef.current,
+          });
+        }
+      }
+    };
+
+    const handlePageHide = () => {
+      handleLeave('pagehide');
+    };
+
+    const idleInterval = window.setInterval(() => {
+      if (sessionQuestsCountRef.current <= 0 || hasNotifiedSessionEndRef.current) return;
+      const idleElapsed = Date.now() - lastPlayActivityAtRef.current;
+      if (idleElapsed < IDLE_FINISH_MS) return;
+
+      hasNotifiedSessionEndRef.current = true;
+      const activeSettings = settingsRef.current;
+      if (!activeSettings.appsScriptUrl || !activeSettings.syncToken) return;
+
+      const nowIso = new Date().toISOString();
+      const startedIso =
+        playStartedAtRef.current ?? new Date(sessionStartRef.current).toISOString();
+
+      void (async () => {
+        await driveSyncService.flushQueue(activeSettings, catalogRef.current);
+        setPendingSyncCount((await storageService.getSyncQueue()).length);
+        await driveSyncService.sendPlayEvent(activeSettings, {
+          event: 'session_ended',
+          reason: 'idle_timeout',
+          sessionId: sessionIdRef.current,
+          startedAt: startedIso,
+          lastActivityAt: new Date(lastPlayActivityAtRef.current).toISOString(),
+          endedAt: nowIso,
+          questsInSession: sessionQuestsCountRef.current,
+          triggerEmailNow: true,
+          catalog: catalogRef.current,
+        });
+        setPlayMonitor((prev) => ({
+          ...prev,
+          lastSignalEvent: 'session_ended',
+          lastSignalAt: nowIso,
+        }));
+      })();
+    }, 30000);
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      window.clearInterval(idleInterval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, []);
 
   const openQuest = async (quest: Quest, fromDaily: boolean) => {
     questOwlClicksRef.current = 0;
+    recordPlayActivity(true);
     setRewardState(null);
     setScreen({ view: 'quest', quest, fromDaily });
     setCompanionMsg({
@@ -270,10 +453,24 @@ export function App() {
       sessionRecord,
     ]);
 
+    sessionQuestsCountRef.current += 1;
+    hasNotifiedSessionEndRef.current = false;
+    if (!playStartedAtRef.current) {
+      playStartedAtRef.current = new Date().toISOString();
+    }
+    const activityIso = new Date().toISOString();
+    lastPlayActivityAtRef.current = Date.now();
+    setPlayMonitor((prev) => ({
+      ...prev,
+      startedAt: playStartedAtRef.current ?? prev.startedAt,
+      lastActivityAt: activityIso,
+      questsInSession: sessionQuestsCountRef.current,
+    }));
+
     setPendingSyncCount((await storageService.getSyncQueue()).length);
 
     if (settings.appsScriptUrl && settings.syncToken) {
-      void driveSyncService.flushQueue(settings).then(async () => {
+      void driveSyncService.flushQueue(settings, questCatalog).then(async () => {
         setPendingSyncCount((await storageService.getSyncQueue()).length);
       });
     }
@@ -440,6 +637,9 @@ export function App() {
           sessions={displayedSessions}
           voiceClips={voiceClips}
           customPacks={customPacks}
+          allQuests={allQuests}
+          completedQuestIds={profile.completedQuestIds}
+          playMonitor={playMonitor}
           settings={settings}
           pendingSyncCount={pendingSyncCount}
           demoMode={demoMode}
@@ -501,6 +701,7 @@ export function App() {
           key={screen.view === 'quest' ? screen.quest.id : 'hub'}
           quest={screen.view === 'quest' ? screen.quest : undefined}
           onOwlOpen={() => {
+            recordPlayActivity(false);
             if (screen.view === 'quest') {
               questOwlClicksRef.current += 1;
             }

@@ -13,6 +13,9 @@ import type {
   DomainMetric,
   Level,
   ParentSettings,
+  PlayMonitorState,
+  Quest,
+  QuestCatalogItem,
   SessionRecord,
   VoiceClipRecord,
 } from '../types/curriculum';
@@ -22,6 +25,9 @@ interface ParentDashboardProps {
   sessions: SessionRecord[];
   voiceClips: VoiceClipRecord[];
   customPacks: CustomQuestPack[];
+  allQuests: Quest[];
+  completedQuestIds: string[];
+  playMonitor: PlayMonitorState;
   settings: ParentSettings;
   pendingSyncCount: number;
   demoMode: boolean;
@@ -116,6 +122,9 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   sessions,
   voiceClips,
   customPacks,
+  allQuests,
+  completedQuestIds,
+  playMonitor,
   settings,
   pendingSyncCount,
   demoMode,
@@ -130,6 +139,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const [tokenInput, setTokenInput] = useState(settings.syncToken);
   const [newPin, setNewPin] = useState(settings.pinCode);
   const [packJsonInput, setPackJsonInput] = useState('');
+  const [sendingEmail, setSendingEmail] = useState(false);
 
   const metrics = useMemo(() => computeDomainMetrics(attempts), [attempts]);
   const nextPlan = useMemo(() => generateNextPlan(metrics), [metrics]);
@@ -137,6 +147,27 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     () => generateItalianClinicianReportMarkdown(metrics, attempts, sessions),
     [metrics, attempts, sessions]
   );
+
+  const questCatalog: QuestCatalogItem[] = useMemo(
+    () =>
+      allQuests.map((q) => ({
+        id: q.id,
+        module: q.module,
+        subSkill: q.subSkill,
+        level: q.level,
+        titleIt: q.titleIt,
+        titleZh: q.titleZh,
+      })),
+    [allQuests]
+  );
+
+  const totalQuestsCount = allQuests.length;
+  const completedQuestsCount = useMemo(
+    () => allQuests.filter((q) => completedQuestIds.includes(q.id)).length,
+    [allQuests, completedQuestIds]
+  );
+  const overallProgressPct =
+    totalQuestsCount > 0 ? Math.round((completedQuestsCount / totalQuestsCount) * 100) : 0;
 
   const pairingLink = useMemo(() => {
     if (!scriptUrlInput.trim() || !tokenInput.trim()) return '';
@@ -343,6 +374,96 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
       {/* TAB 2: Next Plan + Italian Clinician Report */}
       {activeTab === 'plan' && (
         <>
+          <section className="paper-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+              <h2 style={{ fontSize: '1.16rem' }}>📬 自动游玩检测与中文邮件汇报</h2>
+              <button
+                type="button"
+                className="btn btn--coral btn--sm"
+                disabled={sendingEmail}
+                onClick={async () => {
+                  setSendingEmail(true);
+                  const res = await driveSyncService.triggerEmailReportNow(settings, questCatalog);
+                  setSendingEmail(false);
+                  await onRefreshData();
+                  setStatusMsg(res.message);
+                }}
+              >
+                {sendingEmail ? '正在生成并发送邮件...' : '📧 立即生成并发送今日中文邮件报告'}
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.9rem', flexWrap: 'wrap', gap: '6px' }}>
+                <span>
+                  总课程完成进度：<strong>{completedQuestsCount} / {totalQuestsCount} 关（{overallProgressPct}%）</strong>
+                </span>
+                {overallProgressPct >= 80 ? (
+                  <span style={{ color: 'var(--coral-dark)', fontWeight: 700 }}>
+                    🚨 已超 80%，建议生成下阶段新课
+                  </span>
+                ) : (
+                  <span style={{ color: 'var(--ink-soft)', fontSize: '0.84rem' }}>
+                    距 80% 新课触发线还差 {Math.max(0, Math.ceil(totalQuestsCount * 0.8) - completedQuestsCount)} 关
+                  </span>
+                )}
+              </div>
+              <div
+                style={{
+                  width: '100%',
+                  height: '12px',
+                  borderRadius: '999px',
+                  background: 'var(--bg-paper)',
+                  border: '1px solid var(--border-paper)',
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    width: `${Math.min(100, overallProgressPct)}%`,
+                    height: '100%',
+                    borderRadius: '999px',
+                    background:
+                      overallProgressPct >= 80
+                        ? 'linear-gradient(90deg, var(--marigold), var(--coral))'
+                        : 'linear-gradient(90deg, var(--teal), var(--sage))',
+                    transition: 'width 0.4s ease',
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="metric-cards">
+              <div className="metric-card">
+                <span style={{ fontSize: '0.82rem', color: 'var(--ink-soft)' }}>本次打开已完成</span>
+                <strong style={{ fontSize: '1.25rem', color: 'var(--teal-dark)' }}>
+                  {playMonitor.questsInSession} 关
+                </strong>
+              </div>
+              <div className="metric-card">
+                <span style={{ fontSize: '0.82rem', color: 'var(--ink-soft)' }}>最近活跃检测</span>
+                <strong style={{ fontSize: '1rem' }}>
+                  {playMonitor.lastActivityAt
+                    ? new Date(playMonitor.lastActivityAt).toLocaleTimeString('zh-CN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                    : '等待开始闯关'}
+                </strong>
+              </div>
+              <div className="metric-card">
+                <span style={{ fontSize: '0.82rem', color: 'var(--ink-soft)' }}>云端状态信号</span>
+                <strong style={{ fontSize: '0.96rem', color: 'var(--ink)' }}>
+                  {playMonitor.lastSignalEvent ?? '待命监听中'}
+                </strong>
+              </div>
+            </div>
+
+            <p style={{ fontSize: '0.85rem', color: 'var(--ink-soft)', lineHeight: 1.55 }}>
+              网页自动监测羽墨开始、暂停/锁屏离开与 5 分钟静置状态；游玩结束约 10–15 分钟后，由 Google 云端自动汇总当日学习内容、认知与语用分析、剩余课程与下阶段新课开发目标，并发送中文报告至已配置的家长邮箱（全程云端执行，无需电脑开机）。
+            </p>
+          </section>
+
           <section className="paper-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
               <h2 style={{ fontSize: '1.2rem' }}>🧭 自动生成的「下一步学习计划」</h2>
@@ -500,7 +621,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 type="button"
                 className="btn btn--soft btn--sm"
                 onClick={async () => {
-                  const res = await driveSyncService.flushQueue(settings);
+                  const res = await driveSyncService.flushQueue(settings, questCatalog);
                   await onRefreshData();
                   setStatusMsg(res.message);
                 }}
@@ -518,6 +639,25 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               >
                 ⬇️ 从 Drive 拉取最新关卡包
               </button>
+              <button
+                type="button"
+                className="btn btn--coral btn--sm"
+                disabled={sendingEmail}
+                onClick={async () => {
+                  setSendingEmail(true);
+                  const res = await driveSyncService.triggerEmailReportNow(settings, questCatalog);
+                  setSendingEmail(false);
+                  await onRefreshData();
+                  setStatusMsg(res.message);
+                }}
+              >
+                {sendingEmail ? '正在发送邮件...' : '📧 发送中文汇报邮件'}
+              </button>
+            </div>
+
+            <div style={{ fontSize: '0.82rem', color: 'var(--ink-soft)', background: 'var(--bg-paper)', padding: '10px 12px', borderRadius: '10px' }}>
+              自动监测状态：本次已追踪完成 <strong>{playMonitor.questsInSession}</strong> 关 · 总体进度 <strong>{completedQuestsCount}/{totalQuestsCount}（{overallProgressPct}%）</strong>
+              {playMonitor.lastSignalEvent ? ` · 最近上报：${playMonitor.lastSignalEvent}` : ''}
             </div>
 
             {pairingLink && (

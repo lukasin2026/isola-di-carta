@@ -343,3 +343,50 @@ export interface NextPlanRecommendation {
   }>;
   weeklySummaryZh: string;
 }
+
+export interface QuestCatalogItem {
+  id: string;
+  module: ModuleId;
+  subSkill: SubSkill;
+  level: Level;
+  titleIt: string;
+  titleZh: string;
+}
+
+export type PlaySessionEventType =
+  | 'session_started'
+  | 'session_paused'
+  | 'session_resumed'
+  | 'session_idle'
+  | 'session_ended';
+
+export interface PlaySessionEventPayload {
+  event: PlaySessionEventType;
+  reason: string;
+  sessionId: string;
+  startedAt: string;
+  lastActivityAt: string;
+  endedAt?: string;
+  questsInSession: number;
+  triggerEmailNow?: boolean;
+  catalog?: QuestCatalogItem[];
+}
+
+export interface PlayMonitorState {
+  startedAt?: string;
+  lastActivityAt?: string;
+  questsInSession: number;
+  lastSignalEvent?: PlaySessionEventType;
+  lastSignalAt?: string;
+}
+
+export interface EmailReportResult {
+  ok: boolean;
+  message: string;
+  completedToday?: number;
+  totalCompleted?: number;
+  totalQuests?: number;
+  progressPct?: number;
+  over80Pct?: boolean;
+}
+
