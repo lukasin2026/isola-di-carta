@@ -124,6 +124,8 @@ export function computeDomainMetrics(attempts: AttemptRecord[]): DomainMetric[] 
         totalAttempts: 0,
         firstTryRate: 0,
         chineseHintRate: 0,
+        owlHelpRate: 0,
+        totalOwlClicks: 0,
         avgThinkingTimeMs: 0,
         avgTtsReplays: 0,
         recommendedLevel: 'L1',
@@ -134,13 +136,24 @@ export function computeDomainMetrics(attempts: AttemptRecord[]): DomainMetric[] 
 
     const firstTryRate = items.filter((a) => a.firstTrySuccess).length / total;
     const chineseHintRate = items.filter((a) => a.usedChineseHint).length / total;
+    const totalOwlClicks = items.reduce((sum, a) => sum + (a.owlHelpClicks ?? 0), 0);
+    const owlHelpRate = items.filter((a) => (a.owlHelpClicks ?? 0) > 0).length / total;
     const avgThinkingTimeMs =
       items.reduce((sum, a) => sum + a.thinkingTimeMs, 0) / total;
     const avgTtsReplays = items.reduce((sum, a) => sum + a.ttsReplays, 0) / total;
     const recommendedLevel = computeNextLevel(items);
 
     const masteryScore = Math.round(
-      Math.min(100, Math.max(20, firstTryRate * 75 + (1 - chineseHintRate) * 20 + Math.min(total, 5) * 1))
+      Math.min(
+        100,
+        Math.max(
+          20,
+          firstTryRate * 70 +
+            (1 - chineseHintRate) * 15 +
+            (1 - owlHelpRate) * 10 +
+            Math.min(total, 5) * 1
+        )
+      )
     );
 
     let trend: 'up' | 'steady' | 'needs_support' = 'steady';
@@ -164,6 +177,8 @@ export function computeDomainMetrics(attempts: AttemptRecord[]): DomainMetric[] 
       totalAttempts: total,
       firstTryRate,
       chineseHintRate,
+      owlHelpRate,
+      totalOwlClicks,
       avgThinkingTimeMs,
       avgTtsReplays,
       recommendedLevel,
@@ -337,12 +352,14 @@ export function buildAiAnalysisPromptBundle(
     attempts: m.totalAttempts,
     firstTryPct: Math.round(m.firstTryRate * 100),
     chineseHintPct: Math.round(m.chineseHintRate * 100),
+    owlHelpPct: Math.round(m.owlHelpRate * 100),
+    totalOwlClicks: m.totalOwlClicks,
     avgThinkingSec: Number((m.avgThinkingTimeMs / 1000).toFixed(1)),
     recommendedLevel: m.recommendedLevel,
   }));
 
   const recentErrors = attempts
-    .filter((a) => !a.firstTrySuccess || a.usedChineseHint)
+    .filter((a) => !a.firstTrySuccess || a.usedChineseHint || (a.owlHelpClicks ?? 0) > 0)
     .slice(-12)
     .map((a) => ({
       questId: a.questId,
@@ -350,6 +367,7 @@ export function buildAiAnalysisPromptBundle(
       level: a.level,
       attempts: a.attemptCount,
       usedZhHint: a.usedChineseHint,
+      owlHelpClicks: a.owlHelpClicks ?? 0,
       errorNotes: a.errorNotes,
     }));
 

@@ -162,11 +162,11 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
 
   const handleExportCsv = () => {
     const header =
-      'id,timestamp,module,subSkill,questId,level,firstTrySuccess,attemptCount,usedChineseHint,ttsReplays,thinkingTimeMs,durationMs\n';
+      'id,timestamp,module,subSkill,questId,level,firstTrySuccess,attemptCount,usedChineseHint,owlHelpClicks,ttsReplays,thinkingTimeMs,durationMs\n';
     const rows = attempts
       .map(
         (a) =>
-          `${a.id},${a.timestamp},${a.module},${a.subSkill},${a.questId},${a.level},${a.firstTrySuccess},${a.attemptCount},${a.usedChineseHint},${a.ttsReplays},${a.thinkingTimeMs},${a.durationMs}`
+          `${a.id},${a.timestamp},${a.module},${a.subSkill},${a.questId},${a.level},${a.firstTrySuccess},${a.attemptCount},${a.usedChineseHint},${a.owlHelpClicks ?? 0},${a.ttsReplays},${a.thinkingTimeMs},${a.durationMs}`
       )
       .join('\n');
     downloadFile(`yumo_attempts_${new Date().toISOString().slice(0, 10)}.csv`, header + rows, 'text/csv');
@@ -268,6 +268,12 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   <strong style={{ fontSize: '1.5rem', color: 'var(--teal-dark)' }}>{attempts.length}</strong>
                 </div>
                 <div className="metric-card">
+                  <span style={{ fontSize: '0.84rem', color: 'var(--ink-soft)' }}>🦉 猫头鹰求助次数</span>
+                  <strong style={{ fontSize: '1.5rem', color: 'var(--marigold)' }}>
+                    {attempts.reduce((s, a) => s + (a.owlHelpClicks ?? 0), 0)} 次
+                  </strong>
+                </div>
+                <div className="metric-card">
                   <span style={{ fontSize: '0.84rem', color: 'var(--ink-soft)' }}>树洞语音 / 卡片记录</span>
                   <strong style={{ fontSize: '1.5rem', color: 'var(--coral-dark)' }}>{voiceClips.length}</strong>
                 </div>
@@ -290,7 +296,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               <div className="scaffold-box">
                 <div className="scaffold-box__title">💡 临床诊断拆解观察法</div>
                 <p style={{ fontSize: '0.88rem' }}>
-                  <strong>高频点“中文提示”</strong> → 卡在意大利语词汇量；<strong>不点提示也选错</strong> → 卡在语用/隐含推理或长句结构。
+                  <strong>高频点“中文提示”</strong> → 卡在意语词汇量；<strong>高频点“🦉猫头鹰”</strong> → 卡在题目指令/步骤理解；<strong>不点提示仍选错</strong> → 卡在语用或隐含推理。
                 </p>
               </div>
             </div>
@@ -306,6 +312,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   <th>练习题数</th>
                   <th>首试成功率</th>
                   <th>中文提示率</th>
+                  <th>🦉猫头鹰求助</th>
                   <th>平均思考</th>
                   <th>当前等级</th>
                 </tr>
@@ -318,6 +325,11 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     <td>{m.totalAttempts}</td>
                     <td>{m.totalAttempts ? `${Math.round(m.firstTryRate * 100)}%` : '—'}</td>
                     <td>{m.totalAttempts ? `${Math.round(m.chineseHintRate * 100)}%` : '—'}</td>
+                    <td>
+                      {m.totalAttempts
+                        ? `${Math.round(m.owlHelpRate * 100)}% (${m.totalOwlClicks}次)`
+                        : '—'}
+                    </td>
                     <td>{m.totalAttempts ? `${(m.avgThinkingTimeMs / 1000).toFixed(1)}s` : '—'}</td>
                     <td><strong>{m.recommendedLevel}</strong></td>
                   </tr>

@@ -5,6 +5,7 @@ import { FaroGame } from './components/FaroGame';
 import { FumettiGame } from './components/FumettiGame';
 import { IslandHub } from './components/IslandHub';
 import { OrigamiStudio } from './components/OrigamiStudio';
+import { OwlGuide } from './components/OwlGuide';
 import { ParentDashboard } from './components/ParentDashboard';
 import { ParentGateModal } from './components/ParentGateModal';
 import { ParoleGame } from './components/ParoleGame';
@@ -43,6 +44,7 @@ type Screen =
 export function App() {
   const sessionIdRef = useRef(`sess_${Date.now()}`);
   const sessionStartRef = useRef(Date.now());
+  const questOwlClicksRef = useRef(0);
 
   const [ready, setReady] = useState(false);
   const [screen, setScreen] = useState<Screen>({ view: 'hub' });
@@ -159,6 +161,7 @@ export function App() {
   );
 
   const openQuest = async (quest: Quest, fromDaily: boolean) => {
+    questOwlClicksRef.current = 0;
     setRewardState(null);
     setScreen({ view: 'quest', quest, fromDaily });
     setCompanionMsg({
@@ -190,12 +193,16 @@ export function App() {
     attempt: AttemptRecord,
     voiceClip?: VoiceClipRecord
   ) => {
-    await storageService.saveAttempt(attempt);
+    const enrichedAttempt: AttemptRecord = {
+      ...attempt,
+      owlHelpClicks: questOwlClicksRef.current,
+    };
+    await storageService.saveAttempt(enrichedAttempt);
     await storageService.enqueueSync({
-      id: `sync_${attempt.id}`,
+      id: `sync_${enrichedAttempt.id}`,
       kind: 'attempt',
-      createdAt: attempt.timestamp,
-      data: attempt,
+      createdAt: enrichedAttempt.timestamp,
+      data: enrichedAttempt,
     });
 
     if (voiceClip) {
@@ -209,7 +216,7 @@ export function App() {
       setVoiceClips((prev) => [...prev, voiceClip]);
     }
 
-    const updatedAttempts = [...attempts, attempt];
+    const updatedAttempts = [...attempts, enrichedAttempt];
     setAttempts(updatedAttempts);
 
     // Unlock a new origami charm if available
@@ -486,6 +493,18 @@ export function App() {
             setScreen({ view: 'parent' });
           }}
           onClose={() => setShowParentGate(false)}
+        />
+      )}
+
+      {(screen.view === 'hub' || screen.view === 'quest') && (
+        <OwlGuide
+          key={screen.view === 'quest' ? screen.quest.id : 'hub'}
+          quest={screen.view === 'quest' ? screen.quest : undefined}
+          onOwlOpen={() => {
+            if (screen.view === 'quest') {
+              questOwlClicksRef.current += 1;
+            }
+          }}
         />
       )}
     </main>

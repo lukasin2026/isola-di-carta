@@ -231,6 +231,7 @@ export interface AttemptRecord {
   firstTrySuccess: boolean;
   attemptCount: number;
   usedChineseHint: boolean;
+  owlHelpClicks?: number;
   ttsReplays: number;
   thinkingTimeMs: number;
   durationMs: number;
@@ -321,6 +322,8 @@ export interface DomainMetric {
   totalAttempts: number;
   firstTryRate: number;
   chineseHintRate: number;
+  owlHelpRate: number;
+  totalOwlClicks: number;
   avgThinkingTimeMs: number;
   avgTtsReplays: number;
   recommendedLevel: Level;
