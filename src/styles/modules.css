@@ -1,0 +1,755 @@
+/* ===== Island Hub ===== */
+.hero-banner {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 22px;
+  align-items: center;
+  padding: 20px 24px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #FFFDF8 0%, #FBF1DF 100%);
+}
+
+.hero-banner__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero-banner__title {
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.hero-banner__subtitle {
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+}
+
+.hero-banner__art {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-paper);
+  box-shadow: var(--shadow-soft);
+}
+
+.hero-banner__art img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+}
+
+/* Mood Check-in */
+.mood-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.mood-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  border: 1px solid var(--border-paper);
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: all 0.2s var(--ease-paper);
+}
+
+.mood-chip--selected {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+  color: var(--teal-dark);
+}
+
+/* Daily Adventure Strip */
+.daily-card {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.daily-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.daily-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.daily-step {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  transition: transform 0.2s var(--ease-paper), box-shadow 0.2s ease;
+}
+
+.daily-step:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+}
+
+.daily-step--done {
+  background: var(--sage-soft);
+  border-color: rgba(78, 138, 101, 0.35);
+}
+
+.daily-step__badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.daily-step--done .daily-step__badge {
+  background: var(--sage);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* 4 Island Destination Grid */
+.islands-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.island-card {
+  display: grid;
+  grid-template-columns: 195px 1fr;
+  gap: 16px;
+  padding: 14px;
+  align-items: stretch;
+  transition: transform 0.22s var(--ease-paper), box-shadow 0.22s var(--ease-paper);
+}
+
+.island-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+}
+
+.island-card__img {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  height: 176px;
+  border: 1px solid var(--border-paper);
+}
+
+.island-card__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.island-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 4px 4px 0;
+}
+
+.island-card__title {
+  font-size: 1.24rem;
+  font-weight: 600;
+}
+
+.island-card__zh {
+  font-family: var(--font-zh);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.island-card__desc {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.level-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.level-pill {
+  padding: 6px 12px;
+  min-height: 36px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 500;
+  background: var(--bg-warm);
+  color: var(--ink-soft);
+  border: 1px solid var(--border-paper);
+}
+
+.level-pill--active {
+  background: var(--teal);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Studio Banner */
+.studio-banner {
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: linear-gradient(120deg, #FDF5DF 0%, #FFFDF8 100%);
+}
+
+/* ===== Game Stage Common ===== */
+.game-stage {
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.game-stage__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.game-stage__eyebrow {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--teal-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.game-stage__title {
+  font-size: 1.48rem;
+  margin-top: 2px;
+}
+
+.game-stage__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.instruction-strip {
+  background: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.choice-card {
+  padding: 16px 18px;
+  min-height: 64px;
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  border: 2px solid var(--border-paper);
+  text-align: left;
+  font-size: 1.02rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: all 0.2s var(--ease-paper);
+}
+
+.choice-card:hover {
+  background: var(--bg-hover);
+  border-color: rgba(42, 140, 130, 0.45);
+  transform: translateY(-2px);
+}
+
+.choice-card--correct {
+  background: var(--sage-soft);
+  border-color: var(--sage);
+  color: #1F4730;
+}
+
+.choice-card--nudge {
+  background: var(--marigold-soft);
+  border-color: var(--marigold-bright);
+}
+
+/* Comic Panels & Tap-to-Order */
+.comic-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.comic-slot {
+  border-radius: var(--radius-md);
+  border: 2px dashed rgba(42, 140, 130, 0.35);
+  background: var(--bg-paper);
+  padding: 14px;
+  min-height: 156px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  transition: all 0.2s var(--ease-paper);
+}
+
+.comic-slot--filled {
+  border-style: solid;
+  border-color: var(--teal);
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.comic-slot__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.comic-tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.comic-bubble-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: #FFFDF8;
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.18s var(--ease-paper);
+}
+
+.comic-bubble-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--teal);
+}
+
+/* Metaphor Mirror Cards */
+.metaphor-mirror {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.mirror-pane {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mirror-pane--literal {
+  background: var(--coral-soft);
+}
+
+.mirror-pane--real {
+  background: var(--teal-soft);
+}
+
+/* Faro Math Clauses & Visual Bar Model */
+.clause-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  line-height: 1.7;
+}
+
+.clause-token {
+  padding: 8px 14px;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  border: 2px solid var(--border-paper);
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.2s var(--ease-paper);
+}
+
+.clause-token--selected {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+  color: var(--teal-dark);
+}
+
+.bar-model-box {
+  background: #fff;
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bar-track {
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-paper);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 12px;
+  transition: width 0.45s var(--ease-paper);
+}
+
+.bar-fill--teal { background: var(--teal); }
+.bar-fill--coral { background: var(--coral); }
+.bar-fill--marigold { background: var(--marigold); }
+.bar-fill--sage { background: var(--sage); }
+
+/* Faro Reading Inline Gloss */
+.reading-card {
+  background: #FFFDF8;
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  font-size: 1.16rem;
+  line-height: 1.8;
+}
+
+.gloss-word {
+  border-bottom: 2px dashed var(--teal);
+  color: var(--teal-dark);
+  font-weight: 700;
+  padding: 0 2px;
+  border-radius: 4px;
+  font-size: inherit;
+}
+
+.gloss-word:hover {
+  background: var(--teal-soft);
+}
+
+/* Voce Treehole */
+.voce-recorder {
+  background: linear-gradient(135deg, #FFFDF8 0%, #FDF3DF 100%);
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.record-orb {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgba(223, 122, 94, 0.35);
+  transition: transform 0.2s ease;
+}
+
+.record-orb--active {
+  background: #C84B31;
+  animation: pulseSoft 1.3s infinite ease-in-out;
+}
+
+@keyframes pulseSoft {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+/* Origami Studio */
+.studio-layout {
+  display: grid;
+  grid-template-columns: 1fr 290px;
+  gap: 18px;
+}
+
+.studio-canvas {
+  position: relative;
+  height: 460px;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--border-paper);
+  overflow: hidden;
+  box-shadow: var(--shadow-paper);
+  user-select: none;
+  touch-action: none;
+}
+
+.studio-canvas--meadow {
+  background: linear-gradient(180deg, #DDF0EE 0%, #FAF0DB 58%, #A5D2A7 58%, #82B987 100%);
+}
+
+.studio-canvas--atelier {
+  background: linear-gradient(180deg, #FAF2E4 0%, #FAF2E4 68%, #E5C49B 68%, #CFA478 100%);
+}
+
+.studio-canvas--lagoon {
+  background: linear-gradient(180deg, #D2ECEF 0%, #FBEBD2 52%, #6EC2BA 52%, #3A938B 100%);
+}
+
+.studio-charm-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  transition: box-shadow 0.15s ease;
+}
+
+.studio-charm-node--selected {
+  background: rgba(255, 253, 248, 0.65);
+  box-shadow: 0 0 0 2px var(--teal);
+}
+
+.studio-tray {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.charm-tile {
+  padding: 8px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.charm-tile--locked {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Parent Dashboard */
+.parent-header {
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.parent-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.parent-tab {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-warm);
+  font-family: var(--font-zh);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.parent-tab--active {
+  background: var(--teal);
+  color: #fff;
+}
+
+.parent-grid-2 {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 18px;
+}
+
+.metric-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.metric-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-zh);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-paper);
+}
+
+.data-table th {
+  font-family: var(--font-zh);
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-zh);
+}
+
+.form-input {
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 10px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.pin-key {
+  height: 58px;
+  border-radius: var(--radius-md);
+  background: var(--bg-warm);
+  border: 1px solid var(--border-paper);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.pin-key:active {
+  background: var(--teal-soft);
+}
+
+/* Responsive Breakpoints for iPad Portrait & Mobile */
+@media (max-width: 920px) {
+  .hero-banner {
+    grid-template-columns: 1fr;
+  }
+  .islands-grid {
+    grid-template-columns: 1fr;
+  }
+  .studio-layout,
+  .parent-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .app-shell {
+    padding: 10px 14px 28px;
+  }
+  .daily-steps {
+    grid-template-columns: 1fr;
+  }
+  .island-card {
+    grid-template-columns: 1fr;
+  }
+  .island-card__img {
+    height: 165px;
+  }
+  .metaphor-mirror {
+    grid-template-columns: 1fr;
+  }
+  .companion-bar {
+    flex-wrap: wrap;
+  }
+}

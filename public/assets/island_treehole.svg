@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Albero dei Sussurri cozy olive treehouse lantern nook">
+  <defs>
+    <linearGradient id="tBg" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#EFE5CF"/>
+      <stop offset="55%" stop-color="#FCE7C8"/>
+      <stop offset="100%" stop-color="#F7D5BA"/>
+    </linearGradient>
+    <radialGradient id="tLanternGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FFE796" stop-opacity="0.95"/>
+      <stop offset="60%" stop-color="#FFD06B" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FFD06B" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="tShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#4A3624" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#tBg)"/>
+  <circle cx="400" cy="275" r="240" fill="url(#tLanternGlow)"/>
+
+  <!-- Ancient Olive Tree Trunk & Canopy -->
+  <path d="M120,600 Q175,440 165,305 Q150,150 55,60 L235,45 Q295,165 320,245 Q465,175 565,55 L745,75 Q645,195 625,335 Q615,470 680,600 Z" fill="#8C6447"/>
+  <!-- Soft Sage Olive Leaf Clusters -->
+  <g opacity="0.94">
+    <circle cx="155" cy="95" r="115" fill="#77AA7B"/>
+    <circle cx="330" cy="65" r="105" fill="#88BA8A"/>
+    <circle cx="520" cy="70" r="110" fill="#6F9F73"/>
+    <circle cx="675" cy="115" r="112" fill="#7FB182"/>
+    <circle cx="70" cy="205" r="85" fill="#649469"/>
+    <circle cx="725" cy="220" r="85" fill="#6D9E71"/>
+  </g>
+
+  <!-- Cozy Treehole Sanctuary Arch -->
+  <g filter="url(#tShadow)">
+    <ellipse cx="400" cy="360" rx="176" ry="188" fill="#5D3E29"/>
+    <ellipse cx="400" cy="364" rx="158" ry="170" fill="#FFF3D9"/>
+    <!-- Warm floor inside nook -->
+    <path d="M250,435 Q400,408 550,435 Q525,525 400,534 Q275,525 250,435 Z" fill="#E8C699"/>
+    <!-- Cozy pastel cushions -->
+    <ellipse cx="335" cy="445" rx="52" ry="26" fill="#2A8C82"/>
+    <ellipse cx="445" cy="452" rx="58" ry="28" fill="#DF7A5E"/>
+    <ellipse cx="395" cy="472" rx="46" ry="22" fill="#E7B24B"/>
+  </g>
+
+  <!-- Vintage Music Box & Origami Note -->
+  <g filter="url(#tShadow)">
+    <rect x="372" y="388" width="66" height="42" rx="8" fill="#C78A5B"/>
+    <rect x="380" y="395" width="50" height="22" rx="4" fill="#FCE6B8"/>
+    <circle cx="445" cy="409" r="5" fill="#E7B24B"/>
+  </g>
+
+  <!-- Glowing Hanging Paper Lanterns -->
+  <path d="M235,205 Q400,255 565,205" fill="none" stroke="#6E4E37" stroke-width="3"/>
+  <g filter="url(#tShadow)">
+    <ellipse cx="295" cy="238" rx="18" ry="24" fill="#FFD469"/>
+    <ellipse cx="400" cy="252" rx="22" ry="28" fill="#FFAB86"/>
+    <ellipse cx="505" cy="238" rx="18" ry="24" fill="#FFD469"/>
+  </g>
+
+  <!-- Floating Musical Notes & Firefly Motes -->
+  <g fill="#2A8C82" opacity="0.82">
+    <path d="M352,320 L352,292 L374,286 L374,314" fill="none" stroke="#2A8C82" stroke-width="4"/>
+    <circle cx="347" cy="322" r="6"/>
+    <circle cx="369" cy="316" r="6"/>
+  </g>
+  <g fill="#DF7A5E" opacity="0.82">
+    <path d="M448,302 L448,274" fill="none" stroke="#DF7A5E" stroke-width="4"/>
+    <circle cx="443" cy="304" r="6"/>
+    <path d="M448,274 Q462,276 462,288" fill="none" stroke="#DF7A5E" stroke-width="4"/>
+  </g>
+  <g fill="#FFE885">
+    <circle cx="220" cy="335" r="5" opacity="0.8"/>
+    <circle cx="585" cy="318" r="6" opacity="0.85"/>
+    <circle cx="412" cy="196" r="5" opacity="0.75"/>
+  </g>
+</svg>

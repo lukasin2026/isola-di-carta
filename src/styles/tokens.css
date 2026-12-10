@@ -1,0 +1,55 @@
+:root {
+  /* Warm Sunlit Watercolor-Paper Palette */
+  --bg-paper: #FAF6EE;
+  --bg-card: #FFFDF8;
+  --bg-warm: #F3EBD9;
+  --bg-hover: #F8F1E2;
+
+  /* Ink & Hierarchy */
+  --ink: #2C2825;
+  --ink-soft: #645B53;
+  --ink-muted: #8B8076;
+
+  /* Mediterranean Pastel Accents */
+  --teal: #2A8C82;
+  --teal-dark: #1F6E66;
+  --teal-soft: #E3F3F0;
+
+  --coral: #DF7A5E;
+  --coral-dark: #C25E43;
+  --coral-soft: #FCECE7;
+
+  --marigold: #D89D2B;
+  --marigold-bright: #E7B24B;
+  --marigold-soft: #FDF5DF;
+
+  --sage: #4E8A65;
+  --sage-soft: #E6F4EB;
+
+  /* Gentle Chinese Scaffolding Tint */
+  --scaffold-bg: #EDF2F8;
+  --scaffold-ink: #385170;
+  --scaffold-border: #D5E1EE;
+
+  /* Hairlines & Paper Elevation */
+  --border-paper: rgba(98, 79, 58, 0.14);
+  --border-strong: rgba(98, 79, 58, 0.24);
+  --shadow-paper: 0 8px 24px rgba(82, 62, 41, 0.08), 0 2px 6px rgba(82, 62, 41, 0.05);
+  --shadow-lift: 0 14px 32px rgba(82, 62, 41, 0.12), 0 4px 10px rgba(82, 62, 41, 0.06);
+  --shadow-soft: 0 3px 10px rgba(82, 62, 41, 0.06);
+
+  /* Typography */
+  --font-display: 'Fredoka', 'Nunito', 'Noto Sans SC', sans-serif;
+  --font-body: 'Nunito', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-zh: 'Noto Sans SC', 'PingFang SC', 'Nunito', sans-serif;
+
+  /* Geometry & iPad Ergonomics */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+  --touch-min: 52px;
+
+  /* Motion */
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+}

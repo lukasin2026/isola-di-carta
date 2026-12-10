@@ -1,0 +1,87 @@
+{
+  "packId": "pack_milano_bonus_01",
+  "packName": "米兰周末扩展包（示范热更新包）",
+  "createdAt": "2026-12-10",
+  "focusNotesZh": "针对羽墨喜爱的地铁出行、校园音乐课和折纸礼物，强化语用隐含义与叙事衔接。",
+  "quests": [
+    {
+      "id": "custom_milano_imp_1",
+      "module": "fumetti",
+      "kind": "implicit_meaning",
+      "subSkill": "implicit_meaning",
+      "level": "L2",
+      "titleIt": "La fermata della metro",
+      "titleZh": "米兰地铁报站（扩展包）",
+      "sceneId": "scene_museum_gate",
+      "ruleIt": "Quando qualcuno controlla la borsa e nomina la fermata, ti avvisa di prepararti a scendere.",
+      "ruleZh": "出行时同伴提醒快到站或检查随身物品，通常表示“准备起身下车”。",
+      "exampleNoteIt": "«Ecco Duomo!» significa raccogliere lo zaino e avvicinarsi alle porte.",
+      "storySetupIt": "Siete sulla metro rossa a Milano. Tra poco dovete scendere per andare al parco. Il papà guarda il display luminoso e dice:",
+      "dialogueOrPhraseIt": "«Guarda Yumo, la prossima fermata è proprio Cairoli!»",
+      "questionIt": "Che cosa conviene fare subito dopo le parole del papà?",
+      "options": [
+        {
+          "id": "a",
+          "textIt": "Mettere i pennarelli nello zaino e avvicinarsi piano alla porta.",
+          "gentleNudgeIt": "",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "textIt": "Tirare fuori tutti i fogli da disegno adesso.",
+          "gentleNudgeIt": "La vostra fermata sta per arrivare: non conviene aprire tutto ora!",
+          "isCorrect": false
+        }
+      ],
+      "celebrationIt": "Bravissima! Hai capito subito il segnale pratico del papà.",
+      "hint": {
+        "zhSummary": "爸爸看着显示屏说“下一站就是 Cairoli”，意思是要收拾好东西准备下地铁啦。",
+        "keyWords": [
+          { "it": "prossima fermata", "zh": "下一站" }
+        ],
+        "clueIt": "Cosa si fa quando manca una sola fermata?"
+      }
+    },
+    {
+      "id": "custom_milano_met_1",
+      "module": "fumetti",
+      "kind": "metaphor",
+      "subSkill": "metaphor",
+      "level": "L2",
+      "titleIt": "Avere un cuore d’oro",
+      "titleZh": "有一颗金子般的心（比喻扩展）",
+      "sceneId": "scene_park_picnic",
+      "ruleIt": "«Avere un cuore d’oro» significa essere molto buoni, gentili e pronti ad aiutare.",
+      "ruleZh": "“金子般的心”形容一个人非常善良、体贴、乐于助人。",
+      "exampleNoteIt": "L’oro è prezioso: così è la gentilezza verso chi ci sta vicino.",
+      "storySetupIt": "Yumo ha piegato una gru azzurra in più e l’ha regalata a una compagna che era triste.",
+      "dialogueOrPhraseIt": "«Grazie Yumo, hai davvero un cuore d’oro!»",
+      "literalVisualLabelIt": "Immagine letterale: un cuore giallo brillante fatto di metallo",
+      "realMeaningLabelIt": "Significato vero: sei molto generosa e gentile",
+      "questionIt": "Cosa significa «avere un cuore d’oro»?",
+      "options": [
+        {
+          "id": "a",
+          "textIt": "Essere una persona dolce, generosa e gentile.",
+          "gentleNudgeIt": "",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "textIt": "Portare una collana pesante.",
+          "gentleNudgeIt": "È lo specchio letterale! Qui si ringrazia Yumo per il suo gesto gentile.",
+          "isCorrect": false
+        }
+      ],
+      "celebrationIt": "Proprio vero: anche tu hai un cuore d’oro!",
+      "hint": {
+        "zhSummary": "因为羽墨把多折的千纸鹤送给难过的同学，对方夸她善良体贴（cuore d’oro）。",
+        "keyWords": [
+          { "it": "cuore d’oro", "zh": "善良的心" },
+          { "it": "generosa", "zh": "大方善良的" }
+        ],
+        "clueIt": "Pensa a come si sente la compagna dopo il regalo."
+      }
+    }
+  ]
+}
