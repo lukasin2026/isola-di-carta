@@ -170,7 +170,15 @@ export const OwlGuide: React.FC<OwlGuideProps> = ({ quest, onOwlOpen }) => {
       ...guide.howIt,
       quest?.hint.clueIt ? `Piccolo indizio: ${quest.hint.clueIt}` : '',
     ].filter(Boolean);
-    ttsService.speakItalian(parts.join(' '));
+    ttsService.speakItalian(parts.join(' '), undefined, 'gentle');
+  };
+
+  const speakGuideZh = () => {
+    const parts = [
+      ...guide.howZh,
+      quest?.hint.zhSummary ? `小提示：${quest.hint.zhSummary}` : '',
+    ].filter(Boolean);
+    ttsService.speakChinese(parts.join(' '), undefined, 'gentle');
   };
 
   return (
@@ -237,9 +245,14 @@ export const OwlGuide: React.FC<OwlGuideProps> = ({ quest, onOwlOpen }) => {
                   </h2>
                 </div>
               </div>
-              <button type="button" className="btn btn--tts btn--sm" onClick={speakGuideIt}>
-                🔊 Ascolta (IT)
-              </button>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button type="button" className="btn btn--tts btn--sm" onClick={speakGuideIt}>
+                  🔊 Ascolta (IT)
+                </button>
+                <button type="button" className="btn btn--scaffold btn--sm" onClick={speakGuideZh}>
+                  🔊 中文语音讲解
+                </button>
+              </div>
             </div>
 
             {/* Italian step-by-step */}

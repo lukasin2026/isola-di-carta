@@ -1,14 +1,18 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   buildAiAnalysisPromptBundle,
   computeDomainMetrics,
   generateItalianClinicianReportMarkdown,
   generateNextPlan,
 } from '../services/adaptiveEngine';
+import { audioEngine } from '../services/audioEngine';
 import { driveSyncService } from '../services/driveSyncService';
 import { storageService } from '../services/storageService';
+import { ttsService } from '../services/ttsService';
+import type { VoiceOptionInfo } from '../services/ttsService';
 import type {
   AttemptRecord,
+  BgmVolumePreset,
   CustomQuestPack,
   DomainMetric,
   Level,
@@ -18,6 +22,7 @@ import type {
   QuestCatalogItem,
   SessionRecord,
   VoiceClipRecord,
+  VoiceEngineMode,
 } from '../types/curriculum';
 
 interface ParentDashboardProps {
@@ -140,6 +145,37 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const [newPin, setNewPin] = useState(settings.pinCode);
   const [packJsonInput, setPackJsonInput] = useState('');
   const [sendingEmail, setSendingEmail] = useState(false);
+
+  const [itVoices, setItVoices] = useState<VoiceOptionInfo[]>([]);
+  const [zhVoices, setZhVoices] = useState<VoiceOptionInfo[]>([]);
+  const [activeItVoice, setActiveItVoice] = useState<VoiceOptionInfo | null>(null);
+  const [activeZhVoice, setActiveZhVoice] = useState<VoiceOptionInfo | null>(null);
+  const [cachedAudioCount, setCachedAudioCount] = useState(0);
+
+  const [aiApiUrlInput, setAiApiUrlInput] = useState(
+    settings.aiTtsApiUrl ?? 'https://api.openai.com/v1/audio/speech'
+  );
+  const [aiApiKeyInput, setAiApiKeyInput] = useState(settings.aiTtsApiKey ?? '');
+  const [aiModelInput, setAiModelInput] = useState(settings.aiTtsModel ?? 'gpt-4o-mini-tts');
+  const [aiVoiceInput, setAiVoiceInput] = useState(settings.aiTtsVoice ?? 'coral');
+
+  useEffect(() => {
+    const syncVoiceInfo = () => {
+      ttsService.configure(settings);
+      setItVoices(ttsService.getAvailableVoices('it'));
+      setZhVoices(ttsService.getAvailableVoices('zh'));
+      setActiveItVoice(ttsService.getActiveVoiceInfo('it'));
+      setActiveZhVoice(ttsService.getActiveVoiceInfo('zh'));
+    };
+    syncVoiceInfo();
+    void storageService.getCachedTtsCount().then(setCachedAudioCount);
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.addEventListener('voiceschanged', syncVoiceInfo);
+      return () => window.speechSynthesis.removeEventListener('voiceschanged', syncVoiceInfo);
+    }
+    return undefined;
+  }, [settings]);
 
   const metrics = useMemo(() => computeDomainMetrics(attempts), [attempts]);
   const nextPlan = useMemo(() => generateNextPlan(metrics), [metrics]);
@@ -734,100 +770,352 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
 
       {/* TAB 4: Settings */}
       {activeTab === 'settings' && (
-        <section className="paper-card" style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '640px' }}>
-          <h2 style={{ fontSize: '1.2rem' }}>⚙️ 训练节奏与辅助参数</h2>
+        <section className="parent-grid-2">
+          <div className="paper-card" style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <h2 style={{ fontSize: '1.2rem' }}>⚙️ 训练节奏与辅助参数</h2>
 
-          <div className="form-field">
-            <span>难度梯度模式</span>
-            <div className="level-pills">
-              {(['auto', 'L1', 'L2', 'L3'] as const).map((mode) => (
+            <div className="form-field">
+              <span>难度梯度模式</span>
+              <div className="level-pills">
+                {(['auto', 'L1', 'L2', 'L3'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    className={`level-pill ${settings.difficultyMode === mode ? 'level-pill--active' : ''}`}
+                    onClick={() => void onSaveSettings({ ...settings, difficultyMode: mode as 'auto' | Level })}
+                  >
+                    {mode === 'auto' ? '自适应推荐 (Auto)' : mode}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="form-field">
+              <span>朗读语速</span>
+              <div className="level-pills">
                 <button
-                  key={mode}
                   type="button"
-                  className={`level-pill ${settings.difficultyMode === mode ? 'level-pill--active' : ''}`}
-                  onClick={() => void onSaveSettings({ ...settings, difficultyMode: mode as 'auto' | Level })}
+                  className={`level-pill ${settings.ttsRate === 0.78 ? 'level-pill--active' : ''}`}
+                  onClick={() => void onSaveSettings({ ...settings, ttsRate: 0.78 })}
                 >
-                  {mode === 'auto' ? '自适应推荐 (Auto)' : mode}
+                  0.78x 慢速清晰
                 </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="form-field">
-            <span>意大利语朗读语速</span>
-            <div className="level-pills">
-              <button
-                type="button"
-                className={`level-pill ${settings.ttsRate === 0.78 ? 'level-pill--active' : ''}`}
-                onClick={() => void onSaveSettings({ ...settings, ttsRate: 0.78 })}
-              >
-                0.78x 慢速清晰
-              </button>
-              <button
-                type="button"
-                className={`level-pill ${settings.ttsRate === 0.88 ? 'level-pill--active' : ''}`}
-                onClick={() => void onSaveSettings({ ...settings, ttsRate: 0.88 })}
-              >
-                0.88x 自然从容（推荐）
-              </button>
-            </div>
-          </div>
-
-          <div className="form-field">
-            <span>每日轻冒险目标关卡数（防疲劳控制）</span>
-            <div className="level-pills">
-              {([2, 3, 4] as const).map((g) => (
                 <button
-                  key={g}
                   type="button"
-                  className={`level-pill ${settings.dailyGoal === g ? 'level-pill--active' : ''}`}
-                  onClick={() => void onSaveSettings({ ...settings, dailyGoal: g })}
+                  className={`level-pill ${settings.ttsRate === 0.88 ? 'level-pill--active' : ''}`}
+                  onClick={() => void onSaveSettings({ ...settings, ttsRate: 0.88 })}
                 >
-                  每日 {g} 关
+                  0.88x 自然从容（推荐）
                 </button>
-              ))}
+              </div>
             </div>
-          </div>
 
-          <div className="form-field">
-            <span>修改家长密码（4–6 位数字）</span>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <input
-                type="text"
-                className="form-input"
-                maxLength={6}
-                value={newPin}
-                onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
-              />
+            <div className="form-field">
+              <span>每日轻冒险目标关卡数（防疲劳控制）</span>
+              <div className="level-pills">
+                {([2, 3, 4] as const).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    className={`level-pill ${settings.dailyGoal === g ? 'level-pill--active' : ''}`}
+                    onClick={() => void onSaveSettings({ ...settings, dailyGoal: g })}
+                  >
+                    每日 {g} 关
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="form-field">
+              <span>修改家长密码（4–6 位数字）</span>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <input
+                  type="text"
+                  className="form-input"
+                  maxLength={6}
+                  value={newPin}
+                  onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
+                />
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  onClick={async () => {
+                    if (newPin.length < 4) {
+                      setStatusMsg('密码至少 4 位数字');
+                      return;
+                    }
+                    await onSaveSettings({ ...settings, pinCode: newPin });
+                    setStatusMsg('家长密码已更新');
+                  }}
+                >
+                  保存密码
+                </button>
+              </div>
+            </div>
+
+            <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-paper)' }}>
               <button
                 type="button"
-                className="btn btn--primary btn--sm"
+                className="btn btn--soft btn--sm"
                 onClick={async () => {
-                  if (newPin.length < 4) {
-                    setStatusMsg('密码至少 4 位数字');
-                    return;
-                  }
-                  await onSaveSettings({ ...settings, pinCode: newPin });
-                  setStatusMsg('家长密码已更新');
+                  await storageService.resetAllData();
+                  await onRefreshData();
+                  setStatusMsg('已重置本地学习记录与折纸收集进度');
                 }}
               >
-                保存密码
+                🗑️ 清空本地所有学习数据
               </button>
             </div>
           </div>
 
-          <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-paper)' }}>
-            <button
-              type="button"
-              className="btn btn--soft btn--sm"
-              onClick={async () => {
-                await storageService.resetAllData();
-                await onRefreshData();
-                setStatusMsg('已重置本地学习记录与折纸收集进度');
-              }}
-            >
-              🗑️ 清空本地所有学习数据
-            </button>
+          <div className="paper-card" style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
+            <h2 style={{ fontSize: '1.2rem' }}>🎵 背景音乐与拟人语音设置</h2>
+
+            <div className="form-field">
+              <span>动森风海岛音乐（开口读题自动压低、录音时自动静音）</span>
+              <div className="level-pills">
+                <button
+                  type="button"
+                  className={`level-pill ${settings.bgmEnabled ? 'level-pill--active' : ''}`}
+                  onClick={() => {
+                    audioEngine.unlock();
+                    void onSaveSettings({ ...settings, bgmEnabled: true });
+                    setStatusMsg('已开启轻松海岛循环音乐');
+                  }}
+                >
+                  🎵 循环开启
+                </button>
+                <button
+                  type="button"
+                  className={`level-pill ${!settings.bgmEnabled ? 'level-pill--active' : ''}`}
+                  onClick={() => {
+                    void onSaveSettings({ ...settings, bgmEnabled: false });
+                    setStatusMsg('已关闭背景音乐');
+                  }}
+                >
+                  🔇 暂停静音
+                </button>
+                {(['soft', 'medium'] as BgmVolumePreset[]).map((vol) => (
+                  <button
+                    key={vol}
+                    type="button"
+                    className={`level-pill ${(settings.bgmVolume ?? 'soft') === vol ? 'level-pill--active' : ''}`}
+                    onClick={() => {
+                      audioEngine.unlock();
+                      void onSaveSettings({ ...settings, bgmVolume: vol });
+                      setStatusMsg(vol === 'soft' ? '音量已设为轻柔陪伴档' : '音量已设为明快氛围档');
+                    }}
+                  >
+                    {vol === 'soft' ? '轻柔陪伴（默认）' : '明快氛围'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="form-field">
+              <span>语音拟人引擎</span>
+              <div className="level-pills">
+                {(
+                  [
+                    ['browser', '系统高清音色 + 情感断句（免费离线）'],
+                    ['openai_compatible', 'AI 真人语气语音（类豆包自然度）'],
+                  ] as Array<[VoiceEngineMode, string]>
+                ).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    className={`level-pill ${(settings.voiceEngine ?? 'browser') === mode ? 'level-pill--active' : ''}`}
+                    onClick={() => void onSaveSettings({ ...settings, voiceEngine: mode })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ background: 'var(--bg-paper)', padding: '12px', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ fontSize: '0.86rem', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+                <span>
+                  意语当前音色：<strong>{activeItVoice?.name ?? '默认系统音色'}</strong>
+                </span>
+                <span style={{ color: activeItVoice?.quality === 'standard' ? 'var(--coral-dark)' : 'var(--teal-dark)', fontWeight: 700 }}>
+                  {activeItVoice?.quality === 'premium'
+                    ? '✨ 超清拟人'
+                    : activeItVoice?.quality === 'enhanced'
+                    ? '✨ 高清增强'
+                    : 'ℹ️ 当前为标准音色'}
+                </span>
+              </div>
+
+              {itVoices.length > 0 && (
+                <select
+                  className="form-input"
+                  value={settings.preferredItVoiceName ?? activeItVoice?.name ?? ''}
+                  onChange={(e) =>
+                    void onSaveSettings({ ...settings, preferredItVoiceName: e.target.value })
+                  }
+                  aria-label="选择意大利语音色"
+                >
+                  {itVoices.map((v) => (
+                    <option key={v.name} value={v.name}>
+                      {v.labelZh}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <div style={{ fontSize: '0.86rem', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+                <span>
+                  中文当前音色：<strong>{activeZhVoice?.name ?? '默认系统音色'}</strong>
+                </span>
+                <span style={{ color: activeZhVoice?.quality === 'standard' ? 'var(--ink-soft)' : 'var(--teal-dark)', fontWeight: 700 }}>
+                  {activeZhVoice?.quality === 'premium'
+                    ? '✨ 超清拟人'
+                    : activeZhVoice?.quality === 'enhanced'
+                    ? '✨ 高清增强'
+                    : 'ℹ️ 标准音色'}
+                </span>
+              </div>
+
+              {zhVoices.length > 0 && (
+                <select
+                  className="form-input"
+                  value={settings.preferredZhVoiceName ?? activeZhVoice?.name ?? ''}
+                  onChange={(e) =>
+                    void onSaveSettings({ ...settings, preferredZhVoiceName: e.target.value })
+                  }
+                  aria-label="选择中文音色"
+                >
+                  {zhVoices.map((v) => (
+                    <option key={v.name} value={v.name}>
+                      {v.labelZh}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn--tts btn--sm"
+                  onClick={() => {
+                    audioEngine.unlock();
+                    ttsService.testVoice('it');
+                  }}
+                >
+                  🔊 试听意大利语语气
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--scaffold btn--sm"
+                  onClick={() => {
+                    audioEngine.unlock();
+                    ttsService.testVoice('zh');
+                  }}
+                >
+                  🔊 试听中文语气
+                </button>
+              </div>
+            </div>
+
+            {(!activeItVoice || activeItVoice.quality === 'standard') && (
+              <div className="scaffold-box">
+                <div className="scaffold-box__title">💡 免费解锁 iPad 苹果真人级音色（效果提升极大）</div>
+                <p style={{ fontSize: '0.83rem', lineHeight: 1.55 }}>
+                  在 iPad 上打开：<strong>设置 → 辅助功能 → 朗读内容 → 声音 → 意大利语（Italiano）</strong>，下载免费的 <strong>Federica（高级/增强）</strong> 或 <strong>Alice（增强）</strong>；同理在<strong>中文（普通话）</strong>下载 <strong>婷婷 / Siri 增强音色</strong>，网页会自动切换为最温暖自然的人声。
+                </p>
+              </div>
+            )}
+
+            {(settings.voiceEngine ?? 'browser') === 'openai_compatible' && (
+              <div style={{ background: 'var(--bg-paper)', padding: '14px', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '10px', border: '1px solid var(--border-paper)' }}>
+                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--teal-dark)' }}>
+                  ✨ AI 超拟人语音配置（仅保存在本台 iPad 本地）
+                </div>
+                <label className="form-field">
+                  <span>API Key（不会上传至任何公开仓库）</span>
+                  <input
+                    type="password"
+                    className="form-input"
+                    placeholder="填入兼容 OpenAI /v1/audio/speech 的 TTS Key"
+                    value={aiApiKeyInput}
+                    onChange={(e) => setAiApiKeyInput(e.target.value)}
+                  />
+                </label>
+                <label className="form-field">
+                  <span>AI 拟人音色（推荐 coral / nova）</span>
+                  <select
+                    className="form-input"
+                    value={aiVoiceInput}
+                    onChange={(e) => setAiVoiceInput(e.target.value)}
+                  >
+                    <option value="coral">coral — 温暖活泼、类似豆包（强烈推荐）</option>
+                    <option value="nova">nova — 温柔亲切大姐姐</option>
+                    <option value="shimmer">shimmer — 轻盈清晰安抚</option>
+                    <option value="sage">sage — 从容温和讲解</option>
+                  </select>
+                </label>
+                <label className="form-field">
+                  <span>语音接口地址与模型（高级可选）</span>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <input
+                      type="url"
+                      className="form-input"
+                      style={{ flex: 2, minWidth: '180px' }}
+                      value={aiApiUrlInput}
+                      onChange={(e) => setAiApiUrlInput(e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      className="form-input"
+                      style={{ flex: 1, minWidth: '120px' }}
+                      value={aiModelInput}
+                      onChange={(e) => setAiModelInput(e.target.value)}
+                    />
+                  </div>
+                </label>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--sm"
+                    onClick={async () => {
+                      await onSaveSettings({
+                        ...settings,
+                        voiceEngine: 'openai_compatible',
+                        aiTtsApiUrl: aiApiUrlInput.trim() || 'https://api.openai.com/v1/audio/speech',
+                        aiTtsApiKey: aiApiKeyInput.trim(),
+                        aiTtsModel: aiModelInput.trim() || 'gpt-4o-mini-tts',
+                        aiTtsVoice: aiVoiceInput.trim() || 'coral',
+                      });
+                      setStatusMsg('已保存 AI 超拟人语音配置，可以点击右侧试听按钮体验效果！');
+                    }}
+                  >
+                    💾 保存 AI 语音配置
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--tts btn--sm"
+                    onClick={() => {
+                      audioEngine.unlock();
+                      ttsService.testVoice('it');
+                    }}
+                  >
+                    🔊 试听 AI 拟人语气
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--soft btn--sm"
+                    onClick={async () => {
+                      await storageService.clearTtsCache();
+                      setCachedAudioCount(0);
+                      setStatusMsg('已清空本地 AI 语音缓存');
+                    }}
+                  >
+                    🧹 清空缓存 ({cachedAudioCount} 条)
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}

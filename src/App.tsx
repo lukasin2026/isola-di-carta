@@ -124,7 +124,7 @@ export function App() {
   );
 
   const loadAllState = useCallback(async () => {
-    const [p, st, stud, att, sess, vc, packs, q, seen] = await Promise.all([
+    const [p, st, stud, att, sess, vc, packs, q, seen, bgmMigrated] = await Promise.all([
       storageService.getProfile(),
       storageService.getSettings(),
       storageService.getStudioState(),
@@ -134,16 +134,26 @@ export function App() {
       storageService.getCustomPacks(),
       storageService.getSyncQueue(),
       storageService.getSeenRuleKinds(),
+      storageService.getBgmAutoEnabledV4(),
     ]);
 
     const pairedSettings = driveSyncService.applyPairingHashIfPresent(st);
-    const activeSettings = pairedSettings ?? st;
-    if (pairedSettings) {
-      await storageService.saveSettings(pairedSettings);
+    let activeSettings = pairedSettings ?? st;
+    if (!bgmMigrated) {
+      activeSettings = {
+        ...activeSettings,
+        bgmEnabled: true,
+        bgmVolume: activeSettings.bgmVolume ?? 'soft',
+      };
+      await storageService.saveSettings(activeSettings);
+      await storageService.setBgmAutoEnabledV4(true);
+    } else if (pairedSettings) {
+      await storageService.saveSettings(activeSettings);
     }
 
     ttsService.init();
-    ttsService.setRate(activeSettings.ttsRate);
+    ttsService.configure(activeSettings);
+    audioEngine.setBgmVolume(activeSettings.bgmVolume ?? 'soft');
 
     setProfile(p);
     setSettings(activeSettings);
@@ -223,9 +233,26 @@ export function App() {
     }
   }, []);
 
-  // Unlock Web Audio on first iPad tap + auto flush sync queue when back online
+  // Unlock Web Audio on first iPad tap (and auto-start Animal Crossing BGM if enabled)
   useEffect(() => {
-    const unlockAudio = () => audioEngine.unlock();
+    const unlockAudio = (ev: PointerEvent) => {
+      audioEngine.unlock();
+      const targetEl = ev.target as HTMLElement | null;
+      if (targetEl?.closest('[data-bgm-toggle]')) return;
+      if (settingsRef.current.bgmEnabled && !audioEngine.isBgmPlaying()) {
+        audioEngine.setBgmVolume(settingsRef.current.bgmVolume ?? 'soft');
+        audioEngine.startBgm();
+        setBgmPlaying(true);
+      }
+    };
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockAudio);
+    };
+  }, []);
+
+  // Auto flush sync queue when back online
+  useEffect(() => {
     const handleOnline = () => {
       if (settings.appsScriptUrl && settings.syncToken) {
         void driveSyncService.flushQueue(settings, catalogRef.current).then(async () => {
@@ -233,10 +260,8 @@ export function App() {
         });
       }
     };
-    window.addEventListener('pointerdown', unlockAudio, { once: true });
     window.addEventListener('online', handleOnline);
     return () => {
-      window.removeEventListener('pointerdown', unlockAudio);
       window.removeEventListener('online', handleOnline);
     };
   }, [settings]);
@@ -273,23 +298,28 @@ export function App() {
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
+        ttsService.stop();
+        audioEngine.pauseForBackground();
         handleLeave('visibilitychange');
-      } else if (document.visibilityState === 'visible' && sessionQuestsCountRef.current > 0) {
-        const nowIso = new Date().toISOString();
-        lastPlayActivityAtRef.current = Date.now();
-        setPlayMonitor((prev) => ({ ...prev, lastActivityAt: nowIso }));
-        const activeSettings = settingsRef.current;
-        if (activeSettings.appsScriptUrl && activeSettings.syncToken) {
-          void driveSyncService.sendPlayEvent(activeSettings, {
-            event: 'session_resumed',
-            reason: 'visibility_visible',
-            sessionId: sessionIdRef.current,
-            startedAt:
-              playStartedAtRef.current ?? new Date(sessionStartRef.current).toISOString(),
-            lastActivityAt: nowIso,
-            questsInSession: sessionQuestsCountRef.current,
-            catalog: catalogRef.current,
-          });
+      } else if (document.visibilityState === 'visible') {
+        audioEngine.resumeFromBackground();
+        if (sessionQuestsCountRef.current > 0) {
+          const nowIso = new Date().toISOString();
+          lastPlayActivityAtRef.current = Date.now();
+          setPlayMonitor((prev) => ({ ...prev, lastActivityAt: nowIso }));
+          const activeSettings = settingsRef.current;
+          if (activeSettings.appsScriptUrl && activeSettings.syncToken) {
+            void driveSyncService.sendPlayEvent(activeSettings, {
+              event: 'session_resumed',
+              reason: 'visibility_visible',
+              sessionId: sessionIdRef.current,
+              startedAt:
+                playStartedAtRef.current ?? new Date(sessionStartRef.current).toISOString(),
+              lastActivityAt: nowIso,
+              questsInSession: sessionQuestsCountRef.current,
+              catalog: catalogRef.current,
+            });
+          }
         }
       }
     };
@@ -505,9 +535,13 @@ export function App() {
 
   const toggleBgm = () => {
     audioEngine.unlock();
-    const next = !bgmPlaying;
+    const next = !audioEngine.isBgmPlaying();
+    audioEngine.setBgmVolume(settings.bgmVolume ?? 'soft');
     audioEngine.setBgmEnabled(next);
     setBgmPlaying(next);
+    const updated: ParentSettings = { ...settings, bgmEnabled: next };
+    setSettings(updated);
+    void storageService.saveSettings(updated);
   };
 
   const syncState: 'ok' | 'pending' | 'unconfigured' = !settings.appsScriptUrl
@@ -551,7 +585,17 @@ export function App() {
           mood={companionMsg.mood}
           bgmPlaying={bgmPlaying}
           onToggleBgm={toggleBgm}
-          onSpeakMessage={() => ttsService.speakItalian(companionMsg.it)}
+          onSpeakMessage={() =>
+            ttsService.speakItalian(
+              companionMsg.it,
+              undefined,
+              companionMsg.mood === 'happy'
+                ? 'cheerful'
+                : companionMsg.mood === 'encouraging'
+                ? 'gentle'
+                : 'warm'
+            )
+          }
           syncState={syncState}
           pendingCount={pendingSyncCount}
           onOpenParent={() => setShowParentGate(true)}
@@ -646,7 +690,10 @@ export function App() {
           onToggleDemoMode={() => setDemoMode((d) => !d)}
           onSaveSettings={async (next) => {
             setSettings(next);
-            ttsService.setRate(next.ttsRate);
+            ttsService.configure(next);
+            audioEngine.setBgmVolume(next.bgmVolume ?? 'soft');
+            audioEngine.setBgmEnabled(next.bgmEnabled);
+            setBgmPlaying(next.bgmEnabled);
             await storageService.saveSettings(next);
           }}
           onRefreshData={loadAllState}

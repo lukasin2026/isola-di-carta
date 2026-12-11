@@ -82,6 +82,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
       streamRef.current?.getTracks().forEach((t) => t.stop());
+      audioEngine.setRecordingMute(false);
     };
   }, [quest]);
 
@@ -105,6 +106,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
       return;
     }
     try {
+      audioEngine.setRecordingMute(true);
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       const supported = pickSupportedMimeType();
@@ -121,6 +123,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
         stream.getTracks().forEach((t) => t.stop());
+        audioEngine.setRecordingMute(false);
       };
 
       rec.start();
@@ -131,6 +134,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
         setRecordSeconds((s) => s + 1);
       }, 1000);
     } catch {
+      audioEngine.setRecordingMute(false);
       setMicNote('Permesso microfono non attivo: puoi rispondere scegliendo una carta-frase qui sotto!');
       setUseStickerMode(true);
     }
@@ -143,6 +147,8 @@ export const VoceGame: React.FC<VoceGameProps> = ({
     }
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {
       recorderRef.current.stop();
+    } else {
+      audioEngine.setRecordingMute(false);
     }
     setRecording(false);
   };

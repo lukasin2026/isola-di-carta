@@ -77,12 +77,13 @@ export const CompanionBar: React.FC<CompanionBarProps> = ({
       <div className="companion-bar__actions">
         <button
           type="button"
+          data-bgm-toggle="true"
           className={`icon-pill ${bgmPlaying ? 'icon-pill--active' : ''}`}
           onClick={onToggleBgm}
-          title={bgmPlaying ? 'Spegni musica' : 'Musica rilassante'}
+          title={bgmPlaying ? '点击暂停动森风背景音乐' : '点击开启舒缓背景音乐'}
           aria-label="Musica di sottofondo"
         >
-          {bgmPlaying ? '🎵 ON' : '🎵 Musica'}
+          {bgmPlaying ? '🎵 岛屿音乐' : '🔇 音乐关'}
         </button>
 
         <span className="icon-pill" title={syncTitle} aria-label={syncTitle}>

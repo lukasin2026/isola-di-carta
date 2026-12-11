@@ -10,7 +10,7 @@ import type {
 } from '../types/curriculum';
 
 const DB_NAME = 'yumo_isola_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const LS_FALLBACK_PREFIX = 'yumo_isola_fallback_';
 
 export const DEFAULT_PROFILE: UserProfile = {
@@ -27,7 +27,12 @@ export const DEFAULT_SETTINGS: ParentSettings = {
   difficultyMode: 'auto',
   ttsRate: 0.88,
   dailyGoal: 3,
-  bgmEnabled: false,
+  bgmEnabled: true,
+  bgmVolume: 'soft',
+  voiceEngine: 'browser',
+  aiTtsApiUrl: 'https://api.openai.com/v1/audio/speech',
+  aiTtsModel: 'gpt-4o-mini-tts',
+  aiTtsVoice: 'coral',
   appsScriptUrl: '',
   syncToken: '',
 };
@@ -49,7 +54,7 @@ function openDb(): Promise<IDBDatabase> {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
-      const stores = ['attempts', 'sessions', 'voiceClips', 'syncQueue', 'customPacks', 'kv'];
+      const stores = ['attempts', 'sessions', 'voiceClips', 'syncQueue', 'customPacks', 'kv', 'ttsCache'];
       for (const name of stores) {
         if (!db.objectStoreNames.contains(name)) {
           db.createObjectStore(name, { keyPath: name === 'kv' ? 'key' : 'id' });
@@ -167,8 +172,14 @@ export const storageService = {
   getProfile: () => getKv<UserProfile>('profile', DEFAULT_PROFILE),
   saveProfile: (profile: UserProfile) => setKv('profile', profile),
 
-  getSettings: () => getKv<ParentSettings>('settings', DEFAULT_SETTINGS),
+  async getSettings(): Promise<ParentSettings> {
+    const saved = await getKv<ParentSettings>('settings', DEFAULT_SETTINGS);
+    return { ...DEFAULT_SETTINGS, ...saved };
+  },
   saveSettings: (settings: ParentSettings) => setKv('settings', settings),
+
+  getBgmAutoEnabledV4: () => getKv<boolean>('bgmAutoEnabledV4', false),
+  setBgmAutoEnabledV4: (done: boolean) => setKv('bgmAutoEnabledV4', done),
 
   getStudioState: () => getKv<StudioCanvasState>('studioCanvas', DEFAULT_STUDIO),
   saveStudioState: (state: StudioCanvasState) => setKv('studioCanvas', state),
@@ -201,6 +212,53 @@ export const storageService = {
   saveCustomPack: (pack: CustomQuestPack) =>
     putInStore('customPacks', { id: pack.packId, pack }),
   deleteCustomPack: (packId: string) => deleteFromStore('customPacks', packId),
+
+  async getCachedTtsAudio(key: string): Promise<string | null> {
+    try {
+      const db = await openDb();
+      const row = await new Promise<{ id: string; audioBase64: string } | undefined>((resolve, reject) => {
+        const tx = db.transaction('ttsCache', 'readonly');
+        const req = tx.objectStore('ttsCache').get(key);
+        req.onsuccess = () => resolve(req.result as { id: string; audioBase64: string } | undefined);
+        req.onerror = () => reject(req.error);
+      });
+      return row?.audioBase64 ?? null;
+    } catch {
+      return null;
+    }
+  },
+
+  async saveCachedTtsAudio(key: string, audioBase64: string): Promise<void> {
+    try {
+      const existing = await getAllFromStore<{ id: string; createdAt?: number }>('ttsCache');
+      if (existing.length >= 300) {
+        const oldest = [...existing]
+          .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0))
+          .slice(0, existing.length - 260);
+        for (const item of oldest) {
+          await deleteFromStore('ttsCache', item.id);
+        }
+      }
+      await putInStore('ttsCache', {
+        id: key,
+        audioBase64,
+        createdAt: Date.now(),
+      });
+    } catch {
+      // ignore storage quota limits gracefully
+    }
+  },
+
+  async getCachedTtsCount(): Promise<number> {
+    try {
+      const rows = await getAllFromStore<{ id: string }>('ttsCache');
+      return rows.length;
+    } catch {
+      return 0;
+    }
+  },
+
+  clearTtsCache: () => clearStore('ttsCache'),
 
   async clearDemoRecords(): Promise<void> {
     const attempts = await this.getAttempts();
@@ -236,7 +294,12 @@ export const storageService = {
       {
         exportedAt: new Date().toISOString(),
         profile,
-        settings: { ...settings, pinCode: '***', syncToken: settings.syncToken ? '***' : '' },
+        settings: {
+          ...settings,
+          pinCode: '***',
+          syncToken: settings.syncToken ? '***' : '',
+          aiTtsApiKey: settings.aiTtsApiKey ? '***' : '',
+        },
         attempts,
         sessions,
         voiceClips: voiceClips.map((v) => ({ ...v, audioBase64: v.audioBase64 ? '[AUDIO_DATA]' : undefined })),

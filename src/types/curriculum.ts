@@ -302,12 +302,24 @@ export interface UserProfile {
   totalQuestsCompleted: number;
 }
 
+export type BgmVolumePreset = 'soft' | 'medium';
+export type VoiceEngineMode = 'browser' | 'openai_compatible';
+export type SpeakTone = 'warm' | 'cheerful' | 'gentle' | 'story';
+
 export interface ParentSettings {
   pinCode: string;
   difficultyMode: 'auto' | Level;
   ttsRate: 0.78 | 0.88;
   dailyGoal: 2 | 3 | 4;
   bgmEnabled: boolean;
+  bgmVolume?: BgmVolumePreset;
+  voiceEngine?: VoiceEngineMode;
+  preferredItVoiceName?: string;
+  preferredZhVoiceName?: string;
+  aiTtsApiUrl?: string;
+  aiTtsApiKey?: string;
+  aiTtsModel?: string;
+  aiTtsVoice?: string;
   appsScriptUrl: string;
   syncToken: string;
   lastSyncAt?: string;
