@@ -43,6 +43,21 @@ type Screen =
   | { view: 'studio' }
   | { view: 'parent' };
 
+function pickDefaultLevelForModule(
+  quests: Quest[],
+  moduleId: ModuleId,
+  completedIds: string[]
+): Level {
+  const completedSet = new Set(completedIds);
+  const levels: Level[] = ['L1', 'L2', 'L3'];
+  for (const lvl of levels) {
+    if (quests.some((q) => q.module === moduleId && q.level === lvl && !completedSet.has(q.id))) {
+      return lvl;
+    }
+  }
+  return 'L1';
+}
+
 export function App() {
   const sessionIdRef = useRef(`sess_${Date.now()}`);
   const sessionStartRef = useRef(Date.now());
@@ -155,6 +170,14 @@ export function App() {
     ttsService.configure(activeSettings);
     audioEngine.setBgmVolume(activeSettings.bgmVolume ?? 'soft');
 
+    const merged = mergeQuests(packs);
+    setSelectedLevels({
+      fumetti: pickDefaultLevelForModule(merged, 'fumetti', p.completedQuestIds),
+      parole: pickDefaultLevelForModule(merged, 'parole', p.completedQuestIds),
+      faro: pickDefaultLevelForModule(merged, 'faro', p.completedQuestIds),
+      voce: pickDefaultLevelForModule(merged, 'voce', p.completedQuestIds),
+    });
+
     setProfile(p);
     setSettings(activeSettings);
     setStudioState(stud);
@@ -166,7 +189,7 @@ export function App() {
     setSeenRuleKinds(seen);
     setReady(true);
 
-    const startupCatalog: QuestCatalogItem[] = mergeQuests(packs).map((item) => ({
+    const startupCatalog: QuestCatalogItem[] = merged.map((item) => ({
       id: item.id,
       module: item.module,
       subSkill: item.subSkill,
@@ -183,7 +206,15 @@ export function App() {
       });
       void driveSyncService.pullCustomPacks(activeSettings).then(async (res) => {
         if ((res.packsLoaded ?? 0) > 0) {
-          setCustomPacks(await storageService.getCustomPacks());
+          const nextPacks = await storageService.getCustomPacks();
+          setCustomPacks(nextPacks);
+          const nextMerged = mergeQuests(nextPacks);
+          setSelectedLevels({
+            fumetti: pickDefaultLevelForModule(nextMerged, 'fumetti', p.completedQuestIds),
+            parole: pickDefaultLevelForModule(nextMerged, 'parole', p.completedQuestIds),
+            faro: pickDefaultLevelForModule(nextMerged, 'faro', p.completedQuestIds),
+            voce: pickDefaultLevelForModule(nextMerged, 'voce', p.completedQuestIds),
+          });
         }
       });
     }
@@ -394,9 +425,13 @@ export function App() {
     const lvl = selectedLevels[moduleId];
     const completedSet = new Set(profile.completedQuestIds);
     const pool = allQuests.filter((q) => q.module === moduleId && q.level === lvl);
-    const fallbackPool = pool.length > 0 ? pool : allQuests.filter((q) => q.module === moduleId);
-    const chosen =
-      fallbackPool.find((q) => !completedSet.has(q.id)) ?? fallbackPool[0];
+    const modulePool = allQuests.filter((q) => q.module === moduleId);
+    const uncompletedInLvl = pool.find((q) => !completedSet.has(q.id));
+    const uncompletedAny = uncompletedInLvl ?? modulePool.find((q) => !completedSet.has(q.id));
+    if (uncompletedAny && uncompletedAny.level !== lvl) {
+      setSelectedLevels((prev) => ({ ...prev, [moduleId]: uncompletedAny.level }));
+    }
+    const chosen = uncompletedAny ?? pool[0] ?? modulePool[0];
     if (chosen) {
       void openQuest(chosen, false);
     }
@@ -605,6 +640,7 @@ export function App() {
       {screen.view === 'hub' && (
         <IslandHub
           profile={profile}
+          allQuests={allQuests}
           dailyQuests={dailyQuests}
           dailyGoal={settings.dailyGoal}
           selectedLevels={selectedLevels}

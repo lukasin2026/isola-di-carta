@@ -11,7 +11,7 @@
  * 3. 开启全天候云端自动监控（无需电脑开机）：
  *    - 在顶部函数下拉框选择 installAutomationTrigger，点击「Esegui / 运行」并按提示授权发送邮件与定时触发器权限（包括 MailApp）。
  *    - 运行完成后，系统会自动开启：
- *        (a) 羽墨每次玩完结束约 12–15 分钟后，自动生成中文总结+分析+剩余课程+下期目标报告邮件发送给家长；
+ *        (a) 羽墨每次玩完结束约 8–10 分钟后，自动生成中文总结+分析+剩余课程+下期目标报告邮件发送给家长；
  *        (b) 每晚 21:00（意大利时间）自动检查课程总进度，超过 80% 立即发邮件提醒开发下阶段新课！
  *    - 若尚有未汇报的最新练习数据，首次运行 installAutomationTrigger 也会顺便把今天这份最新报告直接发到您的两个邮箱作为验证！
  */
@@ -29,7 +29,7 @@ const SYNC_TOKEN = 'YOUR_SECRET_SYNC_TOKEN';
 const REPORT_RECIPIENTS = 'parent1@example.com,parent2@example.com';
 
 const TIMEZONE = 'Europe/Rome';
-const QUIET_MINUTES_BEFORE_EMAIL = 12;
+const QUIET_MINUTES_BEFORE_EMAIL = 8;
 const PROGRESS_ALERT_THRESHOLD = 80;
 
 const PROP_SHEET_ID = 'YUMO_ANALYTICS_SHEET_ID';
@@ -38,6 +38,8 @@ const PROP_LAST_ACTIVITY_AT = 'YUMO_LAST_ACTIVITY_AT';
 const PROP_PENDING_REPORT = 'YUMO_PENDING_POST_PLAY_REPORT';
 const PROP_LAST_REPORTED_SIG = 'YUMO_LAST_REPORTED_SIGNATURE';
 const PROP_LAST_80_ALERT_TOTAL = 'YUMO_LAST_80_ALERT_TOTAL';
+const PROP_LAST_80_ALERT_SIG = 'YUMO_LAST_80_ALERT_SIG';
+const PROP_LAST_80_ALERT_DATE = 'YUMO_LAST_80_ALERT_DATE';
 
 const BUILTIN_QUEST_CATALOG = [
   {
@@ -327,6 +329,86 @@ const BUILTIN_QUEST_CATALOG = [
     "level": "L3",
     "titleIt": "Chiedere una piccola pausa",
     "titleZh": "表达需要休息或帮忙（自我主张）"
+  },
+  {
+    "id": "fumetti_l2_imp_2",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L2",
+    "titleIt": "Che spiffero dalla finestra!",
+    "titleZh": "窗边吹来的冷风（隐含请求进阶）"
+  },
+  {
+    "id": "fumetti_l3_imp_2",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L3",
+    "titleIt": "Il disegno ancora segreto",
+    "titleZh": "还没涂色的画本（识别委婉与害羞）"
+  },
+  {
+    "id": "fumetti_l2_met_2",
+    "module": "fumetti",
+    "subSkill": "metaphor",
+    "level": "L2",
+    "titleIt": "Essere un libro aperto",
+    "titleZh": "一本翻开的书（情绪比喻镜）"
+  },
+  {
+    "id": "fumetti_l3_soc_2",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L3",
+    "titleIt": "Prendere parola nel gruppo",
+    "titleZh": "小组讨论时平静插话（校园社交进阶）"
+  },
+  {
+    "id": "parole_l2_nar_2",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L2",
+    "titleIt": "Gli occhialini da nuoto",
+    "titleZh": "忘带泳镜的小插曲（四步因果叙事）"
+  },
+  {
+    "id": "parole_l3_nar_2",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L3",
+    "titleIt": "La goccia che diventa farfalla",
+    "titleZh": "水彩滴落变蝴蝶（五步因果转折叙事）"
+  },
+  {
+    "id": "parole_l2_syn_2",
+    "module": "parole",
+    "subSkill": "synonyms",
+    "level": "L2",
+    "titleIt": "Sostituire «dire bene»",
+    "titleZh": "比“说”更准确的词：清晰讲解（近义词升级）"
+  },
+  {
+    "id": "faro_l2_read_2",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L2",
+    "titleIt": "La biblioteca silenziosa",
+    "titleZh": "安静的社区图书馆（推理与回溯证据句）"
+  },
+  {
+    "id": "faro_l3_read_3",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L3",
+    "titleIt": "Le due regole del laboratorio",
+    "titleZh": "双重条件与排除审题（consegne 进阶）"
+  },
+  {
+    "id": "faro_l2_math_3",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L2",
+    "titleIt": "I fogli per il laboratorio",
+    "titleZh": "折纸工坊还剩几张彩纸（两步去中文关键词训练）"
   }
 ];
 
@@ -353,19 +435,21 @@ const MODULE_LABELS_ZH = {
 function setupDatabase() {
   const ss = ensureSheet_();
   ensureSchemaUpgraded_(ss);
+  refreshDomainSummary_(ss);
   Logger.log('Database ready! Sheet URL: ' + ss.getUrl());
   return ss.getUrl();
 }
 
 /**
  * 一键安装 Google 云端全自动触发器（全程在 Google 服务器运行，无需电脑开机）：
- * 1. 每 15 分钟检查一次羽墨是否刚刚完成一轮游玩（超过 12 分钟无新操作即视为本轮结束，自动发中文邮件总结）；
+ * 1. 每 10 分钟检查一次羽墨是否刚刚完成一轮游玩（超过 8 分钟无新操作即视为本轮结束，自动发中文邮件总结）；
  * 2. 每晚 21:00（意大利时间）自动核查课程进度，若总完成度超过 80%，立即发邮件提醒开发下一阶段新课程；
  * 3. 若当前已有尚未汇报的练习记录，立刻补发一份中文报告到双方邮箱。
  */
 function installAutomationTrigger() {
   const ss = ensureSheet_();
   ensureSchemaUpgraded_(ss);
+  refreshDomainSummary_(ss);
 
   const triggers = ScriptApp.getProjectTriggers();
   triggers.forEach(function (t) {
@@ -377,7 +461,7 @@ function installAutomationTrigger() {
 
   ScriptApp.newTrigger('checkAndSendPostPlayReport')
     .timeBased()
-    .everyMinutes(15)
+    .everyMinutes(10)
     .create();
 
   ScriptApp.newTrigger('dailyProgressCheck')
@@ -397,7 +481,7 @@ function installAutomationTrigger() {
     Logger.log('Initial report sent: ' + JSON.stringify(res));
   }
 
-  Logger.log('Cloud triggers installed for checkAndSendPostPlayReport (15m) and dailyProgressCheck (21:00 ' + TIMEZONE + ')');
+  Logger.log('Cloud triggers installed for checkAndSendPostPlayReport (10m) and dailyProgressCheck (21:00 ' + TIMEZONE + ')');
   return { ok: true, sheetUrl: ss.getUrl() };
 }
 
@@ -412,7 +496,7 @@ function sendPostPlayReportNow() {
 }
 
 /**
- * 云端每 15 分钟自动检查：羽墨是否在玩完一轮后静置超过 QUIET_MINUTES_BEFORE_EMAIL 分钟
+ * 云端每 10 分钟自动检查：羽墨是否在玩完一轮后静置超过 QUIET_MINUTES_BEFORE_EMAIL 分钟
  */
 function checkAndSendPostPlayReport() {
   const props = PropertiesService.getScriptProperties();
@@ -447,15 +531,26 @@ function dailyProgressCheck() {
 
   const catalogMap = buildCatalogMap_(props, null);
   const progress = computeProgress_(catalogMap, attempts);
-  const lastAlertTotal = props.getProperty(PROP_LAST_80_ALERT_TOTAL);
+  const alertSig = progress.completedCount + '/' + progress.totalQuests;
+  const lastAlertSig = props.getProperty(PROP_LAST_80_ALERT_SIG);
+  const lastAlertDate = props.getProperty(PROP_LAST_80_ALERT_DATE);
+  let daysSinceAlert = 999;
+  if (lastAlertDate) {
+    const parsedAlertMs = Date.parse(lastAlertDate + 'T00:00:00Z');
+    if (!isNaN(parsedAlertMs)) {
+      daysSinceAlert = Math.floor((Date.now() - parsedAlertMs) / 86400000);
+    }
+  }
 
-  if (progress.progressPct >= PROGRESS_ALERT_THRESHOLD && String(progress.totalQuests) !== lastAlertTotal) {
+  if (progress.progressPct >= PROGRESS_ALERT_THRESHOLD && (alertSig !== lastAlertSig || daysSinceAlert >= 3)) {
     generateAndSendChineseReport_({
       force: true,
       is80Alert: true,
       triggerReason: '每日进度巡检（已完成 ' + progress.progressPct + '%，触发 >80% 新课提示）',
     });
     props.setProperty(PROP_LAST_80_ALERT_TOTAL, String(progress.totalQuests));
+    props.setProperty(PROP_LAST_80_ALERT_SIG, alertSig);
+    props.setProperty(PROP_LAST_80_ALERT_DATE, Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd'));
   }
 }
 
@@ -563,31 +658,6 @@ function ensureSheet_() {
     'OwlHelp_Clicks',
   ]);
 
-  SUBSKILL_META.forEach(function (meta, idx) {
-    const row = idx + 2;
-    summarySheet.getRange(row, 1).setValue(meta.subSkill);
-    summarySheet.getRange(row, 2).setValue(meta.labelZh);
-    summarySheet.getRange(row, 3).setFormula('=COUNTIF(Attempts!E:E, A' + row + ')');
-    summarySheet
-      .getRange(row, 4)
-      .setFormula('=IF(C' + row + '=0, 0, COUNTIFS(Attempts!E:E, A' + row + ', Attempts!I:I, TRUE)/C' + row + ')');
-    summarySheet
-      .getRange(row, 5)
-      .setFormula('=IF(C' + row + '=0, 0, COUNTIFS(Attempts!E:E, A' + row + ', Attempts!K:K, TRUE)/C' + row + ')');
-    summarySheet
-      .getRange(row, 6)
-      .setFormula('=IF(C' + row + '=0, 0, AVERAGEIF(Attempts!E:E, A' + row + ', Attempts!M:M)/1000)');
-    summarySheet
-      .getRange(row, 7)
-      .setFormula('=IF(C' + row + '=0, 0, COUNTIFS(Attempts!E:E, A' + row + ', Attempts!P:P, ">0")/C' + row + ')');
-    summarySheet
-      .getRange(row, 8)
-      .setFormula('=SUMIF(Attempts!E:E, A' + row + ', Attempts!P:P)');
-  });
-  summarySheet.getRange('D2:E11').setNumberFormat('0.0%');
-  summarySheet.getRange('F2:F11').setNumberFormat('0.0"s"');
-  summarySheet.getRange('G2:G11').setNumberFormat('0.0%');
-
   const activitySheet = ss.insertSheet('Play_Activity');
   styleHeader_(activitySheet, [
     'timestamp',
@@ -601,7 +671,35 @@ function ensureSheet_() {
   ]);
 
   props.setProperty(PROP_SHEET_ID, ss.getId());
+  refreshDomainSummary_(ss);
   return ss;
+}
+
+function refreshDomainSummary_(ss) {
+  const summarySheet = ss.getSheetByName('Domain_Summary');
+  if (!summarySheet) return;
+  const attempts = readAllAttempts_(ss);
+  const stats = computeSubSkillStats_(attempts);
+  if (stats.length === 0) return;
+
+  const rows = stats.map(function (s) {
+    return [
+      s.subSkill,
+      s.labelZh,
+      s.total,
+      s.firstTryRate,
+      s.zhHintRate,
+      s.avgThinkSec,
+      s.owlHelpRate,
+      s.totalOwlClicks,
+    ];
+  });
+  summarySheet.getRange(2, 1, rows.length, 8).setValues(rows);
+  summarySheet.getRange(2, 3, rows.length, 1).setNumberFormat('0');
+  summarySheet.getRange(2, 4, rows.length, 2).setNumberFormat('0.0%');
+  summarySheet.getRange(2, 6, rows.length, 1).setNumberFormat('0.0"s"');
+  summarySheet.getRange(2, 7, rows.length, 1).setNumberFormat('0.0%');
+  summarySheet.getRange(2, 8, rows.length, 1).setNumberFormat('0');
 }
 
 function ensureSchemaUpgraded_(ss) {
@@ -613,20 +711,22 @@ function ensureSchemaUpgraded_(ss) {
   }
 
   const summarySheet = ss.getSheetByName('Domain_Summary');
-  if (summarySheet && !summarySheet.getRange(1, 7).getValue()) {
-    const hdr = summarySheet.getRange(1, 7, 1, 2);
-    hdr.setValues([['OwlHelp_Rate', 'OwlHelp_Clicks']]);
-    hdr.setBackground('#2A8C82').setFontColor('#FFFFFF').setFontWeight('bold');
-    for (let idx = 0; idx < SUBSKILL_META.length; idx++) {
-      const row = idx + 2;
-      summarySheet
-        .getRange(row, 7)
-        .setFormula('=IF(C' + row + '=0, 0, COUNTIFS(Attempts!E:E, A' + row + ', Attempts!P:P, ">0")/C' + row + ')');
-      summarySheet
-        .getRange(row, 8)
-        .setFormula('=SUMIF(Attempts!E:E, A' + row + ', Attempts!P:P)');
+  if (summarySheet) {
+    let needsSummaryRefresh = false;
+    if (!summarySheet.getRange(1, 7).getValue()) {
+      const hdr = summarySheet.getRange(1, 7, 1, 2);
+      hdr.setValues([['OwlHelp_Rate', 'OwlHelp_Clicks']]);
+      hdr.setBackground('#2A8C82').setFontColor('#FFFFFF').setFontWeight('bold');
+      needsSummaryRefresh = true;
     }
-    summarySheet.getRange('G2:G11').setNumberFormat('0.0%');
+    const c2Formula = summarySheet.getRange(2, 3).getFormula();
+    const c2Display = String(summarySheet.getRange(2, 3).getDisplayValue() || '');
+    if (c2Formula || c2Display.indexOf('#ERROR') >= 0) {
+      needsSummaryRefresh = true;
+    }
+    if (needsSummaryRefresh) {
+      refreshDomainSummary_(ss);
+    }
   }
 
   if (!ss.getSheetByName('Play_Activity')) {
@@ -772,6 +872,7 @@ function doPost(e) {
           props.setProperty(PROP_LAST_ACTIVITY_AT, nowIso);
           props.setProperty(PROP_PENDING_REPORT, 'true');
           logPlayActivity_(ss, nowIso, 'quest_synced', freshAttempts[0].sessionId || '', '', '', freshAttempts.length, 'sync_batch', false);
+          refreshDomainSummary_(ss);
         }
       }
 
@@ -866,7 +967,9 @@ function doPost(e) {
       const eventName = payload.event || 'activity';
       const questsInSession = Number(payload.questsInSession || 0);
 
-      props.setProperty(PROP_LAST_ACTIVITY_AT, nowIso);
+      if (questsInSession > 0) {
+        props.setProperty(PROP_LAST_ACTIVITY_AT, nowIso);
+      }
       if (
         (eventName === 'session_ended' || eventName === 'session_idle' || eventName === 'session_paused') &&
         questsInSession > 0
@@ -1651,6 +1754,8 @@ function generateAndSendChineseReport_(opts) {
   props.setProperty(PROP_PENDING_REPORT, 'false');
   if (progress.over80Pct) {
     props.setProperty(PROP_LAST_80_ALERT_TOTAL, String(progress.totalQuests));
+    props.setProperty(PROP_LAST_80_ALERT_SIG, progress.completedCount + '/' + progress.totalQuests);
+    props.setProperty(PROP_LAST_80_ALERT_DATE, Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd'));
   }
 
   return {

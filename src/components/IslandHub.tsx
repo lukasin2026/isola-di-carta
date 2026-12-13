@@ -5,6 +5,7 @@ import { audioEngine } from '../services/audioEngine';
 
 interface IslandHubProps {
   profile: UserProfile;
+  allQuests: Quest[];
   dailyQuests: Quest[];
   dailyGoal: number;
   selectedLevels: Record<ModuleId, Level>;
@@ -23,6 +24,7 @@ const MOODS: Array<{ id: MoodOption; icon: string; labelIt: string; labelZh: str
 
 export const IslandHub: React.FC<IslandHubProps> = ({
   profile,
+  allQuests,
   dailyQuests,
   dailyGoal,
   selectedLevels,
@@ -144,6 +146,8 @@ export const IslandHub: React.FC<IslandHubProps> = ({
         <div className="islands-grid">
           {ISLAND_MODULES.map((mod) => {
             const currentLvl = selectedLevels[mod.id];
+            const modQuests = allQuests.filter((q) => q.module === mod.id);
+            const modRemaining = modQuests.filter((q) => !completedSet.has(q.id)).length;
             return (
               <article key={mod.id} className="paper-card island-card">
                 <div className="island-card__img">
@@ -151,7 +155,32 @@ export const IslandHub: React.FC<IslandHubProps> = ({
                 </div>
                 <div className="island-card__body">
                   <div>
-                    <h3 className="island-card__title">{mod.titleIt}</h3>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                        gap: '8px',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <h3 className="island-card__title">{mod.titleIt}</h3>
+                      <span
+                        style={{
+                          padding: '3px 9px',
+                          borderRadius: 'var(--radius-pill)',
+                          fontSize: '0.76rem',
+                          fontWeight: 700,
+                          fontFamily: 'var(--font-zh)',
+                          background: modRemaining > 0 ? 'var(--coral-soft)' : 'var(--sage-soft)',
+                          color: modRemaining > 0 ? 'var(--coral-dark)' : 'var(--sage)',
+                          border: '1px solid var(--border-paper)',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {modRemaining > 0 ? `✨ ${modRemaining} 新关` : '✓ 已全通'}
+                      </span>
+                    </div>
                     <div className="island-card__zh">{mod.titleZh}</div>
                     <p className="island-card__desc" style={{ marginTop: '6px' }}>
                       {mod.descIt}
@@ -160,19 +189,25 @@ export const IslandHub: React.FC<IslandHubProps> = ({
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <div className="level-pills" role="group" aria-label={`Livello ${mod.titleIt}`}>
-                      {(['L1', 'L2', 'L3'] as Level[]).map((lvl) => (
-                        <button
-                          key={lvl}
-                          type="button"
-                          className={`level-pill ${currentLvl === lvl ? 'level-pill--active' : ''}`}
-                          onClick={() => {
-                            audioEngine.playTap();
-                            onSelectLevel(mod.id, lvl);
-                          }}
-                        >
-                          {lvl}
-                        </button>
-                      ))}
+                      {(['L1', 'L2', 'L3'] as Level[]).map((lvl) => {
+                        const lvlRemaining = modQuests.filter(
+                          (q) => q.level === lvl && !completedSet.has(q.id)
+                        ).length;
+                        return (
+                          <button
+                            key={lvl}
+                            type="button"
+                            className={`level-pill ${currentLvl === lvl ? 'level-pill--active' : ''}`}
+                            onClick={() => {
+                              audioEngine.playTap();
+                              onSelectLevel(mod.id, lvl);
+                            }}
+                          >
+                            {lvl}
+                            {lvlRemaining > 0 ? ` · ${lvlRemaining}新` : ' ✓'}
+                          </button>
+                        );
+                      })}
                     </div>
 
                     <button
