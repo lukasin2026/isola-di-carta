@@ -78,7 +78,9 @@ img {
   gap: 14px;
 }
 
-.app-shell > :not(.sky-ambient) {
+.app-shell > section,
+.app-shell > .parent-tabs,
+.app-shell > div:not(.sky-ambient):not(.modal-backdrop):not(.world3d-modal-backdrop) {
   position: relative;
   z-index: 2;
 }
