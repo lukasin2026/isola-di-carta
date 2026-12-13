@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isola-di-carta-v10';
+const CACHE_NAME = 'isola-di-carta-v11';
 const APP_SHELL = [
   './',
   './index.html',
