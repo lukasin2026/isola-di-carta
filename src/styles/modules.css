@@ -735,7 +735,7 @@
 
 @media (max-width: 680px) {
   .app-shell {
-    padding: 10px 14px 28px;
+    padding: 10px 14px 92px;
   }
   .daily-steps {
     grid-template-columns: 1fr;
@@ -757,13 +757,13 @@
 /* ===== Cartoon Owl Floating Helper ===== */
 .owl-fab {
   position: fixed;
-  right: 20px;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  right: 16px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   z-index: 45;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px 6px 6px;
+  padding: 5px 12px 5px 5px;
   border-radius: var(--radius-pill);
   background: rgba(255, 253, 248, 0.96);
   border: 2px solid rgba(216, 157, 43, 0.45);
@@ -832,12 +832,12 @@
 
 /* ===== v6 Compact Hero + 60-Stage Progressive World Map ===== */
 .hero-banner--compact {
-  padding: 16px 22px;
+  padding: 12px 18px;
   grid-template-columns: 1.45fr 0.72fr;
 }
 
 .hero-banner__art--compact img {
-  height: 152px;
+  height: 112px;
 }
 
 .today-goal-pill {

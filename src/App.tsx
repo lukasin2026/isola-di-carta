@@ -48,6 +48,12 @@ function pickDefaultWorldId(quests: Quest[], completedIds: string[]): string {
   return nextStage?.worldId ?? ADVENTURE_WORLDS[0].id;
 }
 
+const DEFAULT_HUB_COMPANION_MSG: { it: string; zh?: string; mood: CompanionMood } = {
+  it: 'Ciao Yumo! Scegli una tappa sulla mappa dei 60 livelli.',
+  zh: '羽墨你好！挑一个喜欢的章节或关卡，按自己的节奏慢慢玩吧。',
+  mood: 'idle',
+};
+
 export function App() {
   const sessionIdRef = useRef(`sess_${Date.now()}`);
   const sessionStartRef = useRef(Date.now());
@@ -81,11 +87,7 @@ export function App() {
     it: string;
     zh?: string;
     mood: CompanionMood;
-  }>({
-    it: 'Ciao Yumo! Scegli un’isola tranquilla per iniziare insieme.',
-    zh: '羽墨你好！挑一个喜欢的章节或关卡，按自己的节奏慢慢玩吧。',
-    mood: 'idle',
-  });
+  }>(DEFAULT_HUB_COMPANION_MSG);
 
   const [showRuleModal, setShowRuleModal] = useState(false);
   const [rewardState, setRewardState] = useState<{
@@ -400,13 +402,21 @@ export function App() {
     };
   }, []);
 
+  const returnToHub = () => {
+    ttsService.stop();
+    setRewardState(null);
+    setScreen({ view: 'hub' });
+    setCompanionMsg(DEFAULT_HUB_COMPANION_MSG);
+  };
+
   const openQuest = async (quest: Quest) => {
     questOwlClicksRef.current = 0;
     recordPlayActivity(true);
     setRewardState(null);
     setScreen({ view: 'quest', quest });
+    const titleLabel = quest.titleIt.startsWith('«') ? quest.titleIt : `«${quest.titleIt}»`;
     setCompanionMsg({
-      it: `Esploriamo insieme «${quest.titleIt}»!`,
+      it: `Esploriamo insieme ${titleLabel}!`,
       zh: quest.titleZh,
       mood: 'idle',
     });
@@ -633,11 +643,7 @@ export function App() {
       {screen.view !== 'parent' && (
         <CompanionBar
           showBack={screen.view !== 'hub'}
-          onBack={() => {
-            ttsService.stop();
-            setRewardState(null);
-            setScreen({ view: 'hub' });
-          }}
+          onBack={returnToHub}
           messageIt={companionMsg.it}
           messageZh={companionMsg.zh}
           mood={companionMsg.mood}
@@ -729,7 +735,7 @@ export function App() {
             setStudioState(next);
             void storageService.saveStudioState(next);
           }}
-          onBack={() => setScreen({ view: 'hub' })}
+          onBack={returnToHub}
         />
       )}
 
@@ -755,7 +761,7 @@ export function App() {
             await storageService.saveSettings(next);
           }}
           onRefreshData={loadAllState}
-          onBack={() => setScreen({ view: 'hub' })}
+          onBack={returnToHub}
         />
       )}
 
@@ -785,10 +791,7 @@ export function App() {
             setRewardState(null);
             setScreen({ view: 'studio' });
           }}
-          onReturnIsland={() => {
-            setRewardState(null);
-            setScreen({ view: 'hub' });
-          }}
+          onReturnIsland={returnToHub}
         />
       )}
 

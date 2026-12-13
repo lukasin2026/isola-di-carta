@@ -18,13 +18,13 @@ function getStepGuide(quest?: Quest): StepGuide {
     return {
       howIt: [
         'Scegli come ti senti oggi in alto (Serena, Curiosa o Un po’ stanca).',
-        'Tocca «Inizia l’avventura di oggi» oppure scegli una delle 4 isole colorate.',
-        'Puoi sempre toccare 🔊 per ascoltare in italiano senza fretta!',
+        'Tocca uno dei 6 mondi (W1–W6) o «60 关全景进度表»: le tappe colorate sono completate, quelle grigie ti aspettano e puoi saltare dove vuoi!',
+        'Premi «继续第 N 关» per seguire la volpe Pieghetta, e tocca 🔊 in ogni gioco per ascoltare in italiano senza fretta.',
       ],
       howZh: [
         '先点一下今天的心情图标（平静开心 / 好奇想玩 / 有点累）。',
-        '点击「今日轻冒险」按顺序玩，或直接点下面 4 座彩色小岛进入。',
-        '每关都可以随时点 🔊 听意大利语朗读，没有任何倒计时和扣分！',
+        '上方可切换 W1–W6 共 6 大主题章，或点「60 关全景进度表」总览 60 关；彩色 = 已点亮，灰稿 = 未完成，任意关卡都可直接点击！',
+        '点「继续第 N 关」可一键跟小狐狸出发；每关都可随时点 🔊 听意大利语朗读，无倒计时、无扣分。',
       ],
     };
   }
