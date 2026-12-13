@@ -42,47 +42,60 @@ export const RewardOverlay: React.FC<RewardOverlayProps> = ({
           gap: '14px',
         }}
       >
-        <PieghettaAvatar mood="celebrating" size={84} />
-        {completedStageNumber && (
-          <div
-            style={{
-              padding: '5px 14px',
-              borderRadius: '999px',
-              background: 'linear-gradient(135deg, #E0F9FF 0%, #FFF6CC 100%)',
-              border: '1.5px solid #22C3E8',
-              color: '#0D5E78',
-              fontFamily: 'var(--font-zh)',
-              fontSize: '0.84rem',
-              fontWeight: 800,
-            }}
-          >
-            ⭐ 第 {completedStageNumber} 关惊奇点亮！
-          </div>
-        )}
-        <h2 style={{ fontSize: '1.6rem', color: 'var(--teal-dark)' }}>
-          Bravissima, Yumo! ✨
-        </h2>
-        <p style={{ fontSize: '1.03rem', fontWeight: 600, maxWidth: '460px' }}>
-          {celebrationIt}
-        </p>
+        <div
+          className="wonder-modal-head"
+          style={{
+            width: '100%',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            gap: '8px',
+            padding: '18px 16px',
+          }}
+        >
+          <PieghettaAvatar mood="celebrating" size={82} />
+          {completedStageNumber && (
+            <div
+              style={{
+                padding: '5px 15px',
+                borderRadius: '999px',
+                background: 'linear-gradient(180deg, #ffdd55 0%, #f59e0b 100%)',
+                border: '2.5px solid #ffffff',
+                boxShadow: '0 3px 0 #b45309',
+                color: '#4a2603',
+                fontFamily: 'var(--font-zh)',
+                fontSize: '0.84rem',
+                fontWeight: 800,
+              }}
+            >
+              ⭐ 第 {completedStageNumber} 关惊奇点亮！
+            </div>
+          )}
+          <h2 style={{ fontSize: '1.62rem', color: 'var(--teal-dark)' }}>
+            Bravissima, Yumo! ✨
+          </h2>
+          <p style={{ fontSize: '1.02rem', fontWeight: 700, maxWidth: '460px' }}>
+            {celebrationIt}
+          </p>
+        </div>
 
         {unlockedWorldCrest && (
           <div
             style={{
-              background: 'linear-gradient(135deg, #FFF5D6 0%, #FCE7C6 100%)',
-              border: '2px solid rgba(216,157,43,0.55)',
+              background: 'linear-gradient(135deg, #fff8d9 0%, #fde68a 100%)',
+              border: '2.5px solid #ffffff',
+              boxShadow: '0 5px 0 #d97706, 0 10px 20px rgba(180, 83, 9, 0.2)',
               borderRadius: '20px',
               padding: '14px 20px',
               display: 'flex',
               alignItems: 'center',
               gap: '14px',
               width: '100%',
-              maxWidth: '460px',
+              maxWidth: '480px',
             }}
           >
             <span style={{ fontSize: '2.2rem', lineHeight: 1 }}>{unlockedWorldCrest.icon}</span>
             <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#8A5C12' }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#92400e' }}>
                 🏅 本章全部点亮！解锁章节大勋章
               </div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem' }}>
@@ -98,20 +111,21 @@ export const RewardOverlay: React.FC<RewardOverlayProps> = ({
         {unlockedCharm && (
           <div
             style={{
-              background: 'var(--marigold-soft)',
-              border: '1px solid rgba(216,157,43,0.35)',
+              background: 'linear-gradient(135deg, #fffdf4 0%, #fff4cc 100%)',
+              border: '2.5px solid #ffffff',
+              boxShadow: '0 5px 0 #e5b84b, 0 8px 18px rgba(180, 120, 20, 0.16)',
               borderRadius: '20px',
               padding: '14px 20px',
               display: 'flex',
               alignItems: 'center',
               gap: '14px',
               width: '100%',
-              maxWidth: '460px',
+              maxWidth: '480px',
             }}
           >
             <CharmSvg charm={unlockedCharm} size={58} />
             <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#8A5C12' }}>
+              <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#92400e' }}>
                 NUOVO ORIGAMI SBLOCCATO · 新折纸收集！
               </div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.16rem' }}>

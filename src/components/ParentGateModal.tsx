@@ -29,19 +29,26 @@ export const ParentGateModal: React.FC<ParentGateModalProps> = ({
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="家长专区解锁">
-      <div className="modal-panel" style={{ maxWidth: '400px', textAlign: 'center', fontFamily: 'var(--font-zh)' }}>
-        <h2 style={{ fontSize: '1.35rem' }}>🔒 家长数据与配置中心</h2>
-        <p style={{ color: 'var(--ink-soft)', fontSize: '0.9rem', marginTop: '6px' }}>
-          请输入家长密码解锁分析图表与 Google Drive 同步（默认初始密码为 2015，可在设置中修改）
-        </p>
+      <div className="modal-panel" style={{ maxWidth: '420px', textAlign: 'center', fontFamily: 'var(--font-zh)' }}>
+        <div className="wonder-modal-head" style={{ justifyContent: 'center', flexDirection: 'column', gap: '6px' }}>
+          <h2 style={{ fontSize: '1.3rem' }}>🔒 家长数据与配置中心</h2>
+          <p style={{ color: 'var(--ink-soft)', fontSize: '0.86rem' }}>
+            请输入家长密码解锁分析图表与 Google Drive 同步（默认 2015）
+          </p>
+        </div>
 
         <div
           style={{
             marginTop: '16px',
-            fontSize: '1.6rem',
+            padding: '8px 16px',
+            borderRadius: '16px',
+            background: '#eef8ff',
+            border: '2px solid #c5dff5',
+            fontSize: '1.55rem',
             letterSpacing: '0.35em',
-            fontWeight: 700,
-            minHeight: '36px',
+            fontWeight: 800,
+            color: 'var(--ink)',
+            minHeight: '44px',
           }}
         >
           {entered ? '●'.repeat(entered.length) : '○ ○ ○ ○'}

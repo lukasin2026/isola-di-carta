@@ -139,9 +139,18 @@ export const OrigamiStudio: React.FC<OrigamiStudioProps> = ({
   return (
     <section className="paper-card game-stage">
       <div className="game-stage__head">
-        <div>
-          <div className="game-stage__eyebrow">Premio Creativo · 折纸作品画室</div>
-          <h2 className="game-stage__title">Atelier Origami di Yumo</h2>
+        <div className="game-stage__title-wrap">
+          <span
+            className="game-stage__medallion"
+            style={{ background: 'linear-gradient(145deg, #C792F5 0%, #8351BC 100%)' }}
+            aria-hidden="true"
+          >
+            🎨
+          </span>
+          <div>
+            <div className="game-stage__eyebrow">Premio Creativo · 折纸作品画室</div>
+            <h2 className="game-stage__title">Atelier Origami di Yumo</h2>
+          </div>
         </div>
 
         <div className="game-stage__tools">
@@ -162,7 +171,7 @@ export const OrigamiStudio: React.FC<OrigamiStudioProps> = ({
             📸 Salva Cartolina
           </button>
           <button type="button" className="btn btn--soft btn--sm" onClick={onBack}>
-            ← Isola
+            ← 返回地图
           </button>
         </div>
       </div>

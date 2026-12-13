@@ -210,11 +210,20 @@ export const VoceGame: React.FC<VoceGameProps> = ({
   return (
     <section className="paper-card game-stage">
       <div className="game-stage__head">
-        <div>
-          <div className="game-stage__eyebrow">
-            Albero dei Sussurri · {quest.level} · {quest.titleZh}
+        <div className="game-stage__title-wrap">
+          <span
+            className="game-stage__medallion"
+            style={{ background: 'linear-gradient(145deg, #7ED957 0%, #408C45 100%)' }}
+            aria-hidden="true"
+          >
+            🌳
+          </span>
+          <div>
+            <div className="game-stage__eyebrow">
+              Albero dei Sussurri · {quest.level} · {quest.titleZh}
+            </div>
+            <h2 className="game-stage__title">{quest.titleIt}</h2>
           </div>
-          <h2 className="game-stage__title">{quest.titleIt}</h2>
         </div>
 
         <div className="game-stage__tools">

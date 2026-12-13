@@ -8,8 +8,6 @@ interface SceneProps {
 
 // Expressive custom SVG anime storybook scene illustrations for every quest scenario
 export const ComicIllustration: React.FC<SceneProps> = ({ sceneId, highlightCue = false }) => {
-  const glowRing = highlightCue ? '0 0 0 4px rgba(42, 140, 130, 0.35)' : undefined;
-
   const renderSceneContent = () => {
     switch (sceneId) {
       case 'scene_rainy_door':
@@ -233,10 +231,12 @@ export const ComicIllustration: React.FC<SceneProps> = ({ sceneId, highlightCue 
   return (
     <div
       style={{
-        borderRadius: '18px',
+        borderRadius: '22px',
         overflow: 'hidden',
-        border: '1px solid var(--border-paper)',
-        boxShadow: glowRing ?? 'var(--shadow-soft)',
+        border: '4px solid #ffffff',
+        boxShadow: highlightCue
+          ? '0 0 0 4px #fbbf24, 0 8px 0 rgba(217, 119, 6, 0.28), 0 14px 28px rgba(18, 62, 102, 0.18)'
+          : '0 6px 0 rgba(28, 114, 184, 0.2), 0 12px 24px rgba(18, 62, 102, 0.14)',
         maxWidth: '480px',
         width: '100%',
         margin: '0 auto',

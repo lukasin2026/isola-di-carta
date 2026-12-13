@@ -1,4 +1,5 @@
 import React from 'react';
+import { audioEngine } from '../services/audioEngine';
 import { PieghettaAvatar } from './PieghettaAvatar';
 import type { CompanionMood } from './PieghettaAvatar';
 
@@ -49,23 +50,41 @@ export const CompanionBar: React.FC<CompanionBarProps> = ({
         {showBack && (
           <button
             type="button"
-            className="btn btn--soft btn--sm"
-            onClick={onBack}
-            aria-label="Torna all'isola"
+            className="btn-back-3d"
+            onClick={() => {
+              audioEngine.playTap();
+              onBack();
+            }}
+            aria-label="返回 3D 路线图"
+            title="返回 3D 路线图"
           >
-            ← Isola
+            <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+              <path
+                d="M17 5L7 14l10 9"
+                fill="none"
+                stroke="#FFFDF9"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </button>
         )}
-        <PieghettaAvatar mood={mood} size={52} />
-        <div className="companion-bubble">
+        <div className="companion-pill-3d">
+          <div className="companion-owl-ring">
+            <PieghettaAvatar mood={mood} size={40} />
+          </div>
           <div style={{ minWidth: 0, flex: 1 }}>
             <div className="companion-bubble__text">{messageIt}</div>
             {messageZh && <span className="companion-bubble__zh">{messageZh}</span>}
           </div>
           <button
             type="button"
-            className="icon-pill"
-            onClick={onSpeakMessage}
+            className="companion-tts-orb"
+            onClick={() => {
+              audioEngine.playTap();
+              onSpeakMessage();
+            }}
             title="Ascolta in italiano"
             aria-label="Ascolta messaggio in italiano"
           >
@@ -78,29 +97,32 @@ export const CompanionBar: React.FC<CompanionBarProps> = ({
         <button
           type="button"
           data-bgm-toggle="true"
-          className={`icon-pill ${bgmPlaying ? 'icon-pill--active' : ''}`}
+          className={`sky-tool-btn ${bgmPlaying ? 'sky-tool-btn--on' : ''}`}
           onClick={onToggleBgm}
-          title={bgmPlaying ? '点击暂停动森风背景音乐' : '点击开启舒缓背景音乐'}
+          title={bgmPlaying ? '关闭背景音乐' : '开启岛屿音乐'}
           aria-label="Musica di sottofondo"
         >
-          {bgmPlaying ? '🎵 岛屿音乐' : '🔇 音乐关'}
+          <span className="sky-tool-btn__ico">{bgmPlaying ? '🎵' : '🔇'}</span>
+          <span>{bgmPlaying ? '音乐开' : '音乐'}</span>
         </button>
 
-        <span className="icon-pill" title={syncTitle} aria-label={syncTitle}>
+        <span className="sky-tool-btn sky-tool-btn--status" title={syncTitle} aria-label={syncTitle}>
           <span className={dotClass} />
-          <span style={{ fontSize: '0.8rem' }}>
-            {syncState === 'ok' ? 'Drive' : syncState === 'pending' ? `${pendingCount}` : 'Locale'}
-          </span>
+          <span>{syncState === 'ok' ? 'Drive' : syncState === 'pending' ? `${pendingCount}` : '本地'}</span>
         </span>
 
         <button
           type="button"
-          className="icon-pill"
-          onClick={onOpenParent}
+          className="sky-tool-btn"
+          onClick={() => {
+            audioEngine.playTap();
+            onOpenParent();
+          }}
           title="家长分析与设置"
           aria-label="家长后台"
         >
-          🔒 家长
+          <span className="sky-tool-btn__ico">🔒</span>
+          <span>家长</span>
         </button>
       </div>
     </header>

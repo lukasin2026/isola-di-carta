@@ -177,11 +177,20 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
   return (
     <section className="paper-card game-stage">
       <div className="game-stage__head">
-        <div>
-          <div className="game-stage__eyebrow">
-            Piazza dei Fumetti · {quest.level} · {quest.titleZh}
+        <div className="game-stage__title-wrap">
+          <span
+            className="game-stage__medallion"
+            style={{ background: 'linear-gradient(145deg, #FF9E7D 0%, #DF6A4B 100%)' }}
+            aria-hidden="true"
+          >
+            🎭
+          </span>
+          <div>
+            <div className="game-stage__eyebrow">
+              Piazza dei Fumetti · {quest.level} · {quest.titleZh}
+            </div>
+            <h2 className="game-stage__title">{quest.titleIt}</h2>
           </div>
-          <h2 className="game-stage__title">{quest.titleIt}</h2>
         </div>
 
         <div className="game-stage__tools">
@@ -316,8 +325,9 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
             <p style={{ fontSize: '1.02rem' }}>{quest.storySetupIt}</p>
             <div
               style={{
-                background: '#fff',
-                borderRadius: '14px',
+                background: '#ffffff',
+                border: '2px solid rgba(28, 114, 184, 0.16)',
+                borderRadius: '16px',
                 padding: '12px 16px',
                 fontWeight: 700,
                 fontSize: '1.08rem',

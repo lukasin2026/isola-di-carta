@@ -260,11 +260,20 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', fontFamily: 'var(--font-zh)' }}>
       {/* Parent Header */}
       <section className="paper-card parent-header no-print">
-        <div>
-          <div className="game-stage__eyebrow">家长分析后台与 Google Drive 数据中心</div>
-          <h1 style={{ fontSize: '1.48rem', marginTop: '2px' }}>
-            羽墨认知训练追踪与下一步计划
-          </h1>
+        <div className="game-stage__title-wrap">
+          <span
+            className="game-stage__medallion"
+            style={{ background: 'linear-gradient(145deg, #4CC3FF 0%, #257FD6 100%)' }}
+            aria-hidden="true"
+          >
+            📊
+          </span>
+          <div>
+            <div className="game-stage__eyebrow">家长分析后台与 Google Drive 数据中心</div>
+            <h1 style={{ fontSize: '1.44rem', marginTop: '2px' }}>
+              羽墨认知训练追踪与下一步计划
+            </h1>
+          </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>

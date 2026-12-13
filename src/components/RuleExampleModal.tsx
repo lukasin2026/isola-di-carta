@@ -21,10 +21,17 @@ export const RuleExampleModal: React.FC<RuleExampleModalProps> = ({
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={titleIt}>
       <div className="modal-panel" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-          <div>
-            <div className="game-stage__eyebrow">Prima di iniziare · 规则与示例</div>
-            <h2 style={{ fontSize: '1.45rem', marginTop: '4px' }}>{titleIt}</h2>
+        <div className="wonder-modal-head">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <img
+              src="./assets/world3d/hero_owl_wonder.webp"
+              alt="Wonder Owl"
+              className="wonder-modal-mascot"
+            />
+            <div>
+              <div className="game-stage__eyebrow">Prima di iniziare · 规则与示例</div>
+              <h2 style={{ fontSize: '1.38rem', marginTop: '2px' }}>{titleIt}</h2>
+            </div>
           </div>
           <button
             type="button"
@@ -35,28 +42,11 @@ export const RuleExampleModal: React.FC<RuleExampleModalProps> = ({
           </button>
         </div>
 
-        <div
-          style={{
-            background: 'var(--bg-paper)',
-            borderRadius: '16px',
-            padding: '16px',
-            border: '1px solid var(--border-paper)',
-            fontSize: '1.05rem',
-            fontWeight: 600,
-          }}
-        >
+        <div className="wonder-rule-box">
           {ruleIt}
         </div>
 
-        <div
-          style={{
-            background: 'var(--teal-soft)',
-            borderRadius: '16px',
-            padding: '14px 16px',
-            color: 'var(--teal-dark)',
-            fontWeight: 600,
-          }}
-        >
+        <div className="wonder-example-box">
           💡 <strong>Esempio visivo:</strong> {exampleNoteIt}
         </div>
 

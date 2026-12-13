@@ -10,12 +10,9 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100dvh;
-  background-color: var(--bg-paper);
-  /* Subtle warm watercolor wash + fine paper grain via radial soft layers (no grid lines) */
-  background-image:
-    radial-gradient(circle at 12% 8%, rgba(231, 178, 75, 0.12) 0%, transparent 42%),
-    radial-gradient(circle at 88% 14%, rgba(42, 140, 130, 0.1) 0%, transparent 40%),
-    radial-gradient(circle at 50% 92%, rgba(223, 122, 94, 0.08) 0%, transparent 45%);
+  background-color: #1e9dfa;
+  background: linear-gradient(180deg, #1e9dfa 0%, #64cbfa 28%, #a6ebfa 56%, #67bf57 78%, #4aa04c 100%);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 16px;
@@ -60,7 +57,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid rgba(42, 140, 130, 0.45);
+  outline: 3px solid rgba(30, 157, 250, 0.55);
   outline-offset: 2px;
 }
 
@@ -70,166 +67,245 @@ img {
 }
 
 .app-shell {
+  position: relative;
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 14px 22px 96px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 22px 116px;
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-/* Paper Surface Card */
+.app-shell > :not(.sky-ambient) {
+  position: relative;
+  z-index: 2;
+}
+
+.app-shell .sky-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Wonder 3D Toy-Box Surface Card */
 .paper-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-paper);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fcff 100%);
+  border: 3px solid #ffffff;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-paper);
   position: relative;
 }
 
 .paper-card--warm {
-  background: var(--bg-warm);
+  background: linear-gradient(135deg, #eef8ff 0%, #fff8e4 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 5px 0 rgba(28, 114, 184, 0.15), 0 10px 22px rgba(20, 68, 108, 0.1);
 }
 
-/* Primary Buttons (iPad friendly >= 52px height) */
+/* Wonder 3D Glossy Tactile Push Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
   min-height: var(--touch-min);
-  padding: 12px 22px;
+  padding: 11px 22px;
   border-radius: var(--radius-pill);
+  border: 3px solid #ffffff;
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 700;
   font-size: 1rem;
-  transition: transform 0.2s var(--ease-paper), box-shadow 0.2s var(--ease-paper), background-color 0.2s ease;
+  transition: transform 0.2s var(--ease-wonder), box-shadow 0.15s ease, filter 0.15s ease;
 }
 
 .btn:active {
-  transform: scale(0.97);
+  transform: translateY(3px) scale(0.96);
 }
 
 .btn--primary {
-  background: var(--teal);
-  color: #fff;
-  box-shadow: 0 6px 16px rgba(42, 140, 130, 0.24);
+  background: linear-gradient(180deg, #32dfa6 0%, #159a72 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 0 #0c6f51, 0 10px 20px rgba(12, 111, 81, 0.26);
 }
 
 .btn--primary:hover {
-  background: var(--teal-dark);
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.03);
+}
+
+.btn--primary:active {
+  box-shadow: 0 2px 0 #0c6f51;
 }
 
 .btn--coral {
-  background: var(--coral);
-  color: #fff;
-  box-shadow: 0 6px 16px rgba(223, 122, 94, 0.24);
+  background: linear-gradient(180deg, #ff9944 0%, #e5532d 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 0 #a93215, 0 10px 20px rgba(169, 50, 21, 0.28);
 }
 
 .btn--coral:hover {
-  background: var(--coral-dark);
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.03);
+}
+
+.btn--coral:active {
+  box-shadow: 0 2px 0 #a93215;
 }
 
 .btn--soft {
-  background: var(--bg-warm);
-  color: var(--ink);
-  border: 1px solid var(--border-paper);
+  background: linear-gradient(180deg, #ffffff 0%, #e9f3fb 100%);
+  color: #1f415e;
+  box-shadow: 0 4px 0 #adc7dd, 0 6px 14px rgba(24, 72, 112, 0.14);
 }
 
 .btn--soft:hover {
-  background: #ECE1CD;
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn--soft:active {
+  box-shadow: 0 2px 0 #adc7dd;
 }
 
 .btn--scaffold {
-  background: var(--scaffold-bg);
-  color: var(--scaffold-ink);
-  border: 1px solid var(--scaffold-border);
+  background: linear-gradient(180deg, #f0f8ff 0%, #d4ebff 100%);
+  color: #174a78;
+  box-shadow: 0 4px 0 #93bfe6, 0 6px 14px rgba(24, 78, 128, 0.14);
   font-family: var(--font-zh);
 }
 
 .btn--scaffold:hover {
-  background: #E2EBF5;
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn--scaffold:active {
+  box-shadow: 0 2px 0 #93bfe6;
 }
 
 .btn--tts {
-  background: var(--teal-soft);
-  color: var(--teal-dark);
-  border: 1px solid rgba(42, 140, 130, 0.2);
+  background: linear-gradient(180deg, #4dd0ff 0%, #1982e0 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 0 #0f57a3, 0 8px 16px rgba(15, 87, 163, 0.24);
 }
 
 .btn--tts:hover {
-  background: #D3ECE8;
+  transform: translateY(-2px) scale(1.03);
+}
+
+.btn--tts:active {
+  box-shadow: 0 2px 0 #0f57a3;
 }
 
 .btn--sm {
-  min-height: 44px;
-  padding: 8px 16px;
-  font-size: 0.92rem;
+  min-height: 42px;
+  padding: 7px 15px;
+  font-size: 0.88rem;
+  border-width: 2.5px;
 }
 
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
+  filter: grayscale(0.25);
 }
 
-/* Companion Top Bar */
+/* Unified Floating Wonder Sky Companion HUD */
 .companion-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 10px 16px;
-  background: rgba(255, 253, 248, 0.92);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--border-paper);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft);
+  gap: 12px;
+  padding: 2px 0 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   position: sticky;
-  top: 10px;
-  z-index: 30;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  z-index: 40;
 }
 
 .companion-bar__left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
   flex: 1;
 }
 
-.companion-bubble {
+.companion-pill-3d {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--bg-warm);
-  padding: 8px 14px;
-  border-radius: var(--radius-md);
+  padding: 6px 10px 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 254, 249, 0.96);
+  border: 3px solid #ffffff;
+  box-shadow: 0 5px 0 rgba(22, 114, 184, 0.24), 0 10px 22px rgba(20, 68, 108, 0.2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   min-width: 0;
   flex: 1;
 }
 
+.companion-owl-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #dff6ff 0%, #ffe699 100%);
+  border: 2px solid #ffd426;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
 .companion-bubble__text {
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 0.92rem;
+  font-weight: 700;
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
 }
 
 .companion-bubble__zh {
   display: block;
   font-family: var(--font-zh);
-  font-size: 0.82rem;
-  font-weight: 400;
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.companion-tts-orb {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  background: linear-gradient(180deg, #4dd0ff 0%, #1982e0 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #0f57a3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+  transition: transform 0.16s var(--ease-wonder);
+}
+
+.companion-tts-orb:hover {
+  transform: scale(1.08);
+}
+
+.companion-tts-orb:active {
+  transform: translateY(2px) scale(0.95);
 }
 
 .companion-bar__actions {
@@ -239,32 +315,37 @@ img {
   flex-shrink: 0;
 }
 
+/* Inline Glossy 3D Audio Pill Inside Quest Cards */
 .icon-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 44px;
-  height: 44px;
+  min-width: 42px;
+  height: 42px;
   padding: 0 12px;
   border-radius: var(--radius-pill);
-  background: var(--bg-warm);
-  color: var(--ink-soft);
-  border: 1px solid var(--border-paper);
+  background: linear-gradient(180deg, #eef9ff 0%, #d4eeff 100%);
+  color: #1261a8;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 0 #9bc6e8, 0 5px 12px rgba(24, 72, 112, 0.14);
   font-size: 0.88rem;
-  font-weight: 600;
-  transition: background-color 0.2s ease, transform 0.15s ease;
+  font-weight: 700;
+  transition: transform 0.16s var(--ease-wonder);
 }
 
 .icon-pill:hover {
-  background: #ECE0CB;
-  color: var(--ink);
+  transform: translateY(-1px) scale(1.05);
+}
+
+.icon-pill:active {
+  transform: translateY(2px) scale(0.95);
 }
 
 .icon-pill--active {
-  background: var(--teal-soft);
-  color: var(--teal-dark);
-  border-color: rgba(42, 140, 130, 0.25);
+  background: linear-gradient(180deg, #effcf9 0%, #c9f6ec 100%);
+  color: #0e635b;
+  box-shadow: 0 3px 0 #7ac9b9;
 }
 
 .sync-dot {
@@ -286,12 +367,13 @@ img {
   background: var(--ink-muted);
 }
 
-/* Modal Backdrop */
+/* Wonder Modal Backdrop & Glossy Toy-Box Modal Panels */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(44, 40, 37, 0.36);
-  backdrop-filter: blur(4px);
+  background: rgba(18, 48, 74, 0.46);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -302,30 +384,74 @@ img {
 
 .modal-panel {
   width: 100%;
-  max-width: 620px;
+  max-width: 640px;
   max-height: 90dvh;
   overflow-y: auto;
-  background: var(--bg-card);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-paper);
-  box-shadow: var(--shadow-lift);
-  padding: 26px;
-  animation: fadeSlideUp 0.28s var(--ease-paper);
+  background: linear-gradient(180deg, #ffffff 0%, #f4faff 100%);
+  border-radius: 28px;
+  border: 3.5px solid #ffffff;
+  box-shadow: 0 10px 0 rgba(22, 114, 184, 0.22), 0 24px 56px rgba(14, 42, 68, 0.34);
+  padding: 24px;
+  animation: fadeSlideUp 0.26s var(--ease-wonder);
+}
+
+.wonder-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #e7f6ff 0%, #fff7df 100%);
+  border: 2px solid rgba(30, 157, 250, 0.18);
+}
+
+.wonder-modal-mascot {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  object-fit: contain;
+  background: linear-gradient(180deg, #dff6ff 0%, #ffe699 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 0 rgba(28, 114, 184, 0.2);
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.wonder-rule-box {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 15px 17px;
+  border: 2px solid #d5e9fa;
+  box-shadow: 0 3px 0 #c1def5;
+  font-size: 1.04rem;
+  font-weight: 600;
+}
+
+.wonder-example-box {
+  background: linear-gradient(135deg, #e0fbf3 0%, #f0fff9 100%);
+  border-radius: 18px;
+  padding: 14px 17px;
+  border: 2px solid #a7ebd5;
+  color: #0e6b54;
+  font-weight: 600;
 }
 
 /* Bilingual Scaffold Box */
 .scaffold-box {
-  background: var(--scaffold-bg);
-  border: 1px solid var(--scaffold-border);
+  background: linear-gradient(135deg, #ebf5ff 0%, #f5faff 100%);
+  border: 2px solid var(--scaffold-border);
+  box-shadow: 0 4px 0 rgba(122, 174, 224, 0.25);
   color: var(--scaffold-ink);
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
+  border-radius: 20px;
+  padding: 14px 18px;
   font-family: var(--font-zh);
   animation: fadeSlideUp 0.25s var(--ease-paper);
 }
 
 .scaffold-box__title {
-  font-weight: 700;
+  font-weight: 800;
   font-size: 0.94rem;
   margin-bottom: 6px;
   display: flex;
@@ -341,21 +467,23 @@ img {
 }
 
 .scaffold-chip {
-  background: #fff;
-  border: 1px solid var(--scaffold-border);
+  background: #ffffff;
+  border: 1.5px solid #b8dcfa;
   border-radius: var(--radius-pill);
   padding: 4px 12px;
   font-size: 0.86rem;
+  box-shadow: 0 2px 0 rgba(122, 174, 224, 0.2);
 }
 
 /* Gentle non-punitive feedback banner */
 .gentle-nudge {
-  background: var(--marigold-soft);
-  border: 1px solid rgba(216, 157, 43, 0.32);
-  color: #5E4312;
-  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #fff8d9 0%, #ffefc2 100%);
+  border: 2px solid #fcd34d;
+  box-shadow: 0 4px 0 rgba(217, 119, 6, 0.22);
+  color: #6b4106;
+  border-radius: 20px;
   padding: 12px 16px;
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -363,10 +491,11 @@ img {
 }
 
 .success-banner {
-  background: var(--sage-soft);
-  border: 1px solid rgba(78, 138, 101, 0.3);
-  color: #214B32;
-  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #e1fdf0 0%, #ccf9e3 100%);
+  border: 2px solid #6ee7b7;
+  box-shadow: 0 4px 0 rgba(16, 150, 96, 0.2);
+  color: #134e32;
+  border-radius: 20px;
   padding: 14px 18px;
   font-weight: 700;
   display: flex;
@@ -399,15 +528,27 @@ img {
   50% { transform: translateY(-5px); }
 }
 
+@media (max-width: 720px) {
+  .companion-bar {
+    flex-wrap: wrap;
+  }
+  .companion-pill-3d {
+    min-width: 240px;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;
   }
-  body {
-    background: #fff !important;
+  html,
+  body,
+  .app-shell {
+    background: #ffffff !important;
+    background-image: none !important;
   }
   .paper-card {
     box-shadow: none !important;
-    border-color: #ddd !important;
+    border: 1px solid #ddd !important;
   }
 }

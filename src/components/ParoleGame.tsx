@@ -166,11 +166,20 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
   return (
     <section className="paper-card game-stage">
       <div className="game-stage__head">
-        <div>
-          <div className="game-stage__eyebrow">
-            Atelier delle Parole · {quest.level} · {quest.titleZh}
+        <div className="game-stage__title-wrap">
+          <span
+            className="game-stage__medallion"
+            style={{ background: 'linear-gradient(145deg, #4FD1C5 0%, #23867C 100%)' }}
+            aria-hidden="true"
+          >
+            🦢
+          </span>
+          <div>
+            <div className="game-stage__eyebrow">
+              Atelier delle Parole · {quest.level} · {quest.titleZh}
+            </div>
+            <h2 className="game-stage__title">{quest.titleIt}</h2>
           </div>
-          <h2 className="game-stage__title">{quest.titleIt}</h2>
         </div>
         <div className="game-stage__tools">
           <button
@@ -336,8 +345,9 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
             </div>
             <div
               style={{
-                background: '#fff',
-                borderRadius: '14px',
+                background: '#ffffff',
+                border: '2px solid rgba(28, 114, 184, 0.16)',
+                borderRadius: '16px',
                 padding: '14px 16px',
                 fontSize: '1.08rem',
                 fontWeight: 600,

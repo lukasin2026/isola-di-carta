@@ -141,11 +141,25 @@ export const FaroGame: React.FC<FaroGameProps> = ({
   return (
     <section className="paper-card game-stage">
       <div className="game-stage__head">
-        <div>
-          <div className="game-stage__eyebrow">
-            Faro delle Storie e dei Numeri · {quest.level} · {quest.titleZh}
+        <div className="game-stage__title-wrap">
+          <span
+            className="game-stage__medallion"
+            style={{
+              background:
+                quest.kind === 'math_word_problem'
+                  ? 'linear-gradient(145deg, #74B0FF 0%, #3A67C2 100%)'
+                  : 'linear-gradient(145deg, #FFD166 0%, #D98A16 100%)',
+            }}
+            aria-hidden="true"
+          >
+            {quest.kind === 'math_word_problem' ? '🧮' : '🏮'}
+          </span>
+          <div>
+            <div className="game-stage__eyebrow">
+              Faro delle Storie e dei Numeri · {quest.level} · {quest.titleZh}
+            </div>
+            <h2 className="game-stage__title">{quest.titleIt}</h2>
           </div>
-          <h2 className="game-stage__title">{quest.titleIt}</h2>
         </div>
 
         <div className="game-stage__tools">

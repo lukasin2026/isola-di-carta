@@ -739,6 +739,15 @@ export function App() {
 
   return (
     <main className={isWorld3d ? 'world3d-shell' : 'app-shell'}>
+      {!isWorld3d && (
+        <div className="sky-ambient no-print" aria-hidden="true">
+          <span className="sky-cloud sky-cloud--a" />
+          <span className="sky-cloud sky-cloud--b" />
+          <span className="sky-sparkle sky-sparkle--1">✦</span>
+          <span className="sky-sparkle sky-sparkle--2">✦</span>
+          <span className="sky-sparkle sky-sparkle--3">✦</span>
+        </div>
+      )}
       {!isWorld3d && screen.view !== 'parent' && (
         <CompanionBar
           showBack
@@ -1008,7 +1017,7 @@ export function App() {
       {(screen.view === 'roadmap' || screen.view === 'plaza' || screen.view === 'quest') && (
         <OwlGuide
           key={screen.view === 'quest' ? screen.quest.id : screen.view}
-          variant={isWorld3d ? 'world3d' : 'paper'}
+          variant="world3d"
           quest={screen.view === 'quest' ? screen.quest : undefined}
           onOwlOpen={() => {
             recordPlayActivity(false);

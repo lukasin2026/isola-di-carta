@@ -261,12 +261,16 @@ export const OwlGuide: React.FC<OwlGuideProps> = ({
           }}
         >
           <div className="modal-panel owl-modal">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ fontSize: '1.8rem' }}>🦉</span>
+            <div className="wonder-modal-head">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <img
+                  src="./assets/world3d/helper_owl_wonder.webp"
+                  alt="Gufo 博士"
+                  className="wonder-modal-mascot"
+                />
                 <div>
-                  <div className="game-stage__eyebrow">Gufo Saggio · 智慧小猫头鹰</div>
-                  <h2 style={{ fontSize: '1.3rem', marginTop: '2px' }}>
+                  <div className="game-stage__eyebrow">Gufo Saggio · 智慧猫头鹰博士</div>
+                  <h2 style={{ fontSize: '1.28rem', marginTop: '2px' }}>
                     {quest ? `Come fare: ${quest.titleIt}` : 'Come esplorare l’Isola'}
                   </h2>
                 </div>
@@ -276,7 +280,7 @@ export const OwlGuide: React.FC<OwlGuideProps> = ({
                   🔊 Ascolta (IT)
                 </button>
                 <button type="button" className="btn btn--scaffold btn--sm" onClick={speakGuideZh}>
-                  🔊 中文语音讲解
+                  🔊 中文讲解
                 </button>
               </div>
             </div>
