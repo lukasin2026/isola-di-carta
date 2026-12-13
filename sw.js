@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isola-di-carta-v6.1';
+const CACHE_NAME = 'isola-di-carta-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,6 +9,12 @@ const APP_SHELL = [
   './assets/island_origami.svg',
   './assets/island_lighthouse.svg',
   './assets/island_treehole.svg',
+  './assets/world3d/plaza_diorama.webp',
+  './assets/world3d/road_zone_1.webp',
+  './assets/world3d/road_zone_2.webp',
+  './assets/world3d/road_zone_3.webp',
+  './assets/world3d/mascot_pieghetta_3d.webp',
+  './assets/world3d/mascot_gufo_3d.webp',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png'
