@@ -381,7 +381,7 @@ img {
   justify-content: center;
   padding: 20px;
   z-index: 100;
-  animation: fadeIn 0.2s ease;
+  animation: fadeIn 0.12s ease;
 }
 
 .modal-panel {

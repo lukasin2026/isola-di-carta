@@ -609,7 +609,7 @@
 
 .studio-canvas {
   position: relative;
-  height: 460px;
+  height: clamp(320px, 49dvh, 430px);
   border-radius: var(--radius-lg);
   border: 4px solid #ffffff;
   overflow: hidden;
@@ -880,13 +880,21 @@
 .owl-modal {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+}
+
+.owl-modal.modal-panel {
+  padding: 18px 22px;
+}
+
+.owl-modal .scaffold-box {
+  padding: 10px 14px;
 }
 
 .owl-section {
   border-radius: var(--radius-md);
-  padding: 14px 16px;
-  border: 1px solid var(--border-paper);
+  padding: 10px 14px;
+  border: 2px solid #d5e9fa;
 }
 
 .owl-section--it {
@@ -906,8 +914,8 @@
   padding-left: 20px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  font-size: 0.93rem;
+  gap: 3px;
+  font-size: 0.9rem;
 }
 
 /* ===== v6 Compact Hero + 60-Stage Progressive World Map ===== */
