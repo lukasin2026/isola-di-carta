@@ -570,16 +570,6 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
         }}
       >
         <div className="roadmap-world" style={{ width: `${totalWidth}px` }}>
-          {/* Drifting Ambient Sky Clouds */}
-          <div className="roadmap-clouds" aria-hidden="true">
-            <span className="roadmap-cloud" style={{ left: '520px', top: '12%' }} />
-            <span className="roadmap-cloud" style={{ left: '1680px', top: '16%' }} />
-            <span className="roadmap-cloud" style={{ left: '2860px', top: '11%' }} />
-            <span className="roadmap-cloud" style={{ left: '3980px', top: '17%' }} />
-            <span className="roadmap-cloud" style={{ left: '5120px', top: '12%' }} />
-            <span className="roadmap-cloud" style={{ left: '6050px', top: '15%' }} />
-          </div>
-
           {/* 3 Seamless 3D Illustrated Backdrop Zones */}
           <div className="roadmap-zones" aria-hidden="true">
             <div className="roadmap-zone-slot" style={{ left: '1080px' }}>
@@ -620,7 +610,7 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
                 className="world-signpost"
                 style={
                   {
-                    left: `${x - 24}px`,
+                    left: `${x + 54}px`,
                     '--world-color': w.themeColor,
                   } as React.CSSProperties
                 }
