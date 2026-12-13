@@ -43,6 +43,7 @@ const PROP_LAST_80_ALERT_DATE = 'YUMO_LAST_80_ALERT_DATE';
 
 const BUILTIN_QUEST_CATALOG = [
   {
+    "seasonNumber": 1,
     "stageNumber": 1,
     "worldId": "world_1",
     "id": "fumetti_l1_seq_1",
@@ -53,6 +54,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "找不到的小彩笔（漫画对话顺序）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 2,
     "worldId": "world_1",
     "id": "parole_l1_lex_1",
@@ -63,6 +65,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "小画家的工具箱（精准命名）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 3,
     "worldId": "world_1",
     "id": "faro_l1_math_1",
@@ -73,6 +76,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "折纸千纸鹤赠朋友（图文建模应用题）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 4,
     "worldId": "world_1",
     "id": "fumetti_l1_imp_1",
@@ -83,6 +87,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "桌上的雨伞（隐含意思推理）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 5,
     "worldId": "world_1",
     "id": "voce_l1_1",
@@ -93,6 +98,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "向小折分享喜欢的颜色（零压力树洞）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 6,
     "worldId": "world_1",
     "id": "parole_l1_syn_1",
@@ -103,6 +109,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "让词汇更生动：开心的小翅膀（近义词）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 7,
     "worldId": "world_1",
     "id": "faro_l1_read_1",
@@ -113,6 +120,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "星期六的折纸工坊（分级导读）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 8,
     "worldId": "world_1",
     "id": "fumetti_l1_met_1",
@@ -123,6 +131,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "早上的小蜗牛（日常比喻）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 9,
     "worldId": "world_1",
     "id": "parole_l1_nar_1",
@@ -133,6 +142,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "一只千纸鹤的诞生（三步叙事）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 10,
     "worldId": "world_1",
     "id": "fumetti_l1_soc_1",
@@ -143,6 +153,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "加入折纸小组（校园社交）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 11,
     "worldId": "world_2",
     "id": "faro_l1_math_2",
@@ -153,6 +164,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "还剩几支彩笔（减法图文建模）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 12,
     "worldId": "world_2",
     "id": "parole_l2_lex_1",
@@ -163,6 +175,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "它们属于同一家吗？（概念分类联想）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 13,
     "worldId": "world_2",
     "id": "fumetti_l2_seq_1",
@@ -173,6 +186,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "博物馆门票去哪了（四格对话排序）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 14,
     "worldId": "world_2",
     "id": "faro_l2_math_1",
@@ -183,6 +197,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "游泳馆的往返距离（乘法建模）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 15,
     "worldId": "world_2",
     "id": "voce_l1_2",
@@ -193,6 +208,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "今天的小确幸（轻松口语）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 16,
     "worldId": "world_2",
     "id": "parole_l2_syn_1",
@@ -203,6 +219,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "比“看”更仔细的词（动词升级）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 17,
     "worldId": "world_2",
     "id": "fumetti_l2_imp_1",
@@ -213,6 +230,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "沉甸甸的书包（隐含请求）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 18,
     "worldId": "world_2",
     "id": "faro_l2_math_2",
@@ -223,6 +241,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "把纸花平分到每个桌子（除法建模）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 19,
     "worldId": "world_2",
     "id": "fumetti_l2_met_1",
@@ -233,6 +252,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "脑袋飘在云端里（走神比喻）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 20,
     "worldId": "world_2",
     "id": "fumetti_l2_soc_1",
@@ -243,6 +263,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "没听清题目要求怎么办（向老师求助）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 21,
     "worldId": "world_3",
     "id": "parole_l2_nar_1",
@@ -253,6 +274,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "公园野餐小故事（四步因果叙事）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 22,
     "worldId": "world_3",
     "id": "custom_milano_imp_1",
@@ -263,6 +285,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "米兰地铁报站（扩展包）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 23,
     "worldId": "world_3",
     "id": "faro_l2_read_1",
@@ -273,6 +296,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "纸船小比赛（推理阅读）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 24,
     "worldId": "world_3",
     "id": "custom_milano_met_1",
@@ -283,6 +307,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "有一颗金子般的心（比喻扩展）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 25,
     "worldId": "world_3",
     "id": "voce_l2_1",
@@ -293,6 +318,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "如果我设计一座纸艺岛（想象表达）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 26,
     "worldId": "world_3",
     "id": "parole_l2_syn_2",
@@ -303,6 +329,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "比“说”更准确的词：清晰讲解（近义词升级）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 27,
     "worldId": "world_3",
     "id": "fumetti_l2_imp_2",
@@ -313,6 +340,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "窗边吹来的冷风（隐含请求进阶）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 28,
     "worldId": "world_3",
     "id": "parole_l2_nar_2",
@@ -323,6 +351,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "忘带泳镜的小插曲（四步因果叙事）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 29,
     "worldId": "world_3",
     "id": "faro_l2_read_2",
@@ -333,6 +362,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "安静的社区图书馆（推理与回溯证据句）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 30,
     "worldId": "world_3",
     "id": "faro_l2_math_3",
@@ -343,6 +373,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "折纸工坊还剩几张彩纸（两步去中文关键词训练）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 31,
     "worldId": "world_4",
     "id": "fumetti_l2_imp_3",
@@ -353,6 +384,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "冷风里的善意玩笑（识别反话线索）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 32,
     "worldId": "world_4",
     "id": "parole_l2_lex_2",
@@ -363,6 +395,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "天空的奇妙现象（概念分类与相似性）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 33,
     "worldId": "world_4",
     "id": "fumetti_l2_met_2",
@@ -373,6 +406,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "一本翻开的书（情绪比喻镜）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 34,
     "worldId": "world_4",
     "id": "faro_l2_read_3",
@@ -383,6 +417,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "露西亚的草图本（代词指代与细节回溯）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 35,
     "worldId": "world_4",
     "id": "voce_l2_2",
@@ -393,6 +428,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "安慰害羞的小伙伴（温和社交表达）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 36,
     "worldId": "world_4",
     "id": "fumetti_l2_soc_2",
@@ -403,6 +439,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "礼貌婉拒与分享替代（设立温和边界）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 37,
     "worldId": "world_4",
     "id": "fumetti_l3_seq_2",
@@ -413,6 +450,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "海湾徒步找对路（四格转折对话）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 38,
     "worldId": "world_4",
     "id": "parole_l3_syn_2",
@@ -423,6 +461,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "精准表达情绪状态：专注投入（高级形容词）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 39,
     "worldId": "world_4",
     "id": "fumetti_l3_imp_2",
@@ -433,6 +472,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "还没涂色的画本（识别委婉与害羞）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 40,
     "worldId": "world_4",
     "id": "faro_l3_math_2",
@@ -443,6 +483,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "两姐妹的折纸星（la metà 一半 + 求和两步建模）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 41,
     "worldId": "world_5",
     "id": "fumetti_l3_seq_1",
@@ -453,6 +494,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "科学小组分工对话（四格进阶排序）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 42,
     "worldId": "world_5",
     "id": "parole_l3_lex_1",
@@ -463,6 +505,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "风景细节命名（高阶词汇）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 43,
     "worldId": "world_5",
     "id": "faro_l3_math_1",
@@ -473,6 +516,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "还差几页画完漫画书（两步差异建模）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 44,
     "worldId": "world_5",
     "id": "fumetti_l3_imp_1",
@@ -483,6 +527,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "舞蹈演出前的对话（双层含义推理）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 45,
     "worldId": "world_5",
     "id": "voce_l3_1",
@@ -493,6 +538,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "介绍一件我的作品（连贯短述）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 46,
     "worldId": "world_5",
     "id": "parole_l3_syn_1",
@@ -503,6 +549,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "描述内心的平静（精准形容词）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 47,
     "worldId": "world_5",
     "id": "faro_l3_read_1",
@@ -513,6 +560,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "折纸罗盘的秘密（长句精读与推理）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 48,
     "worldId": "world_5",
     "id": "fumetti_l3_met_1",
@@ -523,6 +571,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "打破冰块（破冰社交比喻）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 49,
     "worldId": "world_5",
     "id": "parole_l3_nar_1",
@@ -533,6 +582,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "校园绘画小展（因果连贯四步）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 50,
     "worldId": "world_5",
     "id": "parole_l3_nar_2",
@@ -543,6 +593,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "水彩滴落变蝴蝶（五步因果转折叙事）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 51,
     "worldId": "world_6",
     "id": "faro_l3_read_2",
@@ -553,6 +604,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "读懂课堂题目指令（consegne 专项训练）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 52,
     "worldId": "world_6",
     "id": "fumetti_l3_soc_1",
@@ -563,6 +615,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "温和地坚持自己的好主意（社交沟通）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 53,
     "worldId": "world_6",
     "id": "fumetti_l3_met_2",
@@ -573,6 +626,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "肚子里飞着小蝴蝶（紧张激动比喻）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 54,
     "worldId": "world_6",
     "id": "fumetti_l3_soc_2",
@@ -583,6 +637,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "小组讨论时平静插话（校园社交进阶）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 55,
     "worldId": "world_6",
     "id": "voce_l3_2",
@@ -593,6 +648,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "表达需要休息或帮忙（自我主张）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 56,
     "worldId": "world_6",
     "id": "fumetti_l3_imp_3",
@@ -603,6 +659,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "老师的时钟提醒（课堂隐含信号）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 57,
     "worldId": "world_6",
     "id": "parole_l3_nar_3",
@@ -613,6 +670,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "植物园探索游记（五步转折与对比叙事）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 58,
     "worldId": "world_6",
     "id": "faro_l3_read_3",
@@ -623,6 +681,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "双重条件与排除审题（consegne 进阶）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 59,
     "worldId": "world_6",
     "id": "fumetti_l3_soc_3",
@@ -633,6 +692,7 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "冷静化解同伴小误会（社交信心进阶）"
   },
   {
+    "seasonNumber": 1,
     "stageNumber": 60,
     "worldId": "world_6",
     "id": "faro_l3_read_4",
@@ -641,6 +701,666 @@ const BUILTIN_QUEST_CATALOG = [
     "level": "L3",
     "titleIt": "La festa dell’Isola di Carta",
     "titleZh": "折纸星语岛毕业庆典（第一季压轴综合精读）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 1,
+    "worldId": "s2_world_1",
+    "id": "s2_fumetti_imp_1",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L2",
+    "titleIt": "La finestra ancora spalancata",
+    "titleZh": "被吹飞的草稿纸（隐含请求推理）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 2,
+    "worldId": "s2_world_1",
+    "id": "s2_parole_nar_1",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L2",
+    "titleIt": "Il biglietto nella busta",
+    "titleZh": "放进信封的心意卡（时间顺序推理）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 3,
+    "worldId": "s2_world_1",
+    "id": "s2_faro_read_1",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L2",
+    "titleIt": "Il ponte dei petali lucenti",
+    "titleZh": "荧光花瓣桥的秘密（文本定位导读）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 4,
+    "worldId": "s2_world_1",
+    "id": "s2_fumetti_soc_1",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L2",
+    "titleIt": "Quando due amiche vogliono lo stesso colore",
+    "titleZh": "都想要最后一张金卡纸（轮流协商）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 5,
+    "worldId": "s2_world_1",
+    "id": "s2_faro_math_1",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L2",
+    "titleIt": "I semi delle Meraviglie",
+    "titleZh": "神奇种子分给好朋友（减法线索拆解）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 6,
+    "worldId": "s2_world_1",
+    "id": "s2_parole_lex_1",
+    "module": "parole",
+    "subSkill": "lexical_naming",
+    "level": "L2",
+    "titleIt": "Oggetti del giardino segreto",
+    "titleZh": "花园里的好帮手（功能联想命名）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 7,
+    "worldId": "s2_world_1",
+    "id": "s2_fumetti_seq_1",
+    "module": "fumetti",
+    "subSkill": "comic_sequence",
+    "level": "L2",
+    "titleIt": "L’annaffiatoio misterioso",
+    "titleZh": "被浇活的小蓝花（对话因果排序）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 8,
+    "worldId": "s2_world_1",
+    "id": "s2_parole_syn_1",
+    "module": "parole",
+    "subSkill": "synonyms",
+    "level": "L2",
+    "titleIt": "Parole più ricche: Silenzioso",
+    "titleZh": "比“安静”更有画面感的词（近义词辨析）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 9,
+    "worldId": "s2_world_1",
+    "id": "s2_fumetti_imp_2",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L2",
+    "titleIt": "L’astuccio che pesa una tonnellata",
+    "titleZh": "被拉链卡住的满满笔袋（言外之意）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 10,
+    "worldId": "s2_world_1",
+    "id": "s2_voce_1",
+    "module": "voce",
+    "subSkill": "oral_expression",
+    "level": "L2",
+    "titleIt": "Il fiore che parla di me",
+    "titleZh": "第二季树洞：会说话的奇迹花（轻松开口）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 11,
+    "worldId": "s2_world_2",
+    "id": "s2_faro_read_2",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L2",
+    "titleIt": "Le scarpe da ballo nello zaino",
+    "titleZh": "演出前的舞鞋小插曲（原因推理导读）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 12,
+    "worldId": "s2_world_2",
+    "id": "s2_fumetti_imp_3",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L2",
+    "titleIt": "Sbirciando l’orologio prima di cena",
+    "titleZh": "爸爸指着手表慢慢说（委婉提醒）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 13,
+    "worldId": "s2_world_2",
+    "id": "s2_parole_nar_2",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L2",
+    "titleIt": "Preparare i colori per l’acquerello",
+    "titleZh": "水彩画前的三步准备（因果逻辑）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 14,
+    "worldId": "s2_world_2",
+    "id": "s2_fumetti_met_1",
+    "module": "fumetti",
+    "subSkill": "metaphor",
+    "level": "L2",
+    "titleIt": "Avere mille molle sotto i piedi",
+    "titleZh": "脚底下像装了弹簧（活力比喻破译）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 15,
+    "worldId": "s2_world_2",
+    "id": "s2_faro_math_2",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L2",
+    "titleIt": "Le corsie della gara di nuoto",
+    "titleZh": "游泳接力分组心算（乘法等量组）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 16,
+    "worldId": "s2_world_2",
+    "id": "s2_fumetti_soc_2",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L2",
+    "titleIt": "Spiegare gentilmente senza ridere",
+    "titleZh": "同学读错了新词怎么帮（尊重反馈）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 17,
+    "worldId": "s2_world_2",
+    "id": "s2_parole_syn_2",
+    "module": "parole",
+    "subSkill": "synonyms",
+    "level": "L2",
+    "titleIt": "Sostituire «capire»",
+    "titleZh": "“一下子想明白了”怎么说更地道"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 18,
+    "worldId": "s2_world_2",
+    "id": "s2_faro_read_3",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L2",
+    "titleIt": "Il segreto dell’origami impermeabile",
+    "titleZh": "为什么蜡纸折的小船不沉？（科学小阅读）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 19,
+    "worldId": "s2_world_2",
+    "id": "s2_fumetti_imp_4",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L2",
+    "titleIt": "Il banco davanti alla lavagna",
+    "titleZh": "站在背后伸长脖子（察觉别人需求）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 20,
+    "worldId": "s2_world_2",
+    "id": "s2_voce_2",
+    "module": "voce",
+    "subSkill": "oral_expression",
+    "level": "L2",
+    "titleIt": "Un consiglio da vero amico",
+    "titleZh": "假如朋友有点紧张（温柔安慰口语）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 21,
+    "worldId": "s2_world_3",
+    "id": "s2_parole_nar_3",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L2",
+    "titleIt": "Lo spettacolo delle ombre cinesi",
+    "titleZh": "手影小剧场开演啦（四步完整叙事）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 22,
+    "worldId": "s2_world_3",
+    "id": "s2_faro_read_4",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L2",
+    "titleIt": "L’orologio della piscina",
+    "titleZh": "游泳馆里的四色秒表（细节对比阅读）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 23,
+    "worldId": "s2_world_3",
+    "id": "s2_fumetti_imp_5",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L2",
+    "titleIt": "Una merenda divisa in silenzio",
+    "titleZh": "她一直盯着自己空空的盒子（未说出口的心意）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 24,
+    "worldId": "s2_world_3",
+    "id": "s2_parole_lex_2",
+    "module": "parole",
+    "subSkill": "lexical_naming",
+    "level": "L2",
+    "titleIt": "La famiglia dei suoni e colori",
+    "titleZh": "它俩是一家人吗？（概念归纳命名）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 25,
+    "worldId": "s2_world_3",
+    "id": "s2_fumetti_seq_2",
+    "module": "fumetti",
+    "subSkill": "comic_sequence",
+    "level": "L2",
+    "titleIt": "Il cambio di corsia",
+    "titleZh": "泳池礼貌借过（视线与轮流排序）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 26,
+    "worldId": "s2_world_3",
+    "id": "s2_faro_math_3",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L2",
+    "titleIt": "Le lanterne divise nei padiglioni",
+    "titleZh": "平均挂进主题馆的花灯（除法平分）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 27,
+    "worldId": "s2_world_3",
+    "id": "s2_fumetti_met_2",
+    "module": "fumetti",
+    "subSkill": "metaphor",
+    "level": "L2",
+    "titleIt": "Avere una memoria da elefante",
+    "titleZh": "像大象一样的记忆力（动物特征喻意）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 28,
+    "worldId": "s2_world_3",
+    "id": "s2_fumetti_soc_3",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L2",
+    "titleIt": "In piscina quando si cambia gioco",
+    "titleZh": "泳池边安全又礼貌的提醒（规则边界）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 29,
+    "worldId": "s2_world_3",
+    "id": "s2_faro_read_5",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L2",
+    "titleIt": "La posta dei gufi notturni",
+    "titleZh": "猫头鹰邮局的暗夜信封（推断阅读）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 30,
+    "worldId": "s2_world_3",
+    "id": "s2_voce_3",
+    "module": "voce",
+    "subSkill": "oral_expression",
+    "level": "L2",
+    "titleIt": "La mia merenda perfetta",
+    "titleZh": "泳池训练后的能量点心（连词串联）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 31,
+    "worldId": "s2_world_4",
+    "id": "s2_fumetti_imp_6",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L3",
+    "titleIt": "Il tono serio di chi cerca concentrazione",
+    "titleZh": "不是生你的气，是需要安静五分钟（区分情绪对象）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 32,
+    "worldId": "s2_world_4",
+    "id": "s2_parole_nar_4",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L2",
+    "titleIt": "Il tuffo dal bordo piscina",
+    "titleZh": "泳池起跳四连拍（动作因果链）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 33,
+    "worldId": "s2_world_4",
+    "id": "s2_faro_read_6",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L3",
+    "titleIt": "Il mistero dei due pennelli scomparsi",
+    "titleZh": "画室失踪的两支画笔（线索排查）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 34,
+    "worldId": "s2_world_4",
+    "id": "s2_fumetti_soc_4",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L3",
+    "titleIt": "Ho rovesciato l’acqua sul foglio dell’amico",
+    "titleZh": "不小心打翻朋友水彩杯（责任修复力）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 35,
+    "worldId": "s2_world_4",
+    "id": "s2_parole_syn_3",
+    "module": "parole",
+    "subSkill": "synonyms",
+    "level": "L3",
+    "titleIt": "Parole più ricche: Coraggioso",
+    "titleZh": "比“勇敢”更精准的形容词"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 36,
+    "worldId": "s2_world_4",
+    "id": "s2_faro_math_4",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L3",
+    "titleIt": "Quante pagine mancano al traguardo?",
+    "titleZh": "还差几页读完故事书？（比大小差值）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 37,
+    "worldId": "s2_world_4",
+    "id": "s2_fumetti_imp_7",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L3",
+    "titleIt": "Sotto la pioggia con un solo ombrello",
+    "titleZh": "把伞悄悄往这边歪（无声行动表达）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 38,
+    "worldId": "s2_world_4",
+    "id": "s2_parole_nar_5",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L3",
+    "titleIt": "La piantina sul davanzale",
+    "titleZh": "窗台小芽长大了（时间跨度推演）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 39,
+    "worldId": "s2_world_4",
+    "id": "s2_fumetti_seq_3",
+    "module": "fumetti",
+    "subSkill": "comic_sequence",
+    "level": "L3",
+    "titleIt": "Una parola nuova sul palco",
+    "titleZh": "排练室里的惊喜鼓掌（情绪变化顺序）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 40,
+    "worldId": "s2_world_4",
+    "id": "s2_voce_4",
+    "module": "voce",
+    "subSkill": "oral_expression",
+    "level": "L3",
+    "titleIt": "Quando una cosa riesce dopo tre prove",
+    "titleZh": "试了三次才成功的瞬间（成长叙事）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 41,
+    "worldId": "s2_world_5",
+    "id": "s2_faro_read_7",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L3",
+    "titleIt": "La regola del prestito in biblioteca",
+    "titleZh": "校园图书角借阅新规（条件推理）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 42,
+    "worldId": "s2_world_5",
+    "id": "s2_fumetti_imp_8",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L3",
+    "titleIt": "Il complimento con un consiglio dentro",
+    "titleZh": "夸奖之后的小转折（听懂委婉建议）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 43,
+    "worldId": "s2_world_5",
+    "id": "s2_parole_lex_3",
+    "module": "parole",
+    "subSkill": "lexical_naming",
+    "level": "L3",
+    "titleIt": "Nomi precisi nel laboratorio",
+    "titleZh": "谁负责固定，谁负责丈量？（易混工具区分）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 44,
+    "worldId": "s2_world_5",
+    "id": "s2_fumetti_met_3",
+    "module": "fumetti",
+    "subSkill": "metaphor",
+    "level": "L3",
+    "titleIt": "Rompere il ghiaccio",
+    "titleZh": "敲破坚冰，温暖开聊（抽象动作喻意）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 45,
+    "worldId": "s2_world_5",
+    "id": "s2_parole_nar_6",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L3",
+    "titleIt": "Un imprevisto nel bosco di carta",
+    "titleZh": "被风吹散的乐谱（问题与解决链）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 46,
+    "worldId": "s2_world_5",
+    "id": "s2_faro_math_5",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L3",
+    "titleIt": "Biglietti di due colori insieme",
+    "titleZh": "两种花瓣折纸大集合（两段累加推理）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 47,
+    "worldId": "s2_world_5",
+    "id": "s2_fumetti_soc_5",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L3",
+    "titleIt": "Includere chi sta guardando da fuori",
+    "titleZh": "发现角落里独坐的新同学（主动破冰）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 48,
+    "worldId": "s2_world_5",
+    "id": "s2_faro_read_8",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L3",
+    "titleIt": "Il faro cambia segnale",
+    "titleZh": "海上雾夜的三色灯语（多信息整合）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 49,
+    "worldId": "s2_world_5",
+    "id": "s2_fumetti_imp_9",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L3",
+    "titleIt": "Quando «Va tutto bene» non basta",
+    "titleZh": "嘴上说“没事”，眼睛却盯着掉在地上的星星（情绪识别）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 50,
+    "worldId": "s2_world_5",
+    "id": "s2_voce_5",
+    "module": "voce",
+    "subSkill": "oral_expression",
+    "level": "L3",
+    "titleIt": "La mia guida all’Isola di Carta",
+    "titleZh": "给新朋友当纸岛小导游（视角转换）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 51,
+    "worldId": "s2_world_6",
+    "id": "s2_parole_nar_7",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L3",
+    "titleIt": "La mappa della caccia al tesoro",
+    "titleZh": "藏宝图解密步步高（逻辑倒推检验）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 52,
+    "worldId": "s2_world_6",
+    "id": "s2_fumetti_soc_6",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L3",
+    "titleIt": "Difendere un’idea diversa in gruppo",
+    "titleZh": "小组讨论意见不合怎么办（建设性表达）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 53,
+    "worldId": "s2_world_6",
+    "id": "s2_faro_read_9",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L3",
+    "titleIt": "L’ultima nota prima dell’alba",
+    "titleZh": "给灯塔师的留信（全篇综合推理）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 54,
+    "worldId": "s2_world_6",
+    "id": "s2_parole_syn_4",
+    "module": "parole",
+    "subSkill": "synonyms",
+    "level": "L3",
+    "titleIt": "Sostituire «velocemente»",
+    "titleZh": "同样表示“很快”，哪个词最搭（语境辨析）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 55,
+    "worldId": "s2_world_6",
+    "id": "s2_fumetti_seq_4",
+    "module": "fumetti",
+    "subSkill": "comic_sequence",
+    "level": "L3",
+    "titleIt": "Il segreto della lanterna di vetro",
+    "titleZh": "树洞点灯之谜（推理解密对话）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 56,
+    "worldId": "s2_world_6",
+    "id": "s2_faro_math_6",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L3",
+    "titleIt": "Le borracce della squadra di danza",
+    "titleZh": "舞团发水壶够不够？（乘法逆向比较）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 57,
+    "worldId": "s2_world_6",
+    "id": "s2_parole_lex_4",
+    "module": "parole",
+    "subSkill": "lexical_naming",
+    "level": "L3",
+    "titleIt": "Parole della bussola e del mare",
+    "titleZh": "灯塔港航海词典（精确命名）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 58,
+    "worldId": "s2_world_6",
+    "id": "s2_fumetti_met_4",
+    "module": "fumetti",
+    "subSkill": "metaphor",
+    "level": "L3",
+    "titleIt": "Avere la testa fra le nuvole",
+    "titleZh": "脑袋飘到云朵里去了（成语真意与语境）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 59,
+    "worldId": "s2_world_6",
+    "id": "s2_fumetti_imp_10",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L3",
+    "titleIt": "L’invito senza dirlo esplicitamente",
+    "titleZh": "桌上多放的一把剪刀（暗含邀请信号）"
+  },
+  {
+    "seasonNumber": 2,
+    "stageNumber": 60,
+    "worldId": "s2_world_6",
+    "id": "s2_voce_6",
+    "module": "voce",
+    "subSkill": "oral_expression",
+    "level": "L3",
+    "titleIt": "Un desiderio per il prossimo viaggio",
+    "titleZh": "第二季终章：给下一段冒险写张明信片"
   }
 ];
 

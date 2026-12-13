@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ADVENTURE_WORLDS,
   CHALLENGE_PAVILIONS,
   SUBSKILL_ICON_MAP,
   SUBSKILL_LABEL_ZH,
-  buildStageMap,
   stripZhNote,
 } from '../data/adventureMap';
 import type { ChallengePavilionId, StageEntry } from '../data/adventureMap';
+import {
+  buildSeasonStageMap,
+  type AdventureSeason,
+} from '../data/seasons';
 import { audioEngine } from '../services/audioEngine';
 import type { AttemptRecord, Quest, SubSkill } from '../types/curriculum';
 
@@ -15,6 +17,13 @@ interface PavilionDrawerModalProps {
   mode: 'overview' | 'pavilion';
   pavilionId?: Exclude<ChallengePavilionId, 'studio'>;
   allQuests: Quest[];
+  currentSeason: AdventureSeason;
+  bonusQuests: Quest[];
+  archivedSeasons: AdventureSeason[];
+  activeAutoSeason: AdventureSeason;
+  isViewingArchived: boolean;
+  onSelectArchivedSeason: (seasonId: string) => void;
+  onReturnToActiveSeason: () => void;
   completedQuestIds: string[];
   attempts: AttemptRecord[];
   onSelectQuest: (quest: Quest) => void;
@@ -26,6 +35,13 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
   mode,
   pavilionId,
   allQuests,
+  currentSeason,
+  bonusQuests: extraBonusQuests,
+  archivedSeasons,
+  activeAutoSeason,
+  isViewingArchived,
+  onSelectArchivedSeason,
+  onReturnToActiveSeason,
   completedQuestIds,
   attempts,
   onSelectQuest,
@@ -33,6 +49,8 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
   onClose,
 }) => {
   const [filterMode, setFilterMode] = useState<'all' | 'todo'>('all');
+
+  const ADVENTURE_WORLDS = currentSeason.worlds;
 
   const completedSet = useMemo(() => new Set(completedQuestIds), [completedQuestIds]);
 
@@ -47,8 +65,13 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
   }, [attempts]);
 
   const { stages, bonusQuests, stageByQuestId, worldStagesMap } = useMemo(
-    () => buildStageMap(allQuests),
-    [allQuests]
+    () => buildSeasonStageMap(currentSeason, allQuests, extraBonusQuests),
+    [currentSeason, allQuests, extraBonusQuests]
+  );
+
+  const seasonQuests = useMemo(
+    () => [...stages.map((s) => s.quest), ...bonusQuests],
+    [stages, bonusQuests]
   );
 
   const nextGlobalStage = useMemo(
@@ -64,12 +87,12 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
   const pavilionEntries = useMemo(() => {
     if (mode !== 'pavilion' || !pavilion?.matchesQuest) return [];
     const matcher = pavilion.matchesQuest;
-    const matched = allQuests.filter(matcher);
+    const matched = seasonQuests.filter(matcher);
     return matched.map((q) => ({
       quest: q,
       stageEntry: stageByQuestId.get(q.id),
     }));
-  }, [mode, pavilion, allQuests, stageByQuestId]);
+  }, [mode, pavilion, seasonQuests, stageByQuestId]);
 
   const pavilionDoneCount = useMemo(
     () => pavilionEntries.filter((item) => completedSet.has(item.quest.id)).length,
@@ -109,7 +132,7 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
       }
     }
     return count;
-  }, [worldStagesMap, completedSet]);
+  }, [ADVENTURE_WORLDS, worldStagesMap, completedSet]);
 
   return (
     <div
@@ -117,7 +140,9 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={
-        mode === 'pavilion' && pavilion ? `${pavilion.titleZh} · 挑战馆` : '第一季 60 关全景进度表'
+        mode === 'pavilion' && pavilion
+          ? `${pavilion.titleZh} · 挑战馆`
+          : `第 ${currentSeason.seasonNumber} 季 ${stages.length} 关全景进度表`
       }
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -138,13 +163,13 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
                   : { background: 'linear-gradient(145deg, #4CC3FF 0%, #257FD6 100%)' }
               }
             >
-              {mode === 'pavilion' && pavilion ? pavilion.icon : '📖'}
+              {mode === 'pavilion' && pavilion ? pavilion.icon : currentSeason.badgeIcon}
             </span>
             <div>
               <div className="world3d-drawer__eyebrow">
                 {mode === 'pavilion' && pavilion
-                  ? `${pavilion.titleIt} · ${pavilion.subtitleZh}`
-                  : 'Stagione 1 · 第一季星语岛 60 关总图鉴'}
+                  ? `第 ${currentSeason.seasonNumber} 季 · ${pavilion.titleIt} · ${pavilion.subtitleZh}`
+                  : `Stagione ${currentSeason.seasonNumber} · ${currentSeason.titleZh}（${stages.length} 关总图鉴）`}
               </div>
               <h2 className="world3d-drawer__title">
                 {mode === 'pavilion' && pavilion
@@ -155,6 +180,33 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
           </div>
 
           <div className="world3d-drawer__actions">
+            {mode === 'overview' && isViewingArchived && (
+              <button
+                type="button"
+                className="drawer-season-pill drawer-season-pill--active"
+                onClick={() => {
+                  audioEngine.playTap();
+                  onReturnToActiveSeason();
+                }}
+              >
+                ✨ 返回第 {activeAutoSeason.seasonNumber} 季新课程
+              </button>
+            )}
+            {mode === 'overview' &&
+              !isViewingArchived &&
+              archivedSeasons.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="drawer-season-pill"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    onSelectArchivedSeason(s.id);
+                  }}
+                >
+                  🏆 第 {s.seasonNumber} 季档案（{s.questIds.length}/{s.questIds.length}）
+                </button>
+              ))}
             {mode === 'pavilion' && nextPavilionItem && (
               <button
                 type="button"

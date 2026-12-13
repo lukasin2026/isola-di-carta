@@ -3,12 +3,20 @@ import { FARO_QUESTS } from './quests/faroQuests';
 import { FUMETTI_QUESTS } from './quests/fumettiQuests';
 import { PAROLE_QUESTS } from './quests/paroleQuests';
 import { VOCE_QUESTS } from './quests/voceQuests';
+import { S2_FARO_QUESTS } from './quests/season2/s2FaroQuests';
+import { S2_FUMETTI_QUESTS } from './quests/season2/s2FumettiQuests';
+import { S2_PAROLE_QUESTS } from './quests/season2/s2ParoleQuests';
+import { S2_VOCE_QUESTS } from './quests/season2/s2VoceQuests';
 
 export const BUILTIN_QUESTS: Quest[] = [
   ...FUMETTI_QUESTS,
   ...PAROLE_QUESTS,
   ...FARO_QUESTS,
   ...VOCE_QUESTS,
+  ...S2_FUMETTI_QUESTS,
+  ...S2_PAROLE_QUESTS,
+  ...S2_FARO_QUESTS,
+  ...S2_VOCE_QUESTS,
 ];
 
 export function mergeQuests(customPacks: CustomQuestPack[]): Quest[] {

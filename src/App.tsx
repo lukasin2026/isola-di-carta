@@ -14,8 +14,15 @@ import { RuleExampleModal } from './components/RuleExampleModal';
 import { ScenicRoadmap3D } from './components/ScenicRoadmap3D';
 import { ThemeParkPlaza } from './components/ThemeParkPlaza';
 import { VoceGame } from './components/VoceGame';
-import { ADVENTURE_WORLDS, buildStageMap, stripZhNote } from './data/adventureMap';
+import { stripZhNote } from './data/adventureMap';
 import type { ChallengePavilionId } from './data/adventureMap';
+import {
+  buildAllSeasons,
+  buildSeasonStageMap,
+  getSeasonProgress,
+  getUnassignedBonusQuests,
+  pickDefaultSeason,
+} from './data/seasons';
 import { ORIGAMI_CHARMS, getCharmById } from './data/charms';
 import type { OrigamiCharm } from './data/charms';
 import { DEMO_ATTEMPTS, DEMO_SESSIONS } from './data/demoData';
@@ -73,6 +80,7 @@ export function App() {
   const [customPacks, setCustomPacks] = useState<CustomQuestPack[]>([]);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
   const [seenRuleKinds, setSeenRuleKinds] = useState<string[]>([]);
+  const [inspectedSeasonId, setInspectedSeasonId] = useState<string | null>(null);
   const [playMonitor, setPlayMonitor] = useState<PlayMonitorState>({
     questsInSession: 0,
   });
@@ -104,7 +112,47 @@ export function App() {
   const [demoMode, setDemoMode] = useState(false);
 
   const allQuests = useMemo(() => mergeQuests(customPacks), [customPacks]);
-  const stageMap = useMemo(() => buildStageMap(allQuests), [allQuests]);
+  const seasons = useMemo(
+    () => buildAllSeasons(customPacks, allQuests),
+    [customPacks, allQuests]
+  );
+  const bonusExtraQuests = useMemo(
+    () => getUnassignedBonusQuests(seasons, allQuests),
+    [seasons, allQuests]
+  );
+  const activeAutoSeason = useMemo(
+    () => pickDefaultSeason(seasons, profile.completedQuestIds),
+    [seasons, profile.completedQuestIds]
+  );
+  const archivedSeasons = useMemo(
+    () =>
+      seasons.filter(
+        (s) =>
+          s.id !== activeAutoSeason.id &&
+          getSeasonProgress(s, profile.completedQuestIds).isAllDone
+      ),
+    [seasons, activeAutoSeason.id, profile.completedQuestIds]
+  );
+  const currentSeason = useMemo(
+    () =>
+      inspectedSeasonId
+        ? seasons.find((s) => s.id === inspectedSeasonId) ?? activeAutoSeason
+        : activeAutoSeason,
+    [seasons, inspectedSeasonId, activeAutoSeason]
+  );
+  const isViewingArchived = Boolean(
+    inspectedSeasonId &&
+      currentSeason.id !== activeAutoSeason.id &&
+      getSeasonProgress(currentSeason, profile.completedQuestIds).isAllDone
+  );
+  const currentBonusQuests = useMemo(
+    () => (currentSeason.id === seasons[seasons.length - 1]?.id ? bonusExtraQuests : []),
+    [currentSeason.id, seasons, bonusExtraQuests]
+  );
+  const stageMap = useMemo(
+    () => buildSeasonStageMap(currentSeason, allQuests, currentBonusQuests),
+    [currentSeason, allQuests, currentBonusQuests]
+  );
   const questCatalog: QuestCatalogItem[] = useMemo(
     () =>
       allQuests.map((q) => ({
@@ -556,10 +604,16 @@ export function App() {
       });
     }
 
-    const completedEntry = stageMap.stageByQuestId.get(attempt.questId);
+    const ownerSeason =
+      seasons.find((s) => s.questIds.includes(attempt.questId)) ?? currentSeason;
+    const ownerMap =
+      ownerSeason.id === currentSeason.id
+        ? stageMap
+        : buildSeasonStageMap(ownerSeason, allQuests);
+    const completedEntry = ownerMap.stageByQuestId.get(attempt.questId);
     let unlockedWorldCrest: { icon: string; nameIt: string; nameZh: string } | undefined;
     if (completedEntry) {
-      const worldStages = stageMap.worldStagesMap.get(completedEntry.worldId) ?? [];
+      const worldStages = ownerMap.worldStagesMap.get(completedEntry.worldId) ?? [];
       const wasDone =
         worldStages.length > 0 &&
         worldStages.every((s) => profile.completedQuestIds.includes(s.quest.id));
@@ -567,7 +621,7 @@ export function App() {
         worldStages.length > 0 &&
         worldStages.every((s) => nextCompletedIds.includes(s.quest.id));
       if (!wasDone && isNowDone) {
-        const worldMeta = ADVENTURE_WORLDS.find((w) => w.id === completedEntry.worldId);
+        const worldMeta = ownerSeason.worlds.find((w) => w.id === completedEntry.worldId);
         if (worldMeta) {
           unlockedWorldCrest = {
             icon: worldMeta.crestIcon,
@@ -581,13 +635,32 @@ export function App() {
 
     const nextSet = new Set(nextCompletedIds);
     const sequentialNext = completedEntry
-      ? stageMap.stages.find((s) => s.stageNumber === completedEntry.stageNumber + 1)
+      ? ownerMap.stages.find((s) => s.stageNumber === completedEntry.stageNumber + 1)
       : undefined;
-    const nextUncompleted = stageMap.stages.find((s) => !nextSet.has(s.quest.id));
-    const nextStageEntry =
+    const nextUncompleted = ownerMap.stages.find((s) => !nextSet.has(s.quest.id));
+    let nextStageEntry =
       sequentialNext && !nextSet.has(sequentialNext.quest.id)
         ? sequentialNext
         : nextUncompleted ?? sequentialNext;
+
+    // If current season just became 100% done and a new season awaits, offer Stage 1 of the new season
+    if (!nextUncompleted) {
+      const followingSeason = seasons.find(
+        (s) =>
+          s.seasonNumber > ownerSeason.seasonNumber &&
+          !s.questIds.every((id) => nextSet.has(id))
+      );
+      if (followingSeason) {
+        const followingMap = buildSeasonStageMap(followingSeason, allQuests);
+        const firstNext = followingMap.stages.find((s) => !nextSet.has(s.quest.id));
+        if (firstNext) {
+          nextStageEntry = firstNext;
+          if (inspectedSeasonId === ownerSeason.id) {
+            setInspectedSeasonId(null);
+          }
+        }
+      }
+    }
 
     const activeQuest = screen.view === 'quest' ? screen.quest : undefined;
     setRewardState({
@@ -698,6 +771,19 @@ export function App() {
       {screen.view === 'roadmap' && (
         <ScenicRoadmap3D
           allQuests={allQuests}
+          currentSeason={currentSeason}
+          bonusQuests={currentBonusQuests}
+          archivedSeasons={archivedSeasons}
+          activeAutoSeason={activeAutoSeason}
+          isViewingArchived={isViewingArchived}
+          onSelectArchivedSeason={(id) => {
+            setInspectedSeasonId(id);
+            setScreen({ view: 'roadmap', focusStage: 1, navNonce: Date.now() });
+          }}
+          onReturnToActiveSeason={() => {
+            setInspectedSeasonId(null);
+            setScreen({ view: 'roadmap', navNonce: Date.now() });
+          }}
           profile={profile}
           attempts={attempts}
           dailyGoal={settings.dailyGoal}
@@ -724,6 +810,13 @@ export function App() {
       {screen.view === 'plaza' && (
         <ThemeParkPlaza
           allQuests={allQuests}
+          currentSeason={currentSeason}
+          bonusQuests={currentBonusQuests}
+          archivedSeasons={archivedSeasons}
+          activeAutoSeason={activeAutoSeason}
+          isViewingArchived={isViewingArchived}
+          onSelectArchivedSeason={(id) => setInspectedSeasonId(id)}
+          onReturnToActiveSeason={() => setInspectedSeasonId(null)}
           profile={profile}
           dailyGoal={settings.dailyGoal}
           todayCompletedCount={todayCompletedCount}
@@ -837,6 +930,25 @@ export function App() {
           mode={activeDrawer.mode}
           pavilionId={activeDrawer.mode === 'pavilion' ? activeDrawer.pavilionId : undefined}
           allQuests={allQuests}
+          currentSeason={currentSeason}
+          bonusQuests={currentBonusQuests}
+          archivedSeasons={archivedSeasons}
+          activeAutoSeason={activeAutoSeason}
+          isViewingArchived={isViewingArchived}
+          onSelectArchivedSeason={(id) => {
+            setInspectedSeasonId(id);
+            setActiveDrawer(null);
+            setScreen((prev) =>
+              prev.view === 'plaza' ? { view: 'plaza' } : { view: 'roadmap', focusStage: 1, navNonce: Date.now() }
+            );
+          }}
+          onReturnToActiveSeason={() => {
+            setInspectedSeasonId(null);
+            setActiveDrawer(null);
+            setScreen((prev) =>
+              prev.view === 'plaza' ? { view: 'plaza' } : { view: 'roadmap', navNonce: Date.now() }
+            );
+          }}
           completedQuestIds={profile.completedQuestIds}
           attempts={attempts}
           onSelectQuest={(q) => void openQuest(q)}

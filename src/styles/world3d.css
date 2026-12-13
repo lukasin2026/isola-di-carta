@@ -2069,3 +2069,191 @@
     right: 4%;
   }
 }
+
+/* ============================================================
+   v9.0 Multi-Season Auto-Archive & Return Pills
+   ============================================================ */
+.hud-season-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-zh);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(180deg, #ff6b8b 0%, #e11d48 100%);
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.3);
+}
+
+.hud-season-tag--archived {
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
+}
+
+.season-return-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2.5px solid #ffffff;
+  background: linear-gradient(180deg, #ff7aa2 0%, #e11d48 100%);
+  color: #ffffff;
+  font-family: var(--font-zh);
+  font-size: 0.84rem;
+  font-weight: 800;
+  box-shadow:
+    0 4px 0 #9f1239,
+    0 10px 20px rgba(159, 18, 57, 0.28);
+  cursor: pointer;
+  white-space: nowrap;
+  animation: wonderBounceIdle 2.2s ease-in-out infinite;
+}
+
+.season-return-btn:active {
+  transform: translateY(2px);
+}
+
+.world-capsule-season-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 8px;
+  margin-bottom: 2px;
+  border-bottom: 1.5px dashed rgba(45, 74, 83, 0.16);
+  font-family: var(--font-zh);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.world-archive-section {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1.5px dashed rgba(45, 74, 83, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.world-archive-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(217, 119, 6, 0.28);
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  color: #92400e;
+  font-family: var(--font-zh);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.world-archive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.world-archive-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(217, 119, 6, 0.25);
+  background: #ffffff;
+  font-family: var(--font-zh);
+  font-size: 0.82rem;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.world-archive-card--active {
+  border-color: #d97706;
+  background: #fef9c3;
+}
+
+.world-archive-card__badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.plaza-season-strip {
+  position: fixed;
+  top: calc(74px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 92vw;
+  pointer-events: auto;
+}
+
+.plaza-season-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: rgba(255, 253, 248, 0.94);
+  box-shadow: 0 6px 16px rgba(24, 58, 86, 0.18);
+  font-family: var(--font-zh);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.plaza-archive-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+  box-shadow: 0 5px 14px rgba(146, 64, 14, 0.2);
+  font-family: var(--font-zh);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #92400e;
+  cursor: pointer;
+}
+
+.drawer-season-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(217, 119, 6, 0.35);
+  background: #fffbeb;
+  color: #92400e;
+  font-family: var(--font-zh);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.drawer-season-pill--active {
+  background: linear-gradient(180deg, #ff7aa2 0%, #e11d48 100%);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+

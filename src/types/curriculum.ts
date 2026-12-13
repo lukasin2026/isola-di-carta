@@ -271,11 +271,40 @@ export type SyncQueueItem =
   | { id: string; kind: 'session'; createdAt: string; data: SessionRecord }
   | { id: string; kind: 'voice'; createdAt: string; data: VoiceClipRecord };
 
+export interface CloudSeasonWorldDef {
+  id: string;
+  worldNumber: number;
+  titleIt: string;
+  titleZh: string;
+  subtitleZh: string;
+  icon: string;
+  tintHex: string;
+  questIds: string[];
+}
+
+export interface CloudSeasonTierDef {
+  tierNumber: number;
+  titleZh: string;
+  badge: string;
+  anchorPercent: number;
+}
+
 export interface CustomQuestPack {
   packId: string;
   packName: string;
   createdAt: string;
   focusNotesZh?: string;
+  seasonMeta?: {
+    seasonId: string;
+    seasonNumber: number;
+    titleIt: string;
+    titleZh: string;
+    subtitleZh: string;
+    badgeIcon: string;
+    themeAccentHex: string;
+    worlds?: CloudSeasonWorldDef[];
+    tiers?: CloudSeasonTierDef[];
+  };
   quests: Quest[];
 }
 

@@ -1,16 +1,22 @@
 import React, { useMemo, useState } from 'react';
-import {
-  ADVENTURE_WORLDS,
-  THEME_TIERS,
-  buildStageMap,
-} from '../data/adventureMap';
 import type { ChallengePavilionId, StageEntry } from '../data/adventureMap';
+import {
+  buildSeasonStageMap,
+  type AdventureSeason,
+} from '../data/seasons';
 import { audioEngine } from '../services/audioEngine';
 import type { MoodOption, Quest, UserProfile } from '../types/curriculum';
 import { PieghettaAvatar } from './PieghettaAvatar';
 
 interface ThemeParkPlazaProps {
   allQuests: Quest[];
+  currentSeason: AdventureSeason;
+  bonusQuests: Quest[];
+  archivedSeasons: AdventureSeason[];
+  activeAutoSeason: AdventureSeason;
+  isViewingArchived: boolean;
+  onSelectArchivedSeason: (seasonId: string) => void;
+  onReturnToActiveSeason: () => void;
   profile: UserProfile;
   dailyGoal: number;
   todayCompletedCount: number;
@@ -34,6 +40,13 @@ const MOOD_ITEMS: Array<{ id: MoodOption; icon: string; zh: string }> = [
 
 export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
   allQuests,
+  currentSeason,
+  bonusQuests,
+  archivedSeasons,
+  activeAutoSeason,
+  isViewingArchived,
+  onSelectArchivedSeason,
+  onReturnToActiveSeason,
   profile,
   dailyGoal,
   todayCompletedCount,
@@ -50,9 +63,15 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
 }) => {
   const [moodOpen, setMoodOpen] = useState(false);
 
+  const ADVENTURE_WORLDS = currentSeason.worlds;
+  const THEME_TIERS = currentSeason.tiers;
+
   const completedSet = useMemo(() => new Set(profile.completedQuestIds), [profile.completedQuestIds]);
 
-  const { stages, worldStagesMap } = useMemo(() => buildStageMap(allQuests), [allQuests]);
+  const { stages, worldStagesMap } = useMemo(
+    () => buildSeasonStageMap(currentSeason, allQuests, bonusQuests),
+    [currentSeason, allQuests, bonusQuests]
+  );
 
   const seasonDone = useMemo(
     () => stages.filter((s) => completedSet.has(s.quest.id)).length,
@@ -68,7 +87,7 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
       }
     }
     return count;
-  }, [worldStagesMap, completedSet]);
+  }, [ADVENTURE_WORLDS, worldStagesMap, completedSet]);
 
   const nextStage: StageEntry | undefined = useMemo(
     () => stages.find((s) => !completedSet.has(s.quest.id)) ?? stages[0],
@@ -76,9 +95,9 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
   );
 
   const activeTierId = useMemo(() => {
-    const targetWorld = nextStage?.worldId ?? 'world_1';
+    const targetWorld = nextStage?.worldId ?? ADVENTURE_WORLDS[0]?.id ?? 'world_1';
     return THEME_TIERS.find((t) => t.worldIds.includes(targetWorld))?.id ?? 'tier_1';
-  }, [nextStage]);
+  }, [nextStage, ADVENTURE_WORLDS, THEME_TIERS]);
 
   const activeMood =
     MOOD_ITEMS.find((m) => m.id === profile.lastMood) ?? MOOD_ITEMS[0];
@@ -116,7 +135,7 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
                   ⭐ {seasonDone}/{stages.length}
                 </span>
                 <span className="hud-stat-chip hud-stat-chip--gold">
-                  🏅 {unlockedCrests}/6
+                  🏅 {unlockedCrests}/{ADVENTURE_WORLDS.length}
                 </span>
               </div>
               <div className="hud-profile-pill__sub">
@@ -171,10 +190,10 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
               audioEngine.playTap();
               onOpenOverview();
             }}
-            title="打开 60 关全景进度表"
+            title={`打开 ${stages.length} 关全景进度表`}
           >
             <span className="sky-tool-btn__ico">📋</span>
-            <span>60关表</span>
+            <span>{stages.length}关表</span>
           </button>
 
           <button
@@ -223,6 +242,42 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
           </button>
         </div>
       </header>
+
+      {/* Active Season Status & Discreet Completed-Season Archive Strip */}
+      <div className="plaza-season-strip no-print">
+        <span className="plaza-season-pill">
+          <span>{currentSeason.badgeIcon}</span>
+          <span>
+            {currentSeason.titleZh}（{seasonDone}/{stages.length}）
+          </span>
+        </span>
+        {isViewingArchived && (
+          <button
+            type="button"
+            className="season-return-btn"
+            onClick={() => {
+              audioEngine.playTap();
+              onReturnToActiveSeason();
+            }}
+          >
+            ✨ 返回第 {activeAutoSeason.seasonNumber} 季新课程 →
+          </button>
+        )}
+        {!isViewingArchived &&
+          archivedSeasons.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className="plaza-archive-pill"
+              onClick={() => {
+                audioEngine.playTap();
+                onSelectArchivedSeason(s.id);
+              }}
+            >
+              🏆 已通关旧季档案（第 {s.seasonNumber} 季 · {s.questIds.length}/{s.questIds.length}）
+            </button>
+          ))}
+      </div>
 
       {/* Sky Floating Special Portals (matching HongEn top flying balloons/dragons) */}
       <div className="plaza-sky-portals no-print">

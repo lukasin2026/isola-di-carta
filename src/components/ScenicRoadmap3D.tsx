@@ -1,18 +1,27 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ADVENTURE_WORLDS,
   CHALLENGE_PAVILIONS,
   SUBSKILL_ICON_MAP,
-  buildStageMap,
   stripZhNote,
 } from '../data/adventureMap';
 import type { ChallengePavilionId, StageEntry } from '../data/adventureMap';
+import {
+  buildSeasonStageMap,
+  type AdventureSeason,
+} from '../data/seasons';
 import { audioEngine } from '../services/audioEngine';
 import type { AttemptRecord, MoodOption, Quest, UserProfile } from '../types/curriculum';
 import { PieghettaAvatar } from './PieghettaAvatar';
 
 interface ScenicRoadmap3DProps {
   allQuests: Quest[];
+  currentSeason: AdventureSeason;
+  bonusQuests: Quest[];
+  archivedSeasons: AdventureSeason[];
+  activeAutoSeason: AdventureSeason;
+  isViewingArchived: boolean;
+  onSelectArchivedSeason: (seasonId: string) => void;
+  onReturnToActiveSeason: () => void;
   profile: UserProfile;
   attempts: AttemptRecord[];
   dailyGoal: number;
@@ -57,6 +66,13 @@ function getStageCoord(idx: number): { x: number; yNorm: number } {
 
 export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
   allQuests,
+  currentSeason,
+  bonusQuests,
+  archivedSeasons,
+  activeAutoSeason,
+  isViewingArchived,
+  onSelectArchivedSeason,
+  onReturnToActiveSeason,
   profile,
   attempts,
   dailyGoal,
@@ -86,10 +102,41 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
     moved: false,
   });
 
-  const [selectedStageNum, setSelectedStageNum] = useState<number | null>(null);
+  const [selectedStageState, setSelectedStageState] = useState<{
+    seasonId: string;
+    stageNum: number;
+  } | null>(null);
   const [worldMenuOpen, setWorldMenuOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const [moodOpen, setMoodOpen] = useState(false);
-  const [scrolledWorldIdx, setScrolledWorldIdx] = useState<number | null>(null);
+  const [scrolledState, setScrolledState] = useState<{
+    seasonId: string;
+    worldIdx: number;
+  } | null>(null);
+
+  const selectedStageNum =
+    selectedStageState?.seasonId === currentSeason.id ? selectedStageState.stageNum : null;
+  const setSelectedStageNum = useCallback(
+    (stageNum: number | null) => {
+      setSelectedStageState(
+        stageNum === null ? null : { seasonId: currentSeason.id, stageNum }
+      );
+    },
+    [currentSeason.id]
+  );
+
+  const scrolledWorldIdx =
+    scrolledState?.seasonId === currentSeason.id ? scrolledState.worldIdx : null;
+  const setScrolledWorldIdx = useCallback(
+    (worldIdx: number | null) => {
+      setScrolledState(
+        worldIdx === null ? null : { seasonId: currentSeason.id, worldIdx }
+      );
+    },
+    [currentSeason.id]
+  );
+
+  const ADVENTURE_WORLDS = currentSeason.worlds;
 
   const completedSet = useMemo(() => new Set(profile.completedQuestIds), [profile.completedQuestIds]);
 
@@ -103,7 +150,15 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
     return set;
   }, [attempts]);
 
-  const { stages, worldStagesMap } = useMemo(() => buildStageMap(allQuests), [allQuests]);
+  const { stages, worldStagesMap } = useMemo(
+    () => buildSeasonStageMap(currentSeason, allQuests, bonusQuests),
+    [currentSeason, allQuests, bonusQuests]
+  );
+
+  const seasonQuests = useMemo(
+    () => [...stages.map((s) => s.quest), ...bonusQuests],
+    [stages, bonusQuests]
+  );
 
   const totalWidth = useMemo(
     () => Math.max(WORLD_WIDTH, STAGE_START_X * 2 + Math.max(0, stages.length - 1) * STAGE_STEP_X),
@@ -124,7 +179,7 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
       }
     }
     return set;
-  }, [worldStagesMap, completedSet]);
+  }, [ADVENTURE_WORLDS, worldStagesMap, completedSet]);
 
   const nextStage: StageEntry | undefined = useMemo(
     () => stages.find((s) => !completedSet.has(s.quest.id)) ?? stages[0],
@@ -156,7 +211,7 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
   );
 
   useEffect(() => {
-    const navKey = `${focusStageNumber ?? 'auto'}:${navNonce ?? 0}`;
+    const navKey = `${currentSeason.id}:${focusStageNumber ?? 'auto'}:${navNonce ?? 0}`;
     const isExplicitNav = navKey !== lastNavKeyRef.current;
     if (isExplicitNav) {
       lastNavKeyRef.current = navKey;
@@ -172,7 +227,7 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
       });
       return () => window.cancelAnimationFrame(id);
     }
-  }, [focusStageNumber, navNonce, targetStageNumber, scrollToStage]);
+  }, [currentSeason.id, focusStageNumber, navNonce, targetStageNumber, scrollToStage]);
 
   const handleTrackScroll = () => {
     const el = scrollRef.current;
@@ -287,13 +342,13 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
       if (!p.matchesQuest) {
         map.set(p.id, { done: profile.unlockedCharmIds.length, total: 24 });
       } else {
-        const matched = allQuests.filter(p.matchesQuest);
+        const matched = seasonQuests.filter(p.matchesQuest);
         const done = matched.filter((q) => completedSet.has(q.id)).length;
         map.set(p.id, { done, total: matched.length });
       }
     }
     return map;
-  }, [allQuests, completedSet, profile.unlockedCharmIds.length]);
+  }, [seasonQuests, completedSet, profile.unlockedCharmIds.length]);
 
   const selectedEntry = useMemo(
     () =>
@@ -338,11 +393,18 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
             <div className="hud-profile-pill__info">
               <div className="hud-profile-pill__name">
                 <strong>Yumo</strong>
+                <span
+                  className={`hud-season-tag ${
+                    isViewingArchived ? 'hud-season-tag--archived' : ''
+                  }`}
+                >
+                  第 {currentSeason.seasonNumber} 季{isViewingArchived ? '·档案' : ''}
+                </span>
                 <span className="hud-stat-chip">
                   ⭐ {seasonDone}/{stages.length}
                 </span>
                 <span className="hud-stat-chip hud-stat-chip--gold">
-                  🏅 {unlockedWorlds.size}/6
+                  🏅 {unlockedWorlds.size}/{ADVENTURE_WORLDS.length}
                 </span>
               </div>
               <div className="hud-profile-pill__sub">
@@ -402,7 +464,7 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
               />
               <span className="world-capsule-btn__text">
                 <strong>
-                  {activeWorld.icon} W{activeWorld.index} · {activeWorld.titleZh}
+                  {activeWorld.icon} S{currentSeason.seasonNumber} · W{activeWorld.index} · {activeWorld.titleZh}
                 </strong>
                 <small>
                   {(activeWorld.index - 1) * 10 + 1}–{activeWorld.index * 10} 关
@@ -430,6 +492,15 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
 
             {worldMenuOpen && (
               <div className="world-capsule-menu" role="menu" aria-label="切换地图章节">
+                <div className="world-capsule-season-head">
+                  <span>
+                    {currentSeason.badgeIcon} {currentSeason.titleZh}
+                  </span>
+                  <span>
+                    {seasonDone}/{stages.length} 关
+                  </span>
+                </div>
+
                 {ADVENTURE_WORLDS.map((w) => {
                   const ws = worldStagesMap.get(w.id) ?? [];
                   const wDone = ws.filter((s) => completedSet.has(s.quest.id)).length;
@@ -472,9 +543,85 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
                     </button>
                   );
                 })}
+
+                {(archivedSeasons.length > 0 || isViewingArchived) && (
+                  <div className="world-archive-section">
+                    {isViewingArchived && (
+                      <button
+                        type="button"
+                        className="world-archive-card world-archive-card--active"
+                        onClick={() => {
+                          audioEngine.playTap();
+                          setWorldMenuOpen(false);
+                          setArchiveOpen(false);
+                          onReturnToActiveSeason();
+                        }}
+                      >
+                        <span>
+                          ✨ 返回第 {activeAutoSeason.seasonNumber} 季 · {activeAutoSeason.titleZh}
+                        </span>
+                        <span className="world-archive-card__badge">新课程</span>
+                      </button>
+                    )}
+
+                    {archivedSeasons.length > 0 && (
+                      <>
+                        <button
+                          type="button"
+                          className="world-archive-toggle"
+                          onClick={() => {
+                            audioEngine.playTap();
+                            setArchiveOpen((v) => !v);
+                          }}
+                        >
+                          <span>🏆 已通关旧季档案（{archivedSeasons.length}）</span>
+                          <span>{archiveOpen ? '▴ 收起' : '▾ 查看'}</span>
+                        </button>
+
+                        {archiveOpen && (
+                          <div className="world-archive-list">
+                            {archivedSeasons.map((s) => (
+                              <button
+                                key={s.id}
+                                type="button"
+                                className="world-archive-card"
+                                onClick={() => {
+                                  audioEngine.playTap();
+                                  setWorldMenuOpen(false);
+                                  setArchiveOpen(false);
+                                  onSelectArchivedSeason(s.id);
+                                }}
+                              >
+                                <span>
+                                  {s.badgeIcon} 第 {s.seasonNumber} 季 · {s.titleZh}
+                                </span>
+                                <span className="world-archive-card__badge">
+                                  {s.questIds.length}/{s.questIds.length} 👑
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
+
+          {isViewingArchived && (
+            <button
+              type="button"
+              className="season-return-btn"
+              onClick={() => {
+                audioEngine.playTap();
+                onReturnToActiveSeason();
+              }}
+            >
+              ✨ 返回第 {activeAutoSeason.seasonNumber} 季新课程 →
+            </button>
+          )}
         </div>
 
         {/* Right Sky Action Icons */}
@@ -801,7 +948,7 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
           }}
         >
           <span className="dock-overview-btn__book">📖</span>
-          <span className="dock-overview-btn__label">60关总表</span>
+          <span className="dock-overview-btn__label">{stages.length}关总表</span>
         </button>
 
         <div className="dock-pavilions">
