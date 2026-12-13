@@ -12,11 +12,11 @@ import { ParoleGame } from './components/ParoleGame';
 import { RewardOverlay } from './components/RewardOverlay';
 import { RuleExampleModal } from './components/RuleExampleModal';
 import { VoceGame } from './components/VoceGame';
+import { ADVENTURE_WORLDS, buildStageMap, stripZhNote } from './data/adventureMap';
 import { ORIGAMI_CHARMS, getCharmById } from './data/charms';
 import type { OrigamiCharm } from './data/charms';
 import { DEMO_ATTEMPTS, DEMO_SESSIONS } from './data/demoData';
 import { mergeQuests } from './data/questRegistry';
-import { selectDailyAdventureQuests } from './services/adaptiveEngine';
 import { audioEngine } from './services/audioEngine';
 import { driveSyncService } from './services/driveSyncService';
 import { DEFAULT_PROFILE, DEFAULT_SETTINGS, DEFAULT_STUDIO, storageService } from './services/storageService';
@@ -24,8 +24,6 @@ import { ttsService } from './services/ttsService';
 import type {
   AttemptRecord,
   CustomQuestPack,
-  Level,
-  ModuleId,
   MoodOption,
   ParentSettings,
   PlayMonitorState,
@@ -39,23 +37,15 @@ import type {
 
 type Screen =
   | { view: 'hub' }
-  | { view: 'quest'; quest: Quest; fromDaily: boolean }
+  | { view: 'quest'; quest: Quest }
   | { view: 'studio' }
   | { view: 'parent' };
 
-function pickDefaultLevelForModule(
-  quests: Quest[],
-  moduleId: ModuleId,
-  completedIds: string[]
-): Level {
+function pickDefaultWorldId(quests: Quest[], completedIds: string[]): string {
   const completedSet = new Set(completedIds);
-  const levels: Level[] = ['L1', 'L2', 'L3'];
-  for (const lvl of levels) {
-    if (quests.some((q) => q.module === moduleId && q.level === lvl && !completedSet.has(q.id))) {
-      return lvl;
-    }
-  }
-  return 'L1';
+  const { stages } = buildStageMap(quests);
+  const nextStage = stages.find((s) => !completedSet.has(s.quest.id));
+  return nextStage?.worldId ?? ADVENTURE_WORLDS[0].id;
 }
 
 export function App() {
@@ -83,12 +73,8 @@ export function App() {
     questsInSession: 0,
   });
 
-  const [selectedLevels, setSelectedLevels] = useState<Record<ModuleId, Level>>({
-    fumetti: 'L1',
-    parole: 'L1',
-    faro: 'L1',
-    voce: 'L1',
-  });
+  const [selectedWorldId, setSelectedWorldId] = useState<string>(ADVENTURE_WORLDS[0].id);
+  const [recentlyCompletedId, setRecentlyCompletedId] = useState<string | null>(null);
 
   const [bgmPlaying, setBgmPlaying] = useState(false);
   const [companionMsg, setCompanionMsg] = useState<{
@@ -97,7 +83,7 @@ export function App() {
     mood: CompanionMood;
   }>({
     it: 'Ciao Yumo! Scegli un’isola tranquilla per iniziare insieme.',
-    zh: '羽墨你好！挑一个喜欢的小岛，按自己的节奏慢慢玩吧。',
+    zh: '羽墨你好！挑一个喜欢的章节或关卡，按自己的节奏慢慢玩吧。',
     mood: 'idle',
   });
 
@@ -105,12 +91,16 @@ export function App() {
   const [rewardState, setRewardState] = useState<{
     celebrationIt: string;
     unlockedCharm?: OrigamiCharm;
-    fromDaily: boolean;
+    unlockedWorldCrest?: { icon: string; nameIt: string; nameZh: string };
+    completedStageNumber?: number;
+    nextQuest?: Quest;
+    nextStageLabel?: string;
   } | null>(null);
   const [showParentGate, setShowParentGate] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
 
   const allQuests = useMemo(() => mergeQuests(customPacks), [customPacks]);
+  const stageMap = useMemo(() => buildStageMap(allQuests), [allQuests]);
   const questCatalog: QuestCatalogItem[] = useMemo(
     () =>
       allQuests.map((q) => ({
@@ -132,11 +122,6 @@ export function App() {
   useEffect(() => {
     catalogRef.current = questCatalog;
   }, [questCatalog]);
-
-  const dailyQuests = useMemo(
-    () => selectDailyAdventureQuests(allQuests, attempts, profile, settings),
-    [allQuests, attempts, profile, settings]
-  );
 
   const loadAllState = useCallback(async () => {
     const [p, st, stud, att, sess, vc, packs, q, seen, bgmMigrated] = await Promise.all([
@@ -170,13 +155,10 @@ export function App() {
     ttsService.configure(activeSettings);
     audioEngine.setBgmVolume(activeSettings.bgmVolume ?? 'soft');
 
-    const merged = mergeQuests(packs);
-    setSelectedLevels({
-      fumetti: pickDefaultLevelForModule(merged, 'fumetti', p.completedQuestIds),
-      parole: pickDefaultLevelForModule(merged, 'parole', p.completedQuestIds),
-      faro: pickDefaultLevelForModule(merged, 'faro', p.completedQuestIds),
-      voce: pickDefaultLevelForModule(merged, 'voce', p.completedQuestIds),
-    });
+    let latestPacks = packs;
+    let latestCompletedIds = p.completedQuestIds;
+    const merged = mergeQuests(latestPacks);
+    setSelectedWorldId(pickDefaultWorldId(merged, latestCompletedIds));
 
     setProfile(p);
     setSettings(activeSettings);
@@ -198,7 +180,7 @@ export function App() {
       titleZh: item.titleZh,
     }));
 
-    // Pull latest custom packs silently if Drive sync is configured
+    // Sync pending queue, custom packs, and cloud completion progress silently
     if (activeSettings.appsScriptUrl && activeSettings.syncToken) {
       void driveSyncService.flushQueue(activeSettings, startupCatalog).then(async () => {
         const nextQueue = await storageService.getSyncQueue();
@@ -206,16 +188,31 @@ export function App() {
       });
       void driveSyncService.pullCustomPacks(activeSettings).then(async (res) => {
         if ((res.packsLoaded ?? 0) > 0) {
-          const nextPacks = await storageService.getCustomPacks();
-          setCustomPacks(nextPacks);
-          const nextMerged = mergeQuests(nextPacks);
-          setSelectedLevels({
-            fumetti: pickDefaultLevelForModule(nextMerged, 'fumetti', p.completedQuestIds),
-            parole: pickDefaultLevelForModule(nextMerged, 'parole', p.completedQuestIds),
-            faro: pickDefaultLevelForModule(nextMerged, 'faro', p.completedQuestIds),
-            voce: pickDefaultLevelForModule(nextMerged, 'voce', p.completedQuestIds),
-          });
+          latestPacks = await storageService.getCustomPacks();
+          setCustomPacks(latestPacks);
+          const nextMerged = mergeQuests(latestPacks);
+          setSelectedWorldId(pickDefaultWorldId(nextMerged, latestCompletedIds));
         }
+      });
+      void driveSyncService.pullCloudProgress(activeSettings).then(async (cloud) => {
+        if (!cloud.ok || cloud.completedQuestIds.length === 0) return;
+        const localSet = new Set(latestCompletedIds);
+        const hasNewFromCloud = cloud.completedQuestIds.some((id) => !localSet.has(id));
+        if (!hasNewFromCloud) return;
+
+        const currentProfile = await storageService.getProfile();
+        const unioned = Array.from(
+          new Set([...currentProfile.completedQuestIds, ...cloud.completedQuestIds])
+        );
+        latestCompletedIds = unioned;
+        const updatedProfile: UserProfile = {
+          ...currentProfile,
+          completedQuestIds: unioned,
+          totalQuestsCompleted: Math.max(currentProfile.totalQuestsCompleted, unioned.length),
+        };
+        await storageService.saveProfile(updatedProfile);
+        setProfile(updatedProfile);
+        setSelectedWorldId(pickDefaultWorldId(mergeQuests(latestPacks), unioned));
       });
     }
   }, []);
@@ -403,11 +400,11 @@ export function App() {
     };
   }, []);
 
-  const openQuest = async (quest: Quest, fromDaily: boolean) => {
+  const openQuest = async (quest: Quest) => {
     questOwlClicksRef.current = 0;
     recordPlayActivity(true);
     setRewardState(null);
-    setScreen({ view: 'quest', quest, fromDaily });
+    setScreen({ view: 'quest', quest });
     setCompanionMsg({
       it: `Esploriamo insieme «${quest.titleIt}»!`,
       zh: quest.titleZh,
@@ -418,22 +415,6 @@ export function App() {
       setSeenRuleKinds(nextSeen);
       await storageService.saveSeenRuleKinds(nextSeen);
       setShowRuleModal(true);
-    }
-  };
-
-  const handleStartModule = (moduleId: ModuleId) => {
-    const lvl = selectedLevels[moduleId];
-    const completedSet = new Set(profile.completedQuestIds);
-    const pool = allQuests.filter((q) => q.module === moduleId && q.level === lvl);
-    const modulePool = allQuests.filter((q) => q.module === moduleId);
-    const uncompletedInLvl = pool.find((q) => !completedSet.has(q.id));
-    const uncompletedAny = uncompletedInLvl ?? modulePool.find((q) => !completedSet.has(q.id));
-    if (uncompletedAny && uncompletedAny.level !== lvl) {
-      setSelectedLevels((prev) => ({ ...prev, [moduleId]: uncompletedAny.level }));
-    }
-    const chosen = uncompletedAny ?? pool[0] ?? modulePool[0];
-    if (chosen) {
-      void openQuest(chosen, false);
     }
   };
 
@@ -540,12 +521,50 @@ export function App() {
       });
     }
 
+    const completedEntry = stageMap.stageByQuestId.get(attempt.questId);
+    let unlockedWorldCrest: { icon: string; nameIt: string; nameZh: string } | undefined;
+    if (completedEntry) {
+      setSelectedWorldId(completedEntry.worldId);
+      const worldStages = stageMap.worldStagesMap.get(completedEntry.worldId) ?? [];
+      const wasDone =
+        worldStages.length > 0 &&
+        worldStages.every((s) => profile.completedQuestIds.includes(s.quest.id));
+      const isNowDone =
+        worldStages.length > 0 &&
+        worldStages.every((s) => nextCompletedIds.includes(s.quest.id));
+      if (!wasDone && isNowDone) {
+        const worldMeta = ADVENTURE_WORLDS.find((w) => w.id === completedEntry.worldId);
+        if (worldMeta) {
+          unlockedWorldCrest = {
+            icon: worldMeta.crestIcon,
+            nameIt: worldMeta.crestNameIt,
+            nameZh: worldMeta.crestNameZh,
+          };
+        }
+      }
+    }
+    setRecentlyCompletedId(attempt.questId);
+
+    const nextSet = new Set(nextCompletedIds);
+    const sequentialNext = completedEntry
+      ? stageMap.stages.find((s) => s.stageNumber === completedEntry.stageNumber + 1)
+      : undefined;
+    const nextUncompleted = stageMap.stages.find((s) => !nextSet.has(s.quest.id));
+    const nextStageEntry =
+      sequentialNext && !nextSet.has(sequentialNext.quest.id)
+        ? sequentialNext
+        : nextUncompleted ?? sequentialNext;
+
     const activeQuest = screen.view === 'quest' ? screen.quest : undefined;
-    const fromDaily = screen.view === 'quest' ? screen.fromDaily : false;
     setRewardState({
       celebrationIt: activeQuest?.celebrationIt ?? 'Bravissima!',
       unlockedCharm: lockedCharm ? getCharmById(lockedCharm.id) : undefined,
-      fromDaily,
+      unlockedWorldCrest,
+      completedStageNumber: completedEntry?.stageNumber,
+      nextQuest: nextStageEntry?.quest,
+      nextStageLabel: nextStageEntry
+        ? `第 ${nextStageEntry.stageNumber} 关 · ${stripZhNote(nextStageEntry.quest.titleZh)}`
+        : undefined,
     });
   };
 
@@ -588,11 +607,15 @@ export function App() {
   const displayedAttempts = demoMode ? [...attempts, ...DEMO_ATTEMPTS] : attempts;
   const displayedSessions = demoMode ? [...sessions, ...DEMO_SESSIONS] : sessions;
 
-  const dailyDoneCount = dailyQuests.filter((q) =>
-    profile.completedQuestIds.includes(q.id)
-  ).length;
-  const nextDailyQuest = dailyQuests.find(
-    (q) => !profile.completedQuestIds.includes(q.id)
+  const todayIsoDate = new Date().toISOString().slice(0, 10);
+  const todayCompletedCount = useMemo(
+    () =>
+      new Set(
+        attempts
+          .filter((a) => a.timestamp.slice(0, 10) === todayIsoDate)
+          .map((a) => a.questId)
+      ).size,
+    [attempts, todayIsoDate]
   );
 
   if (!ready) {
@@ -641,15 +664,14 @@ export function App() {
         <IslandHub
           profile={profile}
           allQuests={allQuests}
-          dailyQuests={dailyQuests}
+          attempts={attempts}
           dailyGoal={settings.dailyGoal}
-          selectedLevels={selectedLevels}
-          onSelectLevel={(mod, lvl) =>
-            setSelectedLevels((prev) => ({ ...prev, [mod]: lvl }))
-          }
+          todayCompletedCount={todayCompletedCount}
+          selectedWorldId={selectedWorldId}
+          recentlyCompletedId={recentlyCompletedId}
+          onSelectWorld={(wid) => setSelectedWorldId(wid)}
           onSelectMood={(m) => void handleSelectMood(m)}
-          onStartQuest={(q, fromDaily) => void openQuest(q, fromDaily)}
-          onStartModule={handleStartModule}
+          onStartQuest={(q) => void openQuest(q)}
           onOpenStudio={() => setScreen({ view: 'studio' })}
         />
       )}
@@ -751,11 +773,13 @@ export function App() {
         <RewardOverlay
           celebrationIt={rewardState.celebrationIt}
           unlockedCharm={rewardState.unlockedCharm}
-          dailyCompletedCount={dailyDoneCount}
+          unlockedWorldCrest={rewardState.unlockedWorldCrest}
+          completedStageNumber={rewardState.completedStageNumber}
+          dailyCompletedCount={todayCompletedCount}
           dailyGoal={settings.dailyGoal}
-          hasNextDaily={Boolean(nextDailyQuest && rewardState.fromDaily)}
-          onNextDaily={
-            nextDailyQuest ? () => void openQuest(nextDailyQuest, true) : undefined
+          nextStageLabel={rewardState.nextStageLabel}
+          onNextStage={
+            rewardState.nextQuest ? () => void openQuest(rewardState.nextQuest!) : undefined
           }
           onOpenStudio={() => {
             setRewardState(null);

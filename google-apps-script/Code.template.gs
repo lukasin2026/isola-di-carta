@@ -43,6 +43,8 @@ const PROP_LAST_80_ALERT_DATE = 'YUMO_LAST_80_ALERT_DATE';
 
 const BUILTIN_QUEST_CATALOG = [
   {
+    "stageNumber": 1,
+    "worldId": "world_1",
     "id": "fumetti_l1_seq_1",
     "module": "fumetti",
     "subSkill": "comic_sequence",
@@ -51,94 +53,8 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "找不到的小彩笔（漫画对话顺序）"
   },
   {
-    "id": "fumetti_l1_imp_1",
-    "module": "fumetti",
-    "subSkill": "implicit_meaning",
-    "level": "L1",
-    "titleIt": "L’ombrello sul tavolo",
-    "titleZh": "桌上的雨伞（隐含意思推理）"
-  },
-  {
-    "id": "fumetti_l1_met_1",
-    "module": "fumetti",
-    "subSkill": "metaphor",
-    "level": "L1",
-    "titleIt": "Una lumaca al mattino",
-    "titleZh": "早上的小蜗牛（日常比喻）"
-  },
-  {
-    "id": "fumetti_l1_soc_1",
-    "module": "fumetti",
-    "subSkill": "social_situation",
-    "level": "L1",
-    "titleIt": "Entrare al tavolo di origami",
-    "titleZh": "加入折纸小组（校园社交）"
-  },
-  {
-    "id": "fumetti_l2_seq_1",
-    "module": "fumetti",
-    "subSkill": "comic_sequence",
-    "level": "L2",
-    "titleIt": "Il biglietto per il museo",
-    "titleZh": "博物馆门票去哪了（四格对话排序）"
-  },
-  {
-    "id": "fumetti_l2_imp_1",
-    "module": "fumetti",
-    "subSkill": "implicit_meaning",
-    "level": "L2",
-    "titleIt": "Lo zaino troppo pesante",
-    "titleZh": "沉甸甸的书包（隐含请求）"
-  },
-  {
-    "id": "fumetti_l2_met_1",
-    "module": "fumetti",
-    "subSkill": "metaphor",
-    "level": "L2",
-    "titleIt": "La testa fra le nuvole",
-    "titleZh": "脑袋飘在云端里（走神比喻）"
-  },
-  {
-    "id": "fumetti_l2_soc_1",
-    "module": "fumetti",
-    "subSkill": "social_situation",
-    "level": "L2",
-    "titleIt": "Non ho capito la consegna",
-    "titleZh": "没听清题目要求怎么办（向老师求助）"
-  },
-  {
-    "id": "fumetti_l3_seq_1",
-    "module": "fumetti",
-    "subSkill": "comic_sequence",
-    "level": "L3",
-    "titleIt": "Il progetto di scienze",
-    "titleZh": "科学小组分工对话（四格进阶排序）"
-  },
-  {
-    "id": "fumetti_l3_imp_1",
-    "module": "fumetti",
-    "subSkill": "implicit_meaning",
-    "level": "L3",
-    "titleIt": "Il commento al saggio di danza",
-    "titleZh": "舞蹈演出前的对话（双层含义推理）"
-  },
-  {
-    "id": "fumetti_l3_met_1",
-    "module": "fumetti",
-    "subSkill": "metaphor",
-    "level": "L3",
-    "titleIt": "Rompere il ghiaccio",
-    "titleZh": "打破冰块（破冰社交比喻）"
-  },
-  {
-    "id": "fumetti_l3_soc_1",
-    "module": "fumetti",
-    "subSkill": "social_situation",
-    "level": "L3",
-    "titleIt": "Difendere un’idea con calma",
-    "titleZh": "温和地坚持自己的好主意（社交沟通）"
-  },
-  {
+    "stageNumber": 2,
+    "worldId": "world_1",
     "id": "parole_l1_lex_1",
     "module": "parole",
     "subSkill": "lexical_naming",
@@ -147,70 +63,8 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "小画家的工具箱（精准命名）"
   },
   {
-    "id": "parole_l1_syn_1",
-    "module": "parole",
-    "subSkill": "synonyms",
-    "level": "L1",
-    "titleIt": "Parole più ricche: Felice",
-    "titleZh": "让词汇更生动：开心的小翅膀（近义词）"
-  },
-  {
-    "id": "parole_l1_nar_1",
-    "module": "parole",
-    "subSkill": "narrative_order",
-    "level": "L1",
-    "titleIt": "Nasce una gru di carta",
-    "titleZh": "一只千纸鹤的诞生（三步叙事）"
-  },
-  {
-    "id": "parole_l2_lex_1",
-    "module": "parole",
-    "subSkill": "lexical_naming",
-    "level": "L2",
-    "titleIt": "Che cosa hanno in comune?",
-    "titleZh": "它们属于同一家吗？（概念分类联想）"
-  },
-  {
-    "id": "parole_l2_syn_1",
-    "module": "parole",
-    "subSkill": "synonyms",
-    "level": "L2",
-    "titleIt": "Sostituire «guardare»",
-    "titleZh": "比“看”更仔细的词（动词升级）"
-  },
-  {
-    "id": "parole_l2_nar_1",
-    "module": "parole",
-    "subSkill": "narrative_order",
-    "level": "L2",
-    "titleIt": "Pomeriggio al Parco Sempione",
-    "titleZh": "公园野餐小故事（四步因果叙事）"
-  },
-  {
-    "id": "parole_l3_lex_1",
-    "module": "parole",
-    "subSkill": "lexical_naming",
-    "level": "L3",
-    "titleIt": "Nomi precisi: Paesaggio",
-    "titleZh": "风景细节命名（高阶词汇）"
-  },
-  {
-    "id": "parole_l3_syn_1",
-    "module": "parole",
-    "subSkill": "synonyms",
-    "level": "L3",
-    "titleIt": "Esprimere calma e sicurezza",
-    "titleZh": "描述内心的平静（精准形容词）"
-  },
-  {
-    "id": "parole_l3_nar_1",
-    "module": "parole",
-    "subSkill": "narrative_order",
-    "level": "L3",
-    "titleIt": "Il concorso di disegno",
-    "titleZh": "校园绘画小展（因果连贯四步）"
-  },
-  {
+    "stageNumber": 3,
+    "worldId": "world_1",
     "id": "faro_l1_math_1",
     "module": "faro",
     "subSkill": "math_word_problem",
@@ -219,70 +73,18 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "折纸千纸鹤赠朋友（图文建模应用题）"
   },
   {
-    "id": "faro_l1_read_1",
-    "module": "faro",
-    "subSkill": "reading_comprehension",
+    "stageNumber": 4,
+    "worldId": "world_1",
+    "id": "fumetti_l1_imp_1",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
     "level": "L1",
-    "titleIt": "Il laboratorio del sabato",
-    "titleZh": "星期六的折纸工坊（分级导读）"
+    "titleIt": "L’ombrello sul tavolo",
+    "titleZh": "桌上的雨伞（隐含意思推理）"
   },
   {
-    "id": "faro_l1_math_2",
-    "module": "faro",
-    "subSkill": "math_word_problem",
-    "level": "L1",
-    "titleIt": "I pastelli rimasti",
-    "titleZh": "还剩几支彩笔（减法图文建模）"
-  },
-  {
-    "id": "faro_l2_math_1",
-    "module": "faro",
-    "subSkill": "math_word_problem",
-    "level": "L2",
-    "titleIt": "Le corsie della piscina",
-    "titleZh": "游泳馆的往返距离（乘法建模）"
-  },
-  {
-    "id": "faro_l2_read_1",
-    "module": "faro",
-    "subSkill": "reading_comprehension",
-    "level": "L2",
-    "titleIt": "La gara delle barchette",
-    "titleZh": "纸船小比赛（推理阅读）"
-  },
-  {
-    "id": "faro_l2_math_2",
-    "module": "faro",
-    "subSkill": "math_word_problem",
-    "level": "L2",
-    "titleIt": "Fiori di carta per i banchi",
-    "titleZh": "把纸花平分到每个桌子（除法建模）"
-  },
-  {
-    "id": "faro_l3_math_1",
-    "module": "faro",
-    "subSkill": "math_word_problem",
-    "level": "L3",
-    "titleIt": "Le pagine del fumetto",
-    "titleZh": "还差几页画完漫画书（两步差异建模）"
-  },
-  {
-    "id": "faro_l3_read_1",
-    "module": "faro",
-    "subSkill": "reading_comprehension",
-    "level": "L3",
-    "titleIt": "Il segreto della bussola",
-    "titleZh": "折纸罗盘的秘密（长句精读与推理）"
-  },
-  {
-    "id": "faro_l3_read_2",
-    "module": "faro",
-    "subSkill": "reading_comprehension",
-    "level": "L3",
-    "titleIt": "Le istruzioni della verifica",
-    "titleZh": "读懂课堂题目指令（consegne 专项训练）"
-  },
-  {
+    "stageNumber": 5,
+    "worldId": "world_1",
     "id": "voce_l1_1",
     "module": "voce",
     "subSkill": "oral_expression",
@@ -291,6 +93,98 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "向小折分享喜欢的颜色（零压力树洞）"
   },
   {
+    "stageNumber": 6,
+    "worldId": "world_1",
+    "id": "parole_l1_syn_1",
+    "module": "parole",
+    "subSkill": "synonyms",
+    "level": "L1",
+    "titleIt": "Parole più ricche: Felice",
+    "titleZh": "让词汇更生动：开心的小翅膀（近义词）"
+  },
+  {
+    "stageNumber": 7,
+    "worldId": "world_1",
+    "id": "faro_l1_read_1",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L1",
+    "titleIt": "Il laboratorio del sabato",
+    "titleZh": "星期六的折纸工坊（分级导读）"
+  },
+  {
+    "stageNumber": 8,
+    "worldId": "world_1",
+    "id": "fumetti_l1_met_1",
+    "module": "fumetti",
+    "subSkill": "metaphor",
+    "level": "L1",
+    "titleIt": "Una lumaca al mattino",
+    "titleZh": "早上的小蜗牛（日常比喻）"
+  },
+  {
+    "stageNumber": 9,
+    "worldId": "world_1",
+    "id": "parole_l1_nar_1",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L1",
+    "titleIt": "Nasce una gru di carta",
+    "titleZh": "一只千纸鹤的诞生（三步叙事）"
+  },
+  {
+    "stageNumber": 10,
+    "worldId": "world_1",
+    "id": "fumetti_l1_soc_1",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L1",
+    "titleIt": "Entrare al tavolo di origami",
+    "titleZh": "加入折纸小组（校园社交）"
+  },
+  {
+    "stageNumber": 11,
+    "worldId": "world_2",
+    "id": "faro_l1_math_2",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L1",
+    "titleIt": "I pastelli rimasti",
+    "titleZh": "还剩几支彩笔（减法图文建模）"
+  },
+  {
+    "stageNumber": 12,
+    "worldId": "world_2",
+    "id": "parole_l2_lex_1",
+    "module": "parole",
+    "subSkill": "lexical_naming",
+    "level": "L2",
+    "titleIt": "Che cosa hanno in comune?",
+    "titleZh": "它们属于同一家吗？（概念分类联想）"
+  },
+  {
+    "stageNumber": 13,
+    "worldId": "world_2",
+    "id": "fumetti_l2_seq_1",
+    "module": "fumetti",
+    "subSkill": "comic_sequence",
+    "level": "L2",
+    "titleIt": "Il biglietto per il museo",
+    "titleZh": "博物馆门票去哪了（四格对话排序）"
+  },
+  {
+    "stageNumber": 14,
+    "worldId": "world_2",
+    "id": "faro_l2_math_1",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L2",
+    "titleIt": "Le corsie della piscina",
+    "titleZh": "游泳馆的往返距离（乘法建模）"
+  },
+  {
+    "stageNumber": 15,
+    "worldId": "world_2",
     "id": "voce_l1_2",
     "module": "voce",
     "subSkill": "oral_expression",
@@ -299,6 +193,98 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "今天的小确幸（轻松口语）"
   },
   {
+    "stageNumber": 16,
+    "worldId": "world_2",
+    "id": "parole_l2_syn_1",
+    "module": "parole",
+    "subSkill": "synonyms",
+    "level": "L2",
+    "titleIt": "Sostituire «guardare»",
+    "titleZh": "比“看”更仔细的词（动词升级）"
+  },
+  {
+    "stageNumber": 17,
+    "worldId": "world_2",
+    "id": "fumetti_l2_imp_1",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L2",
+    "titleIt": "Lo zaino troppo pesante",
+    "titleZh": "沉甸甸的书包（隐含请求）"
+  },
+  {
+    "stageNumber": 18,
+    "worldId": "world_2",
+    "id": "faro_l2_math_2",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L2",
+    "titleIt": "Fiori di carta per i banchi",
+    "titleZh": "把纸花平分到每个桌子（除法建模）"
+  },
+  {
+    "stageNumber": 19,
+    "worldId": "world_2",
+    "id": "fumetti_l2_met_1",
+    "module": "fumetti",
+    "subSkill": "metaphor",
+    "level": "L2",
+    "titleIt": "La testa fra le nuvole",
+    "titleZh": "脑袋飘在云端里（走神比喻）"
+  },
+  {
+    "stageNumber": 20,
+    "worldId": "world_2",
+    "id": "fumetti_l2_soc_1",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L2",
+    "titleIt": "Non ho capito la consegna",
+    "titleZh": "没听清题目要求怎么办（向老师求助）"
+  },
+  {
+    "stageNumber": 21,
+    "worldId": "world_3",
+    "id": "parole_l2_nar_1",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L2",
+    "titleIt": "Pomeriggio al Parco Sempione",
+    "titleZh": "公园野餐小故事（四步因果叙事）"
+  },
+  {
+    "stageNumber": 22,
+    "worldId": "world_3",
+    "id": "custom_milano_imp_1",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L2",
+    "titleIt": "La fermata della metro",
+    "titleZh": "米兰地铁报站（扩展包）"
+  },
+  {
+    "stageNumber": 23,
+    "worldId": "world_3",
+    "id": "faro_l2_read_1",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L2",
+    "titleIt": "La gara delle barchette",
+    "titleZh": "纸船小比赛（推理阅读）"
+  },
+  {
+    "stageNumber": 24,
+    "worldId": "world_3",
+    "id": "custom_milano_met_1",
+    "module": "fumetti",
+    "subSkill": "metaphor",
+    "level": "L2",
+    "titleIt": "Avere un cuore d’oro",
+    "titleZh": "有一颗金子般的心（比喻扩展）"
+  },
+  {
+    "stageNumber": 25,
+    "worldId": "world_3",
     "id": "voce_l2_1",
     "module": "voce",
     "subSkill": "oral_expression",
@@ -307,78 +293,8 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "如果我设计一座纸艺岛（想象表达）"
   },
   {
-    "id": "voce_l2_2",
-    "module": "voce",
-    "subSkill": "oral_expression",
-    "level": "L2",
-    "titleIt": "Consiglio a un’amica timida",
-    "titleZh": "安慰害羞的小伙伴（温和社交表达）"
-  },
-  {
-    "id": "voce_l3_1",
-    "module": "voce",
-    "subSkill": "oral_expression",
-    "level": "L3",
-    "titleIt": "Presentare un mio disegno",
-    "titleZh": "介绍一件我的作品（连贯短述）"
-  },
-  {
-    "id": "voce_l3_2",
-    "module": "voce",
-    "subSkill": "oral_expression",
-    "level": "L3",
-    "titleIt": "Chiedere una piccola pausa",
-    "titleZh": "表达需要休息或帮忙（自我主张）"
-  },
-  {
-    "id": "fumetti_l2_imp_2",
-    "module": "fumetti",
-    "subSkill": "implicit_meaning",
-    "level": "L2",
-    "titleIt": "Che spiffero dalla finestra!",
-    "titleZh": "窗边吹来的冷风（隐含请求进阶）"
-  },
-  {
-    "id": "fumetti_l3_imp_2",
-    "module": "fumetti",
-    "subSkill": "implicit_meaning",
-    "level": "L3",
-    "titleIt": "Il disegno ancora segreto",
-    "titleZh": "还没涂色的画本（识别委婉与害羞）"
-  },
-  {
-    "id": "fumetti_l2_met_2",
-    "module": "fumetti",
-    "subSkill": "metaphor",
-    "level": "L2",
-    "titleIt": "Essere un libro aperto",
-    "titleZh": "一本翻开的书（情绪比喻镜）"
-  },
-  {
-    "id": "fumetti_l3_soc_2",
-    "module": "fumetti",
-    "subSkill": "social_situation",
-    "level": "L3",
-    "titleIt": "Prendere parola nel gruppo",
-    "titleZh": "小组讨论时平静插话（校园社交进阶）"
-  },
-  {
-    "id": "parole_l2_nar_2",
-    "module": "parole",
-    "subSkill": "narrative_order",
-    "level": "L2",
-    "titleIt": "Gli occhialini da nuoto",
-    "titleZh": "忘带泳镜的小插曲（四步因果叙事）"
-  },
-  {
-    "id": "parole_l3_nar_2",
-    "module": "parole",
-    "subSkill": "narrative_order",
-    "level": "L3",
-    "titleIt": "La goccia che diventa farfalla",
-    "titleZh": "水彩滴落变蝴蝶（五步因果转折叙事）"
-  },
-  {
+    "stageNumber": 26,
+    "worldId": "world_3",
     "id": "parole_l2_syn_2",
     "module": "parole",
     "subSkill": "synonyms",
@@ -387,6 +303,28 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "比“说”更准确的词：清晰讲解（近义词升级）"
   },
   {
+    "stageNumber": 27,
+    "worldId": "world_3",
+    "id": "fumetti_l2_imp_2",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L2",
+    "titleIt": "Che spiffero dalla finestra!",
+    "titleZh": "窗边吹来的冷风（隐含请求进阶）"
+  },
+  {
+    "stageNumber": 28,
+    "worldId": "world_3",
+    "id": "parole_l2_nar_2",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L2",
+    "titleIt": "Gli occhialini da nuoto",
+    "titleZh": "忘带泳镜的小插曲（四步因果叙事）"
+  },
+  {
+    "stageNumber": 29,
+    "worldId": "world_3",
     "id": "faro_l2_read_2",
     "module": "faro",
     "subSkill": "reading_comprehension",
@@ -395,6 +333,288 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "安静的社区图书馆（推理与回溯证据句）"
   },
   {
+    "stageNumber": 30,
+    "worldId": "world_3",
+    "id": "faro_l2_math_3",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L2",
+    "titleIt": "I fogli per il laboratorio",
+    "titleZh": "折纸工坊还剩几张彩纸（两步去中文关键词训练）"
+  },
+  {
+    "stageNumber": 31,
+    "worldId": "world_4",
+    "id": "fumetti_l2_imp_3",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L2",
+    "titleIt": "«Che caldo oggi!» al parco",
+    "titleZh": "冷风里的善意玩笑（识别反话线索）"
+  },
+  {
+    "stageNumber": 32,
+    "worldId": "world_4",
+    "id": "parole_l2_lex_2",
+    "module": "parole",
+    "subSkill": "lexical_naming",
+    "level": "L2",
+    "titleIt": "Classificare la natura",
+    "titleZh": "天空的奇妙现象（概念分类与相似性）"
+  },
+  {
+    "stageNumber": 33,
+    "worldId": "world_4",
+    "id": "fumetti_l2_met_2",
+    "module": "fumetti",
+    "subSkill": "metaphor",
+    "level": "L2",
+    "titleIt": "Essere un libro aperto",
+    "titleZh": "一本翻开的书（情绪比喻镜）"
+  },
+  {
+    "stageNumber": 34,
+    "worldId": "world_4",
+    "id": "faro_l2_read_3",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L2",
+    "titleIt": "Il quaderno di Lucia",
+    "titleZh": "露西亚的草图本（代词指代与细节回溯）"
+  },
+  {
+    "stageNumber": 35,
+    "worldId": "world_4",
+    "id": "voce_l2_2",
+    "module": "voce",
+    "subSkill": "oral_expression",
+    "level": "L2",
+    "titleIt": "Consiglio a un’amica timida",
+    "titleZh": "安慰害羞的小伙伴（温和社交表达）"
+  },
+  {
+    "stageNumber": 36,
+    "worldId": "world_4",
+    "id": "fumetti_l2_soc_2",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L2",
+    "titleIt": "Dire di no con gentilezza",
+    "titleZh": "礼貌婉拒与分享替代（设立温和边界）"
+  },
+  {
+    "stageNumber": 37,
+    "worldId": "world_4",
+    "id": "fumetti_l3_seq_2",
+    "module": "fumetti",
+    "subSkill": "comic_sequence",
+    "level": "L3",
+    "titleIt": "La bussola della gita",
+    "titleZh": "海湾徒步找对路（四格转折对话）"
+  },
+  {
+    "stageNumber": 38,
+    "worldId": "world_4",
+    "id": "parole_l3_syn_2",
+    "module": "parole",
+    "subSkill": "synonyms",
+    "level": "L3",
+    "titleIt": "Sfumature di emozione",
+    "titleZh": "精准表达情绪状态：专注投入（高级形容词）"
+  },
+  {
+    "stageNumber": 39,
+    "worldId": "world_4",
+    "id": "fumetti_l3_imp_2",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L3",
+    "titleIt": "Il disegno ancora segreto",
+    "titleZh": "还没涂色的画本（识别委婉与害羞）"
+  },
+  {
+    "stageNumber": 40,
+    "worldId": "world_4",
+    "id": "faro_l3_math_2",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L3",
+    "titleIt": "Le stelle per la festa",
+    "titleZh": "两姐妹的折纸星（la metà 一半 + 求和两步建模）"
+  },
+  {
+    "stageNumber": 41,
+    "worldId": "world_5",
+    "id": "fumetti_l3_seq_1",
+    "module": "fumetti",
+    "subSkill": "comic_sequence",
+    "level": "L3",
+    "titleIt": "Il progetto di scienze",
+    "titleZh": "科学小组分工对话（四格进阶排序）"
+  },
+  {
+    "stageNumber": 42,
+    "worldId": "world_5",
+    "id": "parole_l3_lex_1",
+    "module": "parole",
+    "subSkill": "lexical_naming",
+    "level": "L3",
+    "titleIt": "Nomi precisi: Paesaggio",
+    "titleZh": "风景细节命名（高阶词汇）"
+  },
+  {
+    "stageNumber": 43,
+    "worldId": "world_5",
+    "id": "faro_l3_math_1",
+    "module": "faro",
+    "subSkill": "math_word_problem",
+    "level": "L3",
+    "titleIt": "Le pagine del fumetto",
+    "titleZh": "还差几页画完漫画书（两步差异建模）"
+  },
+  {
+    "stageNumber": 44,
+    "worldId": "world_5",
+    "id": "fumetti_l3_imp_1",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L3",
+    "titleIt": "Il commento al saggio di danza",
+    "titleZh": "舞蹈演出前的对话（双层含义推理）"
+  },
+  {
+    "stageNumber": 45,
+    "worldId": "world_5",
+    "id": "voce_l3_1",
+    "module": "voce",
+    "subSkill": "oral_expression",
+    "level": "L3",
+    "titleIt": "Presentare un mio disegno",
+    "titleZh": "介绍一件我的作品（连贯短述）"
+  },
+  {
+    "stageNumber": 46,
+    "worldId": "world_5",
+    "id": "parole_l3_syn_1",
+    "module": "parole",
+    "subSkill": "synonyms",
+    "level": "L3",
+    "titleIt": "Esprimere calma e sicurezza",
+    "titleZh": "描述内心的平静（精准形容词）"
+  },
+  {
+    "stageNumber": 47,
+    "worldId": "world_5",
+    "id": "faro_l3_read_1",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L3",
+    "titleIt": "Il segreto della bussola",
+    "titleZh": "折纸罗盘的秘密（长句精读与推理）"
+  },
+  {
+    "stageNumber": 48,
+    "worldId": "world_5",
+    "id": "fumetti_l3_met_1",
+    "module": "fumetti",
+    "subSkill": "metaphor",
+    "level": "L3",
+    "titleIt": "Rompere il ghiaccio",
+    "titleZh": "打破冰块（破冰社交比喻）"
+  },
+  {
+    "stageNumber": 49,
+    "worldId": "world_5",
+    "id": "parole_l3_nar_1",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L3",
+    "titleIt": "Il concorso di disegno",
+    "titleZh": "校园绘画小展（因果连贯四步）"
+  },
+  {
+    "stageNumber": 50,
+    "worldId": "world_5",
+    "id": "parole_l3_nar_2",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L3",
+    "titleIt": "La goccia che diventa farfalla",
+    "titleZh": "水彩滴落变蝴蝶（五步因果转折叙事）"
+  },
+  {
+    "stageNumber": 51,
+    "worldId": "world_6",
+    "id": "faro_l3_read_2",
+    "module": "faro",
+    "subSkill": "reading_comprehension",
+    "level": "L3",
+    "titleIt": "Le istruzioni della verifica",
+    "titleZh": "读懂课堂题目指令（consegne 专项训练）"
+  },
+  {
+    "stageNumber": 52,
+    "worldId": "world_6",
+    "id": "fumetti_l3_soc_1",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L3",
+    "titleIt": "Difendere un’idea con calma",
+    "titleZh": "温和地坚持自己的好主意（社交沟通）"
+  },
+  {
+    "stageNumber": 53,
+    "worldId": "world_6",
+    "id": "fumetti_l3_met_2",
+    "module": "fumetti",
+    "subSkill": "metaphor",
+    "level": "L3",
+    "titleIt": "Avere le farfalle nello stomaco",
+    "titleZh": "肚子里飞着小蝴蝶（紧张激动比喻）"
+  },
+  {
+    "stageNumber": 54,
+    "worldId": "world_6",
+    "id": "fumetti_l3_soc_2",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L3",
+    "titleIt": "Prendere parola nel gruppo",
+    "titleZh": "小组讨论时平静插话（校园社交进阶）"
+  },
+  {
+    "stageNumber": 55,
+    "worldId": "world_6",
+    "id": "voce_l3_2",
+    "module": "voce",
+    "subSkill": "oral_expression",
+    "level": "L3",
+    "titleIt": "Chiedere una piccola pausa",
+    "titleZh": "表达需要休息或帮忙（自我主张）"
+  },
+  {
+    "stageNumber": 56,
+    "worldId": "world_6",
+    "id": "fumetti_l3_imp_3",
+    "module": "fumetti",
+    "subSkill": "implicit_meaning",
+    "level": "L3",
+    "titleIt": "L’orologio della maestra",
+    "titleZh": "老师的时钟提醒（课堂隐含信号）"
+  },
+  {
+    "stageNumber": 57,
+    "worldId": "world_6",
+    "id": "parole_l3_nar_3",
+    "module": "parole",
+    "subSkill": "narrative_order",
+    "level": "L3",
+    "titleIt": "Gita all’orto botanico",
+    "titleZh": "植物园探索游记（五步转折与对比叙事）"
+  },
+  {
+    "stageNumber": 58,
+    "worldId": "world_6",
     "id": "faro_l3_read_3",
     "module": "faro",
     "subSkill": "reading_comprehension",
@@ -403,12 +623,24 @@ const BUILTIN_QUEST_CATALOG = [
     "titleZh": "双重条件与排除审题（consegne 进阶）"
   },
   {
-    "id": "faro_l2_math_3",
+    "stageNumber": 59,
+    "worldId": "world_6",
+    "id": "fumetti_l3_soc_3",
+    "module": "fumetti",
+    "subSkill": "social_situation",
+    "level": "L3",
+    "titleIt": "Chiarire un piccolo malinteso",
+    "titleZh": "冷静化解同伴小误会（社交信心进阶）"
+  },
+  {
+    "stageNumber": 60,
+    "worldId": "world_6",
+    "id": "faro_l3_read_4",
     "module": "faro",
-    "subSkill": "math_word_problem",
-    "level": "L2",
-    "titleIt": "I fogli per il laboratorio",
-    "titleZh": "折纸工坊还剩几张彩纸（两步去中文关键词训练）"
+    "subSkill": "reading_comprehension",
+    "level": "L3",
+    "titleIt": "La festa dell’Isola di Carta",
+    "titleZh": "折纸星语岛毕业庆典（第一季压轴综合精读）"
   }
 ];
 
@@ -782,6 +1014,26 @@ function doGet(e) {
 
     if (action === 'get_packs') {
       return jsonOut_({ ok: true, packs: loadDriveCustomPacks_() });
+    }
+
+    if (action === 'get_progress') {
+      const ss = ensureSheet_();
+      const attempts = readAllAttempts_(ss);
+      const seen = {};
+      const completedQuestIds = [];
+      for (let i = 0; i < attempts.length; i++) {
+        const qid = String((attempts[i] && attempts[i].questId) || '').trim();
+        if (qid && !seen[qid]) {
+          seen[qid] = true;
+          completedQuestIds.push(qid);
+        }
+      }
+      return jsonOut_({
+        ok: true,
+        completedQuestIds: completedQuestIds,
+        totalAttempts: attempts.length,
+        sheetUrl: ss.getUrl(),
+      });
     }
 
     if (action === 'get_summary') {

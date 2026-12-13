@@ -319,6 +319,34 @@ export const driveSyncService = {
     }
   },
 
+  async pullCloudProgress(
+    settings: ParentSettings
+  ): Promise<{ ok: boolean; completedQuestIds: string[] }> {
+    if (!settings.appsScriptUrl.trim() || !settings.syncToken.trim()) {
+      return { ok: false, completedQuestIds: [] };
+    }
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      return { ok: false, completedQuestIds: [] };
+    }
+    try {
+      const res = await getFromAppsScript<{
+        ok: boolean;
+        completedQuestIds?: string[];
+      }>(settings.appsScriptUrl, settings.syncToken, 'get_progress');
+      if (!res.ok || !Array.isArray(res.completedQuestIds)) {
+        return { ok: false, completedQuestIds: [] };
+      }
+      return {
+        ok: true,
+        completedQuestIds: res.completedQuestIds.filter(
+          (id): id is string => typeof id === 'string' && id.length > 0
+        ),
+      };
+    } catch {
+      return { ok: false, completedQuestIds: [] };
+    }
+  },
+
   async saveReportToDrive(
     settings: ParentSettings,
     filename: string,
