@@ -1,0 +1,348 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ADVENTURE_WORLDS,
+  THEME_TIERS,
+  buildStageMap,
+} from '../data/adventureMap';
+import type { ChallengePavilionId, StageEntry } from '../data/adventureMap';
+import { audioEngine } from '../services/audioEngine';
+import type { MoodOption, Quest, UserProfile } from '../types/curriculum';
+import { PieghettaAvatar } from './PieghettaAvatar';
+
+interface ThemeParkPlazaProps {
+  allQuests: Quest[];
+  profile: UserProfile;
+  dailyGoal: number;
+  todayCompletedCount: number;
+  bgmPlaying: boolean;
+  syncState: 'ok' | 'pending' | 'unconfigured';
+  pendingCount: number;
+  onSelectMood: (mood: MoodOption) => void;
+  onEnterTierOnRoadmap: (focusStageNumber: number) => void;
+  onStartQuest: (quest: Quest) => void;
+  onOpenPavilion: (id: ChallengePavilionId) => void;
+  onOpenOverview: () => void;
+  onToggleBgm: () => void;
+  onOpenParent: () => void;
+}
+
+const MOOD_ITEMS: Array<{ id: MoodOption; icon: string; zh: string }> = [
+  { id: 'serena', icon: '☀️', zh: '平静' },
+  { id: 'curiosa', icon: '✨', zh: '好奇' },
+  { id: 'stanca', icon: '☁️', zh: '有点累' },
+];
+
+export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
+  allQuests,
+  profile,
+  dailyGoal,
+  todayCompletedCount,
+  bgmPlaying,
+  syncState,
+  pendingCount,
+  onSelectMood,
+  onEnterTierOnRoadmap,
+  onStartQuest,
+  onOpenPavilion,
+  onOpenOverview,
+  onToggleBgm,
+  onOpenParent,
+}) => {
+  const [moodOpen, setMoodOpen] = useState(false);
+
+  const completedSet = useMemo(() => new Set(profile.completedQuestIds), [profile.completedQuestIds]);
+
+  const { stages, worldStagesMap } = useMemo(() => buildStageMap(allQuests), [allQuests]);
+
+  const seasonDone = useMemo(
+    () => stages.filter((s) => completedSet.has(s.quest.id)).length,
+    [stages, completedSet]
+  );
+
+  const unlockedCrests = useMemo(() => {
+    let count = 0;
+    for (const w of ADVENTURE_WORLDS) {
+      const ws = worldStagesMap.get(w.id) ?? [];
+      if (ws.length > 0 && ws.every((s) => completedSet.has(s.quest.id))) {
+        count += 1;
+      }
+    }
+    return count;
+  }, [worldStagesMap, completedSet]);
+
+  const nextStage: StageEntry | undefined = useMemo(
+    () => stages.find((s) => !completedSet.has(s.quest.id)) ?? stages[0],
+    [stages, completedSet]
+  );
+
+  const activeTierId = useMemo(() => {
+    const targetWorld = nextStage?.worldId ?? 'world_1';
+    return THEME_TIERS.find((t) => t.worldIds.includes(targetWorld))?.id ?? 'tier_1';
+  }, [nextStage]);
+
+  const activeMood =
+    MOOD_ITEMS.find((m) => m.id === profile.lastMood) ?? MOOD_ITEMS[0];
+
+  return (
+    <div className="plaza-root" data-view="theme-park-plaza">
+      {/* Unified 3D Diorama Backdrop */}
+      <img
+        src="./assets/world3d/plaza_diorama.webp"
+        alt="L'Isola di Carta 3D Theme Park Plaza"
+        className="plaza-backdrop-img"
+      />
+
+      {/* Ambient drifting paper clouds & sunlit sparkles */}
+      <div className="sky-ambient" aria-hidden="true">
+        <span className="sky-cloud sky-cloud--a" />
+        <span className="sky-cloud sky-cloud--b" />
+        <span className="sky-sparkle sky-sparkle--1">✦</span>
+        <span className="sky-sparkle sky-sparkle--2">✦</span>
+        <span className="sky-sparkle sky-sparkle--3">✦</span>
+      </div>
+
+      {/* Top Floating Sky HUD */}
+      <header className="world3d-hud no-print">
+        <div className="world3d-hud__left">
+          <div className="hud-profile-pill">
+            <PieghettaAvatar
+              mood={profile.lastMood === 'stanca' ? 'encouraging' : 'happy'}
+              size={38}
+            />
+            <div className="hud-profile-pill__info">
+              <div className="hud-profile-pill__name">
+                <strong>Yumo</strong>
+                <span className="hud-stat-chip">
+                  ⭐ {seasonDone}/{stages.length}
+                </span>
+                <span className="hud-stat-chip hud-stat-chip--gold">
+                  🏅 {unlockedCrests}/6
+                </span>
+              </div>
+              <div className="hud-profile-pill__sub">
+                <span>🌿 今日 {todayCompletedCount}/{dailyGoal}</span>
+                <button
+                  type="button"
+                  className="hud-mood-btn"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setMoodOpen((v) => !v);
+                  }}
+                >
+                  {activeMood.icon} {activeMood.zh} ▾
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {moodOpen && (
+            <div className="hud-mood-popover" role="menu">
+              {MOOD_ITEMS.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={`hud-mood-option ${
+                    profile.lastMood === m.id ? 'hud-mood-option--active' : ''
+                  }`}
+                  onClick={() => {
+                    audioEngine.playTap();
+                    onSelectMood(m.id);
+                    setMoodOpen(false);
+                  }}
+                >
+                  {m.icon} {m.zh}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="world3d-hud__center">
+          <div className="plaza-welcome-banner">
+            ✨ 第一季星语岛 3D 主题乐园 · 点击任意主题馆进入路线图
+          </div>
+        </div>
+
+        <div className="world3d-hud__right">
+          <button
+            type="button"
+            className="sky-tool-btn"
+            onClick={() => {
+              audioEngine.playTap();
+              onOpenOverview();
+            }}
+            title="打开 60 关全景进度表"
+          >
+            <span className="sky-tool-btn__ico">📋</span>
+            <span>60关表</span>
+          </button>
+
+          <button
+            type="button"
+            data-bgm-toggle="true"
+            className={`sky-tool-btn ${bgmPlaying ? 'sky-tool-btn--on' : ''}`}
+            onClick={onToggleBgm}
+            title={bgmPlaying ? '关闭背景音乐' : '开启岛屿音乐'}
+          >
+            <span className="sky-tool-btn__ico">{bgmPlaying ? '🎵' : '🔇'}</span>
+            <span>{bgmPlaying ? '音乐开' : '音乐'}</span>
+          </button>
+
+          <span
+            className="sky-tool-btn sky-tool-btn--status"
+            title={
+              syncState === 'ok'
+                ? 'Google Drive 已同步'
+                : syncState === 'pending'
+                ? `待同步 ${pendingCount} 条`
+                : '本地存储中'
+            }
+          >
+            <span
+              className={`sync-dot ${
+                syncState === 'ok'
+                  ? 'sync-dot--ok'
+                  : syncState === 'pending'
+                  ? 'sync-dot--pending'
+                  : 'sync-dot--off'
+              }`}
+            />
+            <span>{syncState === 'ok' ? 'Drive' : syncState === 'pending' ? `${pendingCount}` : '本地'}</span>
+          </span>
+
+          <button
+            type="button"
+            className="sky-tool-btn"
+            onClick={() => {
+              audioEngine.playTap();
+              onOpenParent();
+            }}
+          >
+            <span className="sky-tool-btn__ico">🔒</span>
+            <span>家长</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Sky Floating Special Portals (matching HongEn top flying balloons/dragons) */}
+      <div className="plaza-sky-portals no-print">
+        <button
+          type="button"
+          className="sky-portal sky-portal--left"
+          onClick={() => {
+            audioEngine.playTap();
+            onOpenPavilion('studio');
+          }}
+        >
+          <span className="sky-portal__emoji">🎨</span>
+          <span className="sky-portal__bubble">
+            <strong>折纸工坊</strong>
+            <small>已收藏 {profile.unlockedCharmIds.length} 枚</small>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="sky-portal sky-portal--right"
+          onClick={() => {
+            audioEngine.playTap();
+            onOpenPavilion('voce');
+          }}
+        >
+          <span className="sky-portal__emoji">🌳</span>
+          <span className="sky-portal__bubble">
+            <strong>心声树洞</strong>
+            <small>自由口语表达馆</small>
+          </span>
+        </button>
+      </div>
+
+      {/* 3 Interactive 3D Landmark Hotspots */}
+      <div className="plaza-hotspots">
+        {THEME_TIERS.map((tier) => {
+          const tierStages = tier.worldIds.flatMap((wid) => worldStagesMap.get(wid) ?? []);
+          const tierDone = tierStages.filter((s) => completedSet.has(s.quest.id)).length;
+          const isTierAllDone = tierStages.length > 0 && tierDone === tierStages.length;
+          const isCurrentActive = tier.id === activeTierId;
+          const tierNextStage =
+            tierStages.find((s) => !completedSet.has(s.quest.id)) ?? tierStages[0];
+
+          return (
+            <button
+              key={tier.id}
+              type="button"
+              data-tier-id={tier.id}
+              className={`plaza-tier ${isCurrentActive ? 'plaza-tier--active' : ''} ${
+                isTierAllDone ? 'plaza-tier--complete' : ''
+              }`}
+              style={
+                {
+                  '--tier-x': `${tier.anchorXPercent}%`,
+                  '--tier-accent': tier.accentColor,
+                  '--tier-gradient': tier.badgeGradient,
+                } as React.CSSProperties
+              }
+              onClick={() => {
+                audioEngine.playTap();
+                onEnterTierOnRoadmap(tierNextStage?.stageNumber ?? tier.startStage);
+              }}
+            >
+              {/* Glowing golden pedestal ring */}
+              <span className="plaza-tier__halo" aria-hidden="true" />
+
+              {/* Pieghetta 3D mascot standing next to current active landmark */}
+              {isCurrentActive && (
+                <span className="plaza-tier__mascot">
+                  <img
+                    src="./assets/world3d/mascot_pieghetta_3d.webp"
+                    alt="Pieghetta 3D"
+                    className="plaza-tier__mascot-img"
+                  />
+                </span>
+              )}
+
+              {/* HongEn-inspired dual-color 3D curved nameplate */}
+              <span className="plaza-tier__plate">
+                <span className="plaza-tier__ribbon">
+                  {isTierAllDone ? '👑 ' : ''}
+                  {tier.titleZh}
+                </span>
+                <span className="plaza-tier__range">
+                  {tier.stageRangeLabel} 关 · 已点亮 {tierDone}/{tierStages.length}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Bottom Center Quick Launch Bar */}
+      <div className="plaza-bottom-cta no-print">
+        {nextStage && (
+          <button
+            type="button"
+            className="btn-3d btn-3d--hero"
+            onClick={() => {
+              audioEngine.playTap();
+              onStartQuest(nextStage.quest);
+            }}
+          >
+            {seasonDone >= stages.length
+              ? '👑 第一季全通关！重温第 1 关 →'
+              : `🦊 继续第 ${nextStage.stageNumber} 关 · ${nextStage.quest.titleIt} →`}
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn-3d btn-3d--sky"
+          onClick={() => {
+            audioEngine.playTap();
+            onEnterTierOnRoadmap(nextStage?.stageNumber ?? 1);
+          }}
+        >
+          🗺️ 全景路线图 →
+        </button>
+      </div>
+    </div>
+  );
+};

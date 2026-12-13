@@ -250,3 +250,154 @@ export function buildStageMap(allQuests: Quest[]): {
   const bonusQuests = allQuests.filter((q) => !mappedIds.has(q.id));
   return { stages, bonusQuests, stageByQuestId, worldStagesMap };
 }
+
+export const SUBSKILL_LABEL_ZH: Record<SubSkill, string> = {
+  comic_sequence: '四格漫画排序',
+  implicit_meaning: '弦外之音推理',
+  metaphor: '趣味双面比喻',
+  social_situation: '校园社交应对',
+  lexical_naming: '词汇语义归类',
+  synonyms: '语境近义辨析',
+  narrative_order: '故事因果排序',
+  reading_comprehension: '图文精读推理',
+  math_word_problem: '情景数学建模',
+  oral_expression: '双语心声表达',
+};
+
+export interface ThemeTier {
+  id: 'tier_1' | 'tier_2' | 'tier_3';
+  index: number;
+  titleZh: string;
+  titleIt: string;
+  subtitleZh: string;
+  stageRangeLabel: string;
+  startStage: number;
+  worldIds: string[];
+  accentColor: string;
+  badgeGradient: string;
+  anchorXPercent: number;
+}
+
+export const THEME_TIERS: ThemeTier[] = [
+  {
+    id: 'tier_1',
+    index: 1,
+    titleZh: '启程乐园',
+    titleIt: 'Parco dell’Alba',
+    subtitleZh: 'L1 基础启航 · 晴空折纸港 & 彩笔故事镇',
+    stageRangeLabel: '1–20',
+    startStage: 1,
+    worldIds: ['world_1', 'world_2'],
+    accentColor: '#F59E0B',
+    badgeGradient: 'linear-gradient(180deg, #FFB732 0%, #E67E22 100%)',
+    anchorXPercent: 19,
+  },
+  {
+    id: 'tier_2',
+    index: 2,
+    titleZh: '探索海湾',
+    titleIt: 'Baia dell’Avventura',
+    subtitleZh: 'L2 逻辑进阶 · 公园微风湾 & 迷雾侦探岛',
+    stageRangeLabel: '21–40',
+    startStage: 21,
+    worldIds: ['world_3', 'world_4'],
+    accentColor: '#3B9AE1',
+    badgeGradient: 'linear-gradient(180deg, #4CC3FF 0%, #2486D6 100%)',
+    anchorXPercent: 50,
+  },
+  {
+    id: 'tier_3',
+    index: 3,
+    titleZh: '星语巅峰',
+    titleIt: 'Vetta delle Stelle',
+    subtitleZh: 'L3 高阶飞跃 · 灯塔思辨崖 & 星语梦想峰',
+    stageRangeLabel: '41–60',
+    startStage: 41,
+    worldIds: ['world_5', 'world_6'],
+    accentColor: '#8B5CF6',
+    badgeGradient: 'linear-gradient(180deg, #A97CF8 0%, #6D46C9 100%)',
+    anchorXPercent: 81,
+  },
+];
+
+export type ChallengePavilionId =
+  | 'fumetti'
+  | 'parole'
+  | 'faro_read'
+  | 'faro_math'
+  | 'voce'
+  | 'studio';
+
+export interface ChallengePavilion {
+  id: ChallengePavilionId;
+  titleZh: string;
+  titleIt: string;
+  subtitleZh: string;
+  icon: string;
+  accentColor: string;
+  gradient: string;
+  matchesQuest?: (quest: Quest) => boolean;
+}
+
+export const CHALLENGE_PAVILIONS: ChallengePavilion[] = [
+  {
+    id: 'fumetti',
+    titleZh: '语用剧场',
+    titleIt: 'Piazza Fumetti',
+    subtitleZh: '漫画排序 · 潜台词 · 比喻 · 社交',
+    icon: '🎭',
+    accentColor: '#E07A5F',
+    gradient: 'linear-gradient(145deg, #FF9E7D 0%, #DF6A4B 100%)',
+    matchesQuest: (q) => q.module === 'fumetti',
+  },
+  {
+    id: 'parole',
+    titleZh: '词库折纸',
+    titleIt: 'Bosco Parole',
+    subtitleZh: '语义归类 · 语境近义 · 故事排序',
+    icon: '🦢',
+    accentColor: '#2A8C82',
+    gradient: 'linear-gradient(145deg, #4FD1C5 0%, #23867C 100%)',
+    matchesQuest: (q) => q.module === 'parole',
+  },
+  {
+    id: 'faro_read',
+    titleZh: '阅读灯塔',
+    titleIt: 'Faro Lettura',
+    subtitleZh: '图文推理 · 代词追踪 · 双条件审题',
+    icon: '🏮',
+    accentColor: '#E69F22',
+    gradient: 'linear-gradient(145deg, #FFD166 0%, #D98A16 100%)',
+    matchesQuest: (q) => q.module === 'faro' && q.subSkill === 'reading_comprehension',
+  },
+  {
+    id: 'faro_math',
+    titleZh: '数学工坊',
+    titleIt: 'Faro Matematica',
+    subtitleZh: '图形建模 · 两步应用题解题',
+    icon: '🧮',
+    accentColor: '#4A7BD0',
+    gradient: 'linear-gradient(145deg, #74B0FF 0%, #3A67C2 100%)',
+    matchesQuest: (q) => q.module === 'faro' && q.subSkill === 'math_word_problem',
+  },
+  {
+    id: 'voce',
+    titleZh: '心声树洞',
+    titleIt: 'Albero Voce',
+    subtitleZh: '自由双语口语 · 心情录音表达',
+    icon: '🌳',
+    accentColor: '#4E9A51',
+    gradient: 'linear-gradient(145deg, #7ED957 0%, #408C45 100%)',
+    matchesQuest: (q) => q.module === 'voce',
+  },
+  {
+    id: 'studio',
+    titleZh: '折纸乐园',
+    titleIt: 'Atelier Origami',
+    subtitleZh: '自由摆放解锁的折纸贴纸与徽章',
+    icon: '🎨',
+    accentColor: '#9B6BCE',
+    gradient: 'linear-gradient(145deg, #C792F5 0%, #8351BC 100%)',
+  },
+];
+

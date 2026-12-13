@@ -3,16 +3,19 @@ import { CompanionBar } from './components/CompanionBar';
 import type { CompanionMood } from './components/PieghettaAvatar';
 import { FaroGame } from './components/FaroGame';
 import { FumettiGame } from './components/FumettiGame';
-import { IslandHub } from './components/IslandHub';
 import { OrigamiStudio } from './components/OrigamiStudio';
 import { OwlGuide } from './components/OwlGuide';
 import { ParentDashboard } from './components/ParentDashboard';
 import { ParentGateModal } from './components/ParentGateModal';
 import { ParoleGame } from './components/ParoleGame';
+import { PavilionDrawerModal } from './components/PavilionDrawerModal';
 import { RewardOverlay } from './components/RewardOverlay';
 import { RuleExampleModal } from './components/RuleExampleModal';
+import { ScenicRoadmap3D } from './components/ScenicRoadmap3D';
+import { ThemeParkPlaza } from './components/ThemeParkPlaza';
 import { VoceGame } from './components/VoceGame';
 import { ADVENTURE_WORLDS, buildStageMap, stripZhNote } from './data/adventureMap';
+import type { ChallengePavilionId } from './data/adventureMap';
 import { ORIGAMI_CHARMS, getCharmById } from './data/charms';
 import type { OrigamiCharm } from './data/charms';
 import { DEMO_ATTEMPTS, DEMO_SESSIONS } from './data/demoData';
@@ -36,17 +39,11 @@ import type {
 } from './types/curriculum';
 
 type Screen =
-  | { view: 'hub' }
+  | { view: 'roadmap'; focusStage?: number; navNonce?: number }
+  | { view: 'plaza' }
   | { view: 'quest'; quest: Quest }
   | { view: 'studio' }
   | { view: 'parent' };
-
-function pickDefaultWorldId(quests: Quest[], completedIds: string[]): string {
-  const completedSet = new Set(completedIds);
-  const { stages } = buildStageMap(quests);
-  const nextStage = stages.find((s) => !completedSet.has(s.quest.id));
-  return nextStage?.worldId ?? ADVENTURE_WORLDS[0].id;
-}
 
 const DEFAULT_HUB_COMPANION_MSG: { it: string; zh?: string; mood: CompanionMood } = {
   it: 'Ciao Yumo! Scegli una tappa sulla mappa dei 60 livelli.',
@@ -58,6 +55,7 @@ export function App() {
   const sessionIdRef = useRef(`sess_${Date.now()}`);
   const sessionStartRef = useRef(Date.now());
   const questOwlClicksRef = useRef(0);
+  const lastWorldViewRef = useRef<'roadmap' | 'plaza'>('roadmap');
   const playStartedAtRef = useRef<string | null>(null);
   const lastPlayActivityAtRef = useRef<number>(Date.now());
   const sessionQuestsCountRef = useRef<number>(0);
@@ -65,7 +63,7 @@ export function App() {
   const hasNotifiedSessionStartRef = useRef<boolean>(false);
 
   const [ready, setReady] = useState(false);
-  const [screen, setScreen] = useState<Screen>({ view: 'hub' });
+  const [screen, setScreen] = useState<Screen>({ view: 'roadmap' });
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [settings, setSettings] = useState<ParentSettings>(DEFAULT_SETTINGS);
   const [studioState, setStudioState] = useState<StudioCanvasState>(DEFAULT_STUDIO);
@@ -79,8 +77,12 @@ export function App() {
     questsInSession: 0,
   });
 
-  const [selectedWorldId, setSelectedWorldId] = useState<string>(ADVENTURE_WORLDS[0].id);
   const [recentlyCompletedId, setRecentlyCompletedId] = useState<string | null>(null);
+  const [activeDrawer, setActiveDrawer] = useState<
+    | null
+    | { mode: 'overview' }
+    | { mode: 'pavilion'; pavilionId: Exclude<ChallengePavilionId, 'studio'> }
+  >(null);
 
   const [bgmPlaying, setBgmPlaying] = useState(false);
   const [companionMsg, setCompanionMsg] = useState<{
@@ -157,10 +159,8 @@ export function App() {
     ttsService.configure(activeSettings);
     audioEngine.setBgmVolume(activeSettings.bgmVolume ?? 'soft');
 
-    let latestPacks = packs;
     let latestCompletedIds = p.completedQuestIds;
-    const merged = mergeQuests(latestPacks);
-    setSelectedWorldId(pickDefaultWorldId(merged, latestCompletedIds));
+    const merged = mergeQuests(packs);
 
     setProfile(p);
     setSettings(activeSettings);
@@ -190,10 +190,7 @@ export function App() {
       });
       void driveSyncService.pullCustomPacks(activeSettings).then(async (res) => {
         if ((res.packsLoaded ?? 0) > 0) {
-          latestPacks = await storageService.getCustomPacks();
-          setCustomPacks(latestPacks);
-          const nextMerged = mergeQuests(latestPacks);
-          setSelectedWorldId(pickDefaultWorldId(nextMerged, latestCompletedIds));
+          setCustomPacks(await storageService.getCustomPacks());
         }
       });
       void driveSyncService.pullCloudProgress(activeSettings).then(async (cloud) => {
@@ -214,7 +211,6 @@ export function App() {
         };
         await storageService.saveProfile(updatedProfile);
         setProfile(updatedProfile);
-        setSelectedWorldId(pickDefaultWorldId(mergeQuests(latestPacks), unioned));
       });
     }
   }, []);
@@ -402,16 +398,45 @@ export function App() {
     };
   }, []);
 
-  const returnToHub = () => {
+  const returnToRoadmap = (explicitStage?: number) => {
     ttsService.stop();
     setRewardState(null);
-    setScreen({ view: 'hub' });
+    const fallbackStage =
+      screen.view === 'quest'
+        ? stageMap.stageByQuestId.get(screen.quest.id)?.stageNumber
+        : undefined;
+    setScreen({
+      view: 'roadmap',
+      focusStage: explicitStage ?? fallbackStage,
+      navNonce: Date.now(),
+    });
     setCompanionMsg(DEFAULT_HUB_COMPANION_MSG);
+  };
+
+  const returnFromUtility = () => {
+    ttsService.stop();
+    setRewardState(null);
+    setScreen(
+      lastWorldViewRef.current === 'plaza'
+        ? { view: 'plaza' }
+        : { view: 'roadmap', navNonce: Date.now() }
+    );
+    setCompanionMsg(DEFAULT_HUB_COMPANION_MSG);
+  };
+
+  const openPavilion = (id: ChallengePavilionId) => {
+    if (id === 'studio') {
+      lastWorldViewRef.current = screen.view === 'plaza' ? 'plaza' : 'roadmap';
+      setScreen({ view: 'studio' });
+      return;
+    }
+    setActiveDrawer({ mode: 'pavilion', pavilionId: id });
   };
 
   const openQuest = async (quest: Quest) => {
     questOwlClicksRef.current = 0;
     recordPlayActivity(true);
+    setActiveDrawer(null);
     setRewardState(null);
     setScreen({ view: 'quest', quest });
     const titleLabel = quest.titleIt.startsWith('«') ? quest.titleIt : `«${quest.titleIt}»`;
@@ -534,7 +559,6 @@ export function App() {
     const completedEntry = stageMap.stageByQuestId.get(attempt.questId);
     let unlockedWorldCrest: { icon: string; nameIt: string; nameZh: string } | undefined;
     if (completedEntry) {
-      setSelectedWorldId(completedEntry.worldId);
       const worldStages = stageMap.worldStagesMap.get(completedEntry.worldId) ?? [];
       const wasDone =
         worldStages.length > 0 &&
@@ -638,12 +662,14 @@ export function App() {
     );
   }
 
+  const isWorld3d = screen.view === 'roadmap' || screen.view === 'plaza';
+
   return (
-    <main className="app-shell">
-      {screen.view !== 'parent' && (
+    <main className={isWorld3d ? 'world3d-shell' : 'app-shell'}>
+      {!isWorld3d && screen.view !== 'parent' && (
         <CompanionBar
-          showBack={screen.view !== 'hub'}
-          onBack={returnToHub}
+          showBack
+          onBack={screen.view === 'studio' ? returnFromUtility : () => returnToRoadmap()}
           messageIt={companionMsg.it}
           messageZh={companionMsg.zh}
           mood={companionMsg.mood}
@@ -662,23 +688,64 @@ export function App() {
           }
           syncState={syncState}
           pendingCount={pendingSyncCount}
-          onOpenParent={() => setShowParentGate(true)}
+          onOpenParent={() => {
+            lastWorldViewRef.current = 'roadmap';
+            setShowParentGate(true);
+          }}
         />
       )}
 
-      {screen.view === 'hub' && (
-        <IslandHub
-          profile={profile}
+      {screen.view === 'roadmap' && (
+        <ScenicRoadmap3D
           allQuests={allQuests}
+          profile={profile}
           attempts={attempts}
           dailyGoal={settings.dailyGoal}
           todayCompletedCount={todayCompletedCount}
-          selectedWorldId={selectedWorldId}
+          focusStageNumber={screen.focusStage}
+          navNonce={screen.navNonce}
           recentlyCompletedId={recentlyCompletedId}
-          onSelectWorld={(wid) => setSelectedWorldId(wid)}
+          bgmPlaying={bgmPlaying}
+          syncState={syncState}
+          pendingCount={pendingSyncCount}
+          onOpenPlaza={() => setScreen({ view: 'plaza' })}
           onSelectMood={(m) => void handleSelectMood(m)}
           onStartQuest={(q) => void openQuest(q)}
-          onOpenStudio={() => setScreen({ view: 'studio' })}
+          onOpenPavilion={openPavilion}
+          onOpenOverview={() => setActiveDrawer({ mode: 'overview' })}
+          onToggleBgm={toggleBgm}
+          onOpenParent={() => {
+            lastWorldViewRef.current = 'roadmap';
+            setShowParentGate(true);
+          }}
+        />
+      )}
+
+      {screen.view === 'plaza' && (
+        <ThemeParkPlaza
+          allQuests={allQuests}
+          profile={profile}
+          dailyGoal={settings.dailyGoal}
+          todayCompletedCount={todayCompletedCount}
+          bgmPlaying={bgmPlaying}
+          syncState={syncState}
+          pendingCount={pendingSyncCount}
+          onSelectMood={(m) => void handleSelectMood(m)}
+          onEnterTierOnRoadmap={(stageNum) =>
+            setScreen({
+              view: 'roadmap',
+              focusStage: stageNum,
+              navNonce: Date.now(),
+            })
+          }
+          onStartQuest={(q) => void openQuest(q)}
+          onOpenPavilion={openPavilion}
+          onOpenOverview={() => setActiveDrawer({ mode: 'overview' })}
+          onToggleBgm={toggleBgm}
+          onOpenParent={() => {
+            lastWorldViewRef.current = 'plaza';
+            setShowParentGate(true);
+          }}
         />
       )}
 
@@ -735,7 +802,7 @@ export function App() {
             setStudioState(next);
             void storageService.saveStudioState(next);
           }}
-          onBack={returnToHub}
+          onBack={returnFromUtility}
         />
       )}
 
@@ -761,7 +828,26 @@ export function App() {
             await storageService.saveSettings(next);
           }}
           onRefreshData={loadAllState}
-          onBack={returnToHub}
+          onBack={returnFromUtility}
+        />
+      )}
+
+      {activeDrawer && (
+        <PavilionDrawerModal
+          mode={activeDrawer.mode}
+          pavilionId={activeDrawer.mode === 'pavilion' ? activeDrawer.pavilionId : undefined}
+          allQuests={allQuests}
+          completedQuestIds={profile.completedQuestIds}
+          attempts={attempts}
+          onSelectQuest={(q) => void openQuest(q)}
+          onLocateOnMap={(stageNum) =>
+            setScreen({
+              view: 'roadmap',
+              focusStage: stageNum,
+              navNonce: Date.now(),
+            })
+          }
+          onClose={() => setActiveDrawer(null)}
         />
       )}
 
@@ -788,10 +874,11 @@ export function App() {
             rewardState.nextQuest ? () => void openQuest(rewardState.nextQuest!) : undefined
           }
           onOpenStudio={() => {
+            lastWorldViewRef.current = 'roadmap';
             setRewardState(null);
             setScreen({ view: 'studio' });
           }}
-          onReturnIsland={returnToHub}
+          onReturnIsland={() => returnToRoadmap(rewardState.completedStageNumber)}
         />
       )}
 
@@ -806,9 +893,10 @@ export function App() {
         />
       )}
 
-      {(screen.view === 'hub' || screen.view === 'quest') && (
+      {(screen.view === 'roadmap' || screen.view === 'plaza' || screen.view === 'quest') && (
         <OwlGuide
-          key={screen.view === 'quest' ? screen.quest.id : 'hub'}
+          key={screen.view === 'quest' ? screen.quest.id : screen.view}
+          variant={isWorld3d ? 'world3d' : 'paper'}
           quest={screen.view === 'quest' ? screen.quest : undefined}
           onOwlOpen={() => {
             recordPlayActivity(false);
