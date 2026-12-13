@@ -165,7 +165,7 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
                   onSelectQuest(nextPavilionItem.quest);
                 }}
               >
-                🦊 {pavilionDoneCount >= pavilionEntries.length ? '重温本馆第 1 关' : '继续本馆下一关 →'}
+                🦉 {pavilionDoneCount >= pavilionEntries.length ? '重温本馆第 1 关' : '继续本馆下一关 →'}
               </button>
             )}
             <button
@@ -276,7 +276,7 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
                               </span>
                               <span className="drawer-quest-card__lvl">{quest.level}</span>
                               <span className="drawer-quest-card__badge">
-                                {isDone ? (isSparkle ? '✨✅' : '✅') : isNext ? '🦊 下一关' : '⬜'}
+                                {isDone ? (isSparkle ? '✨✅' : '✅') : isNext ? '🦉 下一关' : '⬜'}
                               </span>
                             </div>
                             <div className="drawer-quest-card__zh">{stripZhNote(quest.titleZh)}</div>
@@ -392,7 +392,7 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
                                   {SUBSKILL_ICON_MAP[entry.quest.subSkill]} {entry.quest.level}
                                 </span>
                                 <span>
-                                  {isDone ? (isSparkle ? '✨✓' : '✓') : isNext ? '🦊' : '○'}
+                                  {isDone ? (isSparkle ? '✨✓' : '✓') : isNext ? '🦉' : '○'}
                                 </span>
                               </div>
                               <div className="overview-tile-3d__zh">

@@ -258,21 +258,21 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path d={fullPath} fill="none" stroke="rgba(36, 102, 38, 0.22)" strokeWidth={46} strokeLinecap="round" />
-        <path d={fullPath} fill="none" stroke="#C5AE8A" strokeWidth={34} strokeLinecap="round" />
-        <path d={fullPath} fill="none" stroke="#F4E6C5" strokeWidth={25} strokeLinecap="round" />
+        <path d={fullPath} fill="none" stroke="rgba(20, 92, 34, 0.25)" strokeWidth={48} strokeLinecap="round" />
+        <path d={fullPath} fill="none" stroke="#C9823C" strokeWidth={36} strokeLinecap="round" />
+        <path d={fullPath} fill="none" stroke="#FFF0C2" strokeWidth={26} strokeLinecap="round" />
         <path
           d={fullPath}
           fill="none"
-          stroke="rgba(255, 255, 255, 0.58)"
+          stroke="rgba(255, 255, 255, 0.65)"
           strokeWidth={3}
           strokeDasharray="12 14"
           strokeLinecap="round"
         />
         {litPath && (
           <>
-            <path d={litPath} fill="none" stroke="#3FA96E" strokeWidth={18} strokeLinecap="round" opacity={0.92} />
-            <path d={litPath} fill="none" stroke="#BFF6B3" strokeWidth={6} strokeLinecap="round" opacity={0.8} />
+            <path d={litPath} fill="none" stroke="#18D6A4" strokeWidth={18} strokeLinecap="round" opacity={0.95} />
+            <path d={litPath} fill="none" stroke="#D4FFF2" strokeWidth={6} strokeLinecap="round" opacity={0.85} />
           </>
         )}
       </svg>
@@ -396,8 +396,8 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
               aria-expanded={worldMenuOpen}
             >
               <img
-                src="./assets/world3d/mascot_pieghetta_3d.webp"
-                alt=""
+                src="./assets/world3d/hero_owl_wonder.webp"
+                alt="Wonder Owl"
                 className="world-capsule-btn__fox"
               />
               <span className="world-capsule-btn__text">
@@ -570,16 +570,16 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
         }}
       >
         <div className="roadmap-world" style={{ width: `${totalWidth}px` }}>
-          {/* 3 Seamless 3D Illustrated Backdrop Zones */}
+          {/* 3 Seamless Wonder 3D Illustrated Backdrop Zones */}
           <div className="roadmap-zones" aria-hidden="true">
             <div className="roadmap-zone-slot" style={{ left: '1080px' }}>
-              <img src="./assets/world3d/road_zone_1.webp" alt="" className="roadmap-zone-img" />
+              <img src="./assets/world3d/road_zone_1_wonder.webp" alt="" className="roadmap-zone-img" />
             </div>
             <div className="roadmap-zone-slot" style={{ left: '3240px' }}>
-              <img src="./assets/world3d/road_zone_2.webp" alt="" className="roadmap-zone-img" />
+              <img src="./assets/world3d/road_zone_2_wonder.webp" alt="" className="roadmap-zone-img" />
             </div>
             <div className="roadmap-zone-slot" style={{ left: '5400px' }}>
-              <img src="./assets/world3d/road_zone_3.webp" alt="" className="roadmap-zone-img" />
+              <img src="./assets/world3d/road_zone_3_wonder.webp" alt="" className="roadmap-zone-img" />
             </div>
           </div>
 
@@ -661,16 +661,19 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
                     </span>
                   )}
 
-                  {/* 3D Pieghetta Mascot Standing on Active Next Cube */}
+                  {/* Wonder Owl Hero Standing on Active Next Cube */}
                   {isNext && (
-                    <div className="stage-mascot-stand" aria-hidden="true">
-                      <span className="stage-mascot-tag">下一关</span>
-                      <img
-                        src="./assets/world3d/mascot_pieghetta_3d.webp"
-                        alt="Pieghetta 3D"
-                        className="stage-mascot-img"
-                      />
-                    </div>
+                    <>
+                      <span className="stage-wonder-aura" aria-hidden="true" />
+                      <div className="stage-mascot-stand" aria-hidden="true">
+                        <span className="stage-mascot-tag">下一关</span>
+                        <img
+                          src="./assets/world3d/hero_owl_wonder.webp"
+                          alt="Wonder Owl Hero"
+                          className="stage-mascot-img"
+                        />
+                      </div>
+                    </>
                   )}
 
                   {/* Main 3D Stage Cube */}
@@ -716,7 +719,7 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
 
                     {isDone && (
                       <span className="stage-cube__mark">
-                        {isSparkle ? '✨' : '✓'}
+                        {isSparkle ? '✨' : '⭐'}
                       </span>
                     )}
                   </button>

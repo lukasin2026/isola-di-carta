@@ -20,10 +20,10 @@ function getStepGuide(quest?: Quest): StepGuide {
       howIt: [
         'Scorri la strada 3D da sinistra a destra per vedere tutte le 60 tappe, oppure usa la capsula in alto (W1–W6) per saltare subito a un capitolo.',
         'I cubi colorati sono completati e rigiocabili; i cubi grigi ti aspettano e puoi aprirli in qualsiasi ordine! Tocca un cubo per vedere il titolo e poi premi «▶ 开始闯关».',
-        'In basso trovi i 6 Padiglioni delle sfide e «📖 60关总表»; in alto a sinistra, il grande tasto arancione ← porta alla Piazza 3D dei 3 Parchi!',
+        'Segui il gufetto esploratore con il cappello rosso con la stella! In basso trovi i 6 Padiglioni e «📖 60关总表»; in alto a sinistra il tasto arancione ← porta alla Piazza 3D!',
       ],
       howZh: [
-        '左右滑动 3D 风景路线图可浏览全部 60 关，点顶部「W1–W6」胶囊可直接飞跃到对应章节，点「🎯 第 N 关」一秒回到小狐狸推荐关。',
+        '左右滑动 3D 惊奇花之王国路线图可浏览全部 60 关，点顶部「W1–W6」胶囊可直接飞跃到对应章节，点「🎯 第 N 关」一秒回到冒险小猫头鹰身边。',
         '彩色 3D 方块 = 已点亮（可重玩），灰色方块 = 未完成（任意灰块都能直接点击先看预览再闯关）。',
         '底部是一排「主题挑战馆」（语用剧场 / 词库折纸 / 阅读灯塔 / 数学工坊 / 心声树洞 / 折纸乐园）和「📖 60关总表」；点左上角大橙色 ← 返回键，还能进入 3D 主题乐园大厅！',
       ],
@@ -193,15 +193,15 @@ export const OwlGuide: React.FC<OwlGuideProps> = ({
           type="button"
           className="owl-fab--world3d no-print"
           onClick={handleToggle}
-          aria-label="Chiedi aiuto al Gufo Saggio · 点击智慧猫头鹰获取提示"
+          aria-label="Chiedi aiuto al Gufo Saggio · 点击猫头鹰博士获取提示"
           title="Gufo Saggio · 不知道怎么做？点我提示"
         >
           <img
-            src="./assets/world3d/mascot_gufo_3d.webp"
-            alt="Gufo 3D"
+            src="./assets/world3d/helper_owl_wonder.webp"
+            alt="Gufo Saggio Wonder"
             className="owl-fab--world3d__img"
           />
-          <span className="owl-fab--world3d__tag">Gufo 提示</span>
+          <span className="owl-fab--world3d__tag">Gufo 博士</span>
         </button>
       ) : (
         <button
@@ -232,16 +232,20 @@ export const OwlGuide: React.FC<OwlGuideProps> = ({
             <circle cx="51" cy="36" r="5" fill="#2C2825" />
             <circle cx="31.5" cy="34" r="1.8" fill="#FFFFFF" />
             <circle cx="49.5" cy="34" r="1.8" fill="#FFFFFF" />
+            {/* Professor golden round spectacles */}
+            <circle cx="33" cy="36" r="10.8" fill="none" stroke="#E09D1B" strokeWidth="2.2" />
+            <circle cx="51" cy="36" r="10.8" fill="none" stroke="#E09D1B" strokeWidth="2.2" />
+            <path d="M43.5,35.5 Q42,34.5 40.5,35.5" fill="none" stroke="#E09D1B" strokeWidth="2" />
             {/* Cute golden beak */}
             <polygon points="38,41 46,41 42,47" fill="#E7B24B" />
-            {/* Tiny teal bow tie */}
-            <polygon points="35,66 42,69 35,72" fill="#2A8C82" />
-            <polygon points="49,66 42,69 49,72" fill="#2A8C82" />
-            <circle cx="42" cy="69" r="2.2" fill="#E7B24B" />
+            {/* Royal-blue bow tie */}
+            <polygon points="35,66 42,69 35,72" fill="#2563EB" />
+            <polygon points="49,66 42,69 49,72" fill="#2563EB" />
+            <circle cx="42" cy="69" r="2.2" fill="#FFD426" />
           </svg>
           <span className="owl-fab__label">
             <strong>Gufo</strong>
-            <span>点我提示</span>
+            <span>博士提示</span>
           </span>
         </button>
       )}

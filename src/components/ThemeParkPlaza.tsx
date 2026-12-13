@@ -85,10 +85,10 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
 
   return (
     <div className="plaza-root" data-view="theme-park-plaza">
-      {/* Unified 3D Diorama Backdrop */}
+      {/* Unified Wonder 3D Diorama Backdrop */}
       <img
-        src="./assets/world3d/plaza_diorama.webp"
-        alt="L'Isola di Carta 3D Theme Park Plaza"
+        src="./assets/world3d/plaza_wonder.webp"
+        alt="L'Isola di Carta Wonder 3D Theme Park Plaza"
         className="plaza-backdrop-img"
       />
 
@@ -159,7 +159,7 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
 
         <div className="world3d-hud__center">
           <div className="plaza-welcome-banner">
-            ✨ 第一季星语岛 3D 主题乐园 · 点击任意主题馆进入路线图
+            ✨ 星语惊奇花之王国 · 点击任意 3D 主题馆出发
           </div>
         </div>
 
@@ -290,12 +290,12 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
               {/* Glowing golden pedestal ring */}
               <span className="plaza-tier__halo" aria-hidden="true" />
 
-              {/* Pieghetta 3D mascot standing next to current active landmark */}
+              {/* Wonder Owl Hero standing next to current active landmark */}
               {isCurrentActive && (
                 <span className="plaza-tier__mascot">
                   <img
-                    src="./assets/world3d/mascot_pieghetta_3d.webp"
-                    alt="Pieghetta 3D"
+                    src="./assets/world3d/hero_owl_wonder.webp"
+                    alt="Wonder Owl Hero"
                     className="plaza-tier__mascot-img"
                   />
                 </span>
@@ -329,7 +329,7 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
           >
             {seasonDone >= stages.length
               ? '👑 第一季全通关！重温第 1 关 →'
-              : `🦊 继续第 ${nextStage.stageNumber} 关 · ${nextStage.quest.titleIt} →`}
+              : `🦉 继续第 ${nextStage.stageNumber} 关 · ${nextStage.quest.titleIt} →`}
           </button>
         )}
         <button

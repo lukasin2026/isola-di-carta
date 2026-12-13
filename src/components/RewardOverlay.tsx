@@ -46,16 +46,17 @@ export const RewardOverlay: React.FC<RewardOverlayProps> = ({
         {completedStageNumber && (
           <div
             style={{
-              padding: '4px 12px',
+              padding: '5px 14px',
               borderRadius: '999px',
-              background: 'var(--teal-soft)',
-              color: 'var(--teal-dark)',
+              background: 'linear-gradient(135deg, #E0F9FF 0%, #FFF6CC 100%)',
+              border: '1.5px solid #22C3E8',
+              color: '#0D5E78',
               fontFamily: 'var(--font-zh)',
-              fontSize: '0.82rem',
-              fontWeight: 700,
+              fontSize: '0.84rem',
+              fontWeight: 800,
             }}
           >
-            ✨ 第 {completedStageNumber} 关已水彩点亮！
+            ⭐ 第 {completedStageNumber} 关惊奇点亮！
           </div>
         )}
         <h2 style={{ fontSize: '1.6rem', color: 'var(--teal-dark)' }}>
