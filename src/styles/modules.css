@@ -240,6 +240,13 @@
   gap: 18px;
 }
 
+@media (min-width: 900px) {
+  .game-stage {
+    width: min(100%, 796px);
+    margin-inline: auto;
+  }
+}
+
 .game-stage__head {
   display: flex;
   align-items: center;

@@ -1819,10 +1819,19 @@
   background: rgba(255, 255, 255, 0.85);
   color: var(--ink);
   font-family: var(--font-display);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .drawer-quest-card__lvl {
   color: var(--ink-soft);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.drawer-quest-card__badge {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .drawer-quest-card__zh {
@@ -2242,6 +2251,35 @@
   font-weight: 800;
   color: #92400e;
   cursor: pointer;
+}
+
+.plaza-archive-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.plaza-archive-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 248px;
+  max-width: min(320px, 88vw);
+  padding: 8px;
+  border-radius: 18px;
+  border: 2px solid #ffffff;
+  background: rgba(255, 253, 248, 0.98);
+  box-shadow: 0 14px 32px rgba(24, 58, 86, 0.26);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 80;
+}
+
+.plaza-archive-popover .plaza-archive-pill {
+  width: 100%;
+  justify-content: space-between;
+  font-size: 0.75rem;
 }
 
 .drawer-season-pill {

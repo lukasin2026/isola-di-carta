@@ -62,6 +62,7 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
   onOpenParent,
 }) => {
   const [moodOpen, setMoodOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
 
   const ADVENTURE_WORLDS = currentSeason.worlds;
   const THEME_TIERS = currentSeason.tiers;
@@ -263,20 +264,53 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
             ✨ 返回第 {activeAutoSeason.seasonNumber} 季新课程 →
           </button>
         )}
-        {!isViewingArchived &&
-          archivedSeasons.map((s) => (
+        {!isViewingArchived && archivedSeasons.length === 1 && (
+          <button
+            type="button"
+            className="plaza-archive-pill"
+            onClick={() => {
+              audioEngine.playTap();
+              onSelectArchivedSeason(archivedSeasons[0].id);
+            }}
+          >
+            🏆 已通关旧季档案（第 {archivedSeasons[0].seasonNumber} 季 · {archivedSeasons[0].questIds.length}/{archivedSeasons[0].questIds.length}）
+          </button>
+        )}
+        {!isViewingArchived && archivedSeasons.length > 1 && (
+          <div className="plaza-archive-wrap">
             <button
-              key={s.id}
               type="button"
               className="plaza-archive-pill"
+              aria-expanded={archiveOpen}
               onClick={() => {
                 audioEngine.playTap();
-                onSelectArchivedSeason(s.id);
+                setArchiveOpen((v) => !v);
               }}
             >
-              🏆 已通关旧季档案（第 {s.seasonNumber} 季 · {s.questIds.length}/{s.questIds.length}）
+              <span>🏆 已通关旧季档案（{archivedSeasons.length} 季）</span>
+              <span>{archiveOpen ? '▴' : '▾'}</span>
             </button>
-          ))}
+            {archiveOpen && (
+              <div className="plaza-archive-popover" role="menu">
+                {archivedSeasons.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className="plaza-archive-pill"
+                    onClick={() => {
+                      audioEngine.playTap();
+                      setArchiveOpen(false);
+                      onSelectArchivedSeason(s.id);
+                    }}
+                  >
+                    <span>🏆 第 {s.seasonNumber} 季 · {s.titleZh}</span>
+                    <span>{s.questIds.length}/{s.questIds.length}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Sky Floating Special Portals (matching HongEn top flying balloons/dragons) */}

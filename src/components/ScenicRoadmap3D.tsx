@@ -470,7 +470,12 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
                   {activeWorld.icon} S{currentSeason.seasonNumber} · W{activeWorld.index} · {activeWorld.titleZh}
                 </strong>
                 <small>
-                  {(activeWorld.index - 1) * 10 + 1}–{activeWorld.index * 10} 关
+                  {(() => {
+                    const ws = worldStagesMap.get(activeWorld.id) ?? [];
+                    const firstNum = ws[0]?.stageNumber ?? (activeWorld.index - 1) * 10 + 1;
+                    const lastNum = ws[ws.length - 1]?.stageNumber ?? activeWorld.index * 10;
+                    return `${firstNum}–${lastNum} 关`;
+                  })()}
                 </small>
               </span>
               <span className="world-capsule-btn__caret">{worldMenuOpen ? '▴' : '▾'}</span>
