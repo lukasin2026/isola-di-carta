@@ -8,6 +8,7 @@ import type {
   SessionRecord,
   VoiceClipRecord,
 } from '../types/curriculum';
+import { isRetiredCustomPack } from '../data/seasons';
 import { storageService } from './storageService';
 
 export interface SyncStatusResult {
@@ -298,17 +299,23 @@ export const driveSyncService = {
       if (!res.ok) {
         return { ok: false, message: res.error || '拉取关卡包失败' };
       }
+      const existingPacks = await storageService.getCustomPacks();
+      for (const existing of existingPacks) {
+        if (isRetiredCustomPack(existing)) {
+          await storageService.deleteCustomPack(existing.packId);
+        }
+      }
       const packs = res.packs ?? [];
       let validCount = 0;
       for (const p of packs) {
-        if (p && p.packId && Array.isArray(p.quests)) {
+        if (p && p.packId && Array.isArray(p.quests) && !isRetiredCustomPack(p)) {
           await storageService.saveCustomPack(p);
           validCount += 1;
         }
       }
       return {
         ok: true,
-        message: `已从 Drive 同步 ${validCount} 个自定义关卡包`,
+        message: `已从 Drive 同步 ${validCount} 个新课程关卡包`,
         packsLoaded: validCount,
       };
     } catch (err) {

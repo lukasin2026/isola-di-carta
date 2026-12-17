@@ -21,6 +21,7 @@ import {
   buildSeasonStageMap,
   getSeasonProgress,
   getUnassignedBonusQuests,
+  isRetiredCustomPack,
   pickDefaultSeason,
 } from './data/seasons';
 import { ORIGAMI_CHARMS, getCharmById } from './data/charms';
@@ -216,8 +217,14 @@ export function App() {
       ttsService.configure(activeSettings);
       audioEngine.setBgmVolume(activeSettings.bgmVolume ?? 'soft');
 
+      const activePacks = packs.filter((pack) => !isRetiredCustomPack(pack));
+      const staleRetiredPacks = packs.filter((pack) => isRetiredCustomPack(pack));
+      for (const stale of staleRetiredPacks) {
+        void storageService.deleteCustomPack(stale.packId);
+      }
+
       let latestCompletedIds = p.completedQuestIds;
-      const merged = mergeQuests(packs);
+      const merged = mergeQuests(activePacks);
 
       setProfile(p);
       setSettings(activeSettings);
@@ -225,7 +232,7 @@ export function App() {
       setAttempts(att);
       setSessions(sess);
       setVoiceClips(vc);
-      setCustomPacks(packs);
+      setCustomPacks(activePacks);
       setPendingSyncCount(q.length);
       setSeenRuleKinds(seen);
       setReady(true);
@@ -247,8 +254,11 @@ export function App() {
           if (!cancelled) setPendingSyncCount(nextQueue.length);
         });
         void driveSyncService.pullCustomPacks(activeSettings).then(async (res) => {
-          if ((res.packsLoaded ?? 0) > 0 && !cancelled) {
-            setCustomPacks(await storageService.getCustomPacks());
+          if ((res.ok || (res.packsLoaded ?? 0) > 0) && !cancelled) {
+            const refreshed = await storageService.getCustomPacks();
+            if (!cancelled) {
+              setCustomPacks(refreshed.filter((pack) => !isRetiredCustomPack(pack)));
+            }
           }
         });
         void driveSyncService.pullCloudProgress(activeSettings).then(async (cloud) => {

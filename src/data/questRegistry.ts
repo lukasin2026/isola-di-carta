@@ -1,35 +1,32 @@
 import type { CustomQuestPack, ModuleId, Quest } from '../types/curriculum';
-import { FARO_QUESTS } from './quests/faroQuests';
-import { FUMETTI_QUESTS } from './quests/fumettiQuests';
-import { PAROLE_QUESTS } from './quests/paroleQuests';
-import { VOCE_QUESTS } from './quests/voceQuests';
-import { S2_FARO_QUESTS } from './quests/season2/s2FaroQuests';
-import { S2_FUMETTI_QUESTS } from './quests/season2/s2FumettiQuests';
-import { S2_PAROLE_QUESTS } from './quests/season2/s2ParoleQuests';
-import { S2_VOCE_QUESTS } from './quests/season2/s2VoceQuests';
 import { GENERATED_SEASON_QUESTS } from './generatedSeasons';
+import {
+  RETIRED_COMPLETED_QUEST_IDS,
+  isRetiredCustomPack,
+} from './seasons';
 
-export const BUILTIN_QUESTS: Quest[] = [
-  ...FUMETTI_QUESTS,
-  ...PAROLE_QUESTS,
-  ...FARO_QUESTS,
-  ...VOCE_QUESTS,
-  ...S2_FUMETTI_QUESTS,
-  ...S2_PAROLE_QUESTS,
-  ...S2_FARO_QUESTS,
-  ...S2_VOCE_QUESTS,
-  // Season 3+ (auto-generated JSON packs in src/data/generatedSeasons/)
-  ...GENERATED_SEASON_QUESTS,
-];
+// Only active unplayed seasons (Season 3+, 260 quests) are shipped in the online bundle;
+// completed Seasons 1 & 2 (120 quests) have been retired.
+export const BUILTIN_QUESTS: Quest[] = [...GENERATED_SEASON_QUESTS];
 
 export function mergeQuests(customPacks: CustomQuestPack[]): Quest[] {
   const byId = new Map<string, Quest>();
   for (const q of BUILTIN_QUESTS) {
-    byId.set(q.id, q);
+    if (!RETIRED_COMPLETED_QUEST_IDS.has(q.id)) {
+      byId.set(q.id, q);
+    }
   }
   for (const pack of customPacks) {
+    if (isRetiredCustomPack(pack)) continue;
     for (const q of pack.quests) {
-      if (q && q.id && q.module && q.kind && !byId.has(q.id)) {
+      if (
+        q &&
+        q.id &&
+        q.module &&
+        q.kind &&
+        !RETIRED_COMPLETED_QUEST_IDS.has(q.id) &&
+        !byId.has(q.id)
+      ) {
         byId.set(q.id, q);
       }
     }

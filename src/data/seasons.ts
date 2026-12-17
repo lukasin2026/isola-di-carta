@@ -260,7 +260,31 @@ export const SEASON_2: AdventureSeason = {
   questIds: SEASON_2_WORLDS.flatMap((w) => w.questIds),
 };
 
-export const BUILTIN_SEASONS: AdventureSeason[] = [SEASON_1, SEASON_2];
+// Completed Seasons 1 & 2 (120/120 confirmed done) are retired from the active
+// online catalog so only unplayed Seasons 3+ remain live. Their ID lists are
+// kept here strictly as a filter guard to purge stale local/cloud caches.
+export const BUILTIN_SEASONS: AdventureSeason[] = [];
+
+export const RETIRED_SEASON_NUMBERS: ReadonlySet<number> = new Set([1, 2]);
+export const RETIRED_PACK_IDS: ReadonlySet<string> = new Set([
+  'pack_v5_cognitive_boost_10',
+  'pack_v6_season1_complete_12',
+  'pack_v9_season2_wonder_60',
+  'pack_milano_bonus_01',
+]);
+export const RETIRED_COMPLETED_QUEST_IDS: ReadonlySet<string> = new Set([
+  ...SEASON_1.questIds,
+  ...SEASON_2.questIds,
+]);
+
+export function isRetiredCustomPack(pack: CustomQuestPack): boolean {
+  if (RETIRED_PACK_IDS.has(pack.packId)) return true;
+  if (pack.seasonMeta && RETIRED_SEASON_NUMBERS.has(pack.seasonMeta.seasonNumber)) return true;
+  return (
+    pack.quests.length > 0 &&
+    pack.quests.every((q) => RETIRED_COMPLETED_QUEST_IDS.has(q.id))
+  );
+}
 
 const DEFAULT_TIER_COLORS = [
   { accent: '#F59E0B', grad: 'linear-gradient(180deg, #FFB732 0%, #E67E22 100%)', anchor: 19 },
@@ -372,10 +396,11 @@ export function buildAllSeasons(
   ];
 
   for (const pack of sortedPacks) {
+    if (isRetiredCustomPack(pack)) continue;
     const meta = pack.seasonMeta;
     if (!meta) continue;
 
-    // Built-in Season 1 & 2 mirror packs are already bundled natively
+    // Retired Seasons 1 & 2 never re-enter active seasons
     if (meta.seasonId === 'season_1' || meta.seasonNumber === 1) continue;
     if (meta.seasonId === 'season_2' || meta.seasonNumber === 2) continue;
     if (seasonsMap.has(meta.seasonId) || numberSet.has(meta.seasonNumber)) continue;
