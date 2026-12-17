@@ -6,6 +6,8 @@ import type {
   NextPlanRecommendation,
   ParentSettings,
   Quest,
+  SchoolSubject,
+  SchoolSubjectMetric,
   SessionRecord,
   SubSkill,
   UserProfile,
@@ -68,6 +70,13 @@ export const DOMAIN_META_LIST: DomainMeta[] = [
     labelZh: '故事叙事连贯性',
     labelIt: 'Coerenza narrativa',
     welcomedBaseline: 'Narrazione spontanea non lineare e frammentata',
+  },
+  {
+    subSkill: 'concept_match',
+    module: 'parole',
+    labelZh: '概念连线分类（初一实践）',
+    labelIt: 'Collegamenti e classificazione',
+    welcomedBaseline: 'PDP Strumento compensativo: collegamenti e mappe visive',
   },
   {
     subSkill: 'reading_comprehension',
@@ -275,7 +284,92 @@ export function selectDailyAdventureQuests(
   return selected;
 }
 
-export function generateNextPlan(metrics: DomainMetric[]): NextPlanRecommendation {
+const SCHOOL_SUBJECT_DEFS: Array<{
+  subject: SchoolSubject;
+  labelIt: string;
+  labelZh: string;
+  icon: string;
+  accentColor: string;
+}> = [
+  { subject: 'antologia', labelIt: 'Antologia', labelZh: '文学阅读与叙事', icon: '📖', accentColor: '#E11D48' },
+  { subject: 'epica', labelIt: 'Epica', labelZh: '神话与荷马史诗', icon: '⚔️', accentColor: '#D97706' },
+  { subject: 'storia', labelIt: 'Storia', labelZh: '中世纪与欧洲史', icon: '🏛️', accentColor: '#7C3AED' },
+  { subject: 'scienze', labelIt: 'Scienze', labelZh: '科学方法与生物物质', icon: '🔬', accentColor: '#059669' },
+];
+
+export function computeSchoolSubjectMetrics(
+  attempts: AttemptRecord[],
+  allQuests: Quest[],
+  completedQuestIds: string[] = []
+): SchoolSubjectMetric[] {
+  const questById = new Map(allQuests.map((q) => [q.id, q]));
+  const completedSet = new Set(completedQuestIds);
+
+  return SCHOOL_SUBJECT_DEFS.map((def) => {
+    const subjectQuests = allQuests.filter((q) => q.schoolSubject === def.subject);
+    const totalQuests = subjectQuests.length;
+    const completedQuests = subjectQuests.filter((q) => completedSet.has(q.id)).length;
+
+    const subjectAttempts = attempts.filter((a) => {
+      const resolvedSubject = a.schoolSubject ?? questById.get(a.questId)?.schoolSubject;
+      return resolvedSubject === def.subject;
+    });
+
+    const totalAttempts = subjectAttempts.length;
+    const firstTryRate =
+      totalAttempts > 0
+        ? subjectAttempts.filter((a) => a.firstTrySuccess).length / totalAttempts
+        : 0;
+    const chineseHintRate =
+      totalAttempts > 0
+        ? subjectAttempts.filter((a) => a.usedChineseHint).length / totalAttempts
+        : 0;
+    const avgThinkingTimeMs =
+      totalAttempts > 0
+        ? subjectAttempts.reduce((sum, a) => sum + a.thinkingTimeMs, 0) / totalAttempts
+        : 0;
+
+    const masteryScore =
+      totalAttempts === 0
+        ? 35
+        : Math.round(
+            Math.min(
+              100,
+              Math.max(25, firstTryRate * 72 + (1 - chineseHintRate) * 18 + Math.min(totalAttempts, 5) * 2)
+            )
+          );
+
+    const strugglingAttempt = [...subjectAttempts]
+      .reverse()
+      .find((a) => !a.firstTrySuccess || a.usedChineseHint);
+    const nextUnfinished = subjectQuests.find((q) => !completedSet.has(q.id));
+    const focusUnitZh =
+      (strugglingAttempt && questById.get(strugglingAttempt.questId)?.unitTagZh) ||
+      nextUnfinished?.unitTagZh ||
+      subjectQuests[0]?.unitTagZh;
+
+    return {
+      subject: def.subject,
+      labelIt: def.labelIt,
+      labelZh: def.labelZh,
+      icon: def.icon,
+      accentColor: def.accentColor,
+      totalQuests,
+      completedQuests,
+      totalAttempts,
+      firstTryRate,
+      chineseHintRate,
+      avgThinkingTimeMs,
+      masteryScore,
+      focusUnitZh,
+    };
+  });
+}
+
+export function generateNextPlan(
+  metrics: DomainMetric[],
+  subjectMetrics: SchoolSubjectMetric[] = []
+): NextPlanRecommendation {
   const active = metrics.filter((m) => m.totalAttempts > 0);
   const strengths = active
     .filter((m) => m.firstTryRate >= 0.75)
@@ -308,9 +402,10 @@ export function generateNextPlan(metrics: DomainMetric[]): NextPlanRecommendatio
         lexical_naming: '结合视觉分类与 WISC-IV 相似性联想，强化意语具体名词与抽象类别词的互连。',
         synonyms: '鼓励用更精准的意语近义词替代通用动词/形容词（如 guardare → osservare），配合音频跟读。',
         narrative_order: '用四格连环故事练习时间连接词（Prima / Poi / All’improvviso / Alla fine），提升叙事线性度。',
+        concept_match: '善用「Mappa Lampo 闪电导图」+ 概念分类配对板，用视觉归类吃透历史朝代、生物五界与修辞分类。',
         reading_comprehension: '采用分段阅读 + 句内点击词意卡 + 证据句回溯，先读懂问题指令（consegne）再作答。',
         math_word_problem: '继续发挥心算强项，先让羽墨点击关键词生成图形条模型（Bar Model），再列式计算。',
-        oral_expression: '保持“只鼓励、不打分”的树洞录音模式，优先用起手句砖块说出 1–2 句完整感受即可。',
+        oral_expression: '保持“只鼓励、不打分”的树洞录音与「模拟口头回答」模式，用关键词卡片说出完整课堂要点。',
       };
 
       return {
@@ -330,6 +425,12 @@ export function generateNextPlan(metrics: DomainMetric[]): NextPlanRecommendatio
         )
       : 0;
 
+  const activeSubjects = subjectMetrics.filter((s) => s.totalAttempts > 0);
+  const lowestSubject = [...activeSubjects].sort((a, b) => a.masteryScore - b.masteryScore)[0];
+  const subjectHint = lowestSubject
+    ? ` 初一学科方面建议优先用「📚 初一学科复习馆 → 考前导图速览」巩固 ${lowestSubject.labelIt}（当前首试 ${Math.round(lowestSubject.firstTryRate * 100)}%）。`
+    : '';
+
   return {
     generatedAt: new Date().toISOString(),
     strengthsZh: strengths,
@@ -337,14 +438,15 @@ export function generateNextPlan(metrics: DomainMetric[]): NextPlanRecommendatio
     weeklySummaryZh:
       totalAttempts === 0
         ? '目前尚无真实作答记录。可先开启“预览示例数据”查看分析效果，或让羽墨在平板上完成今天的 3 个轻冒险关卡。'
-        : `累计记录 ${totalAttempts} 次闯关练习，整体中文提示依赖度为 ${avgHint}%。建议下周优先巩固「${priorityList[0]?.titleZh ?? '语用理解'}」与「${priorityList[1]?.titleZh ?? '阅读审题'}」，保持每次 10–15 分钟的轻松节奏。`,
+        : `累计记录 ${totalAttempts} 次闯关练习，整体中文提示依赖度为 ${avgHint}%。建议下周优先巩固「${priorityList[0]?.titleZh ?? '语用理解'}」与「${priorityList[1]?.titleZh ?? '阅读审题'}」，保持每次 10–15 分钟的轻松节奏。${subjectHint}`,
   };
 }
 
 export function buildAiAnalysisPromptBundle(
   attempts: AttemptRecord[],
   sessions: SessionRecord[],
-  metrics: DomainMetric[]
+  metrics: DomainMetric[],
+  subjectMetrics: SchoolSubjectMetric[] = []
 ): string {
   const compactStats = metrics.map((m) => ({
     subSkill: m.subSkill,
@@ -365,26 +467,44 @@ export function buildAiAnalysisPromptBundle(
       questId: a.questId,
       subSkill: a.subSkill,
       level: a.level,
+      schoolSubject: a.schoolSubject,
       attempts: a.attemptCount,
       usedZhHint: a.usedChineseHint,
       owlHelpClicks: a.owlHelpClicks ?? 0,
       errorNotes: a.errorNotes,
     }));
 
-  return `你是一位精通意大利小学课程（IV–V primaria / 1ª media）、儿童语言发育障碍（ICD-10 F80.2）与社交焦虑（F40.10）的双语语言治疗与教育设计师。
-以下是羽墨（Yumo，小学高年级–初一衔接阶段，视觉空间IRP=135、加工速度IVE=132、计算132；弱项为语用APL Medea <5%、词汇命名 -2SD、阅读理解 <5%、应用题审题 5%）在《折纸星语岛》的最新练习数据：
+  const subjectSummary =
+    subjectMetrics.length > 0
+      ? `\n\n### 3. 意大利初一四科（1ª Media）掌握度\n${JSON.stringify(
+          subjectMetrics.map((s) => ({
+            subject: s.subject,
+            completed: `${s.completedQuests}/${s.totalQuests}`,
+            attempts: s.totalAttempts,
+            firstTryPct: Math.round(s.firstTryRate * 100),
+            zhHintPct: Math.round(s.chineseHintRate * 100),
+            masteryScore: s.masteryScore,
+            focusUnitZh: s.focusUnitZh,
+          })),
+          null,
+          2
+        )}`
+      : '';
+
+  return `你是一位精通意大利初一课程（1ª media：Antologia, Epica, Storia, Scienze）、儿童语言发育障碍（ICD-10 F80.2）与社交焦虑（F40.10）的双语语言治疗与教育设计师。
+以下是羽墨（Yumo，初一年级，视觉空间IRP=135、加工速度IVE=132、计算132；弱项为语用APL Medea <5%、词汇命名 -2SD、阅读理解 <5%、应用题审题 5%）在《折纸星语岛》的最新练习数据：
 
 ### 1. 领域统计汇总
 ${JSON.stringify(compactStats, null, 2)}
 
 ### 2. 最近触发中文提示或需要二次思考的题目
-${JSON.stringify(recentErrors, null, 2)}
+${JSON.stringify(recentErrors, null, 2)}${subjectSummary}
 
-### 3. 最近会话数：${sessions.length}
+### 4. 最近会话数：${sessions.length}
 
 ---
 请你完成两件事：
-1. **用中文给出分析与下周家庭陪伴建议**：指出哪些错误源于“意大利语词汇障碍”（如高频点击中文提示），哪些源于“语用/隐含推理障碍”。
+1. **用中文给出分析与下周家庭陪伴建议**：指出哪些错误源于“意大利语词汇障碍”（如高频点击中文提示），哪些源于“语用/隐含推理障碍”，以及四门初一学科的复习优先级。
 2. **输出一个可直接导入网站或放进 Google Drive \`03_Custom_Packs/\` 目录的 JSON 关卡包**（包含 4 个精准针对她当前薄弱项的意大利语关卡，严格遵守下述 JSON 结构，不要有任何破坏性/惩罚性反馈）：
 
 \`\`\`json
@@ -428,7 +548,8 @@ ${JSON.stringify(recentErrors, null, 2)}
 export function generateItalianClinicianReportMarkdown(
   metrics: DomainMetric[],
   attempts: AttemptRecord[],
-  sessions: SessionRecord[]
+  sessions: SessionRecord[],
+  subjectMetrics: SchoolSubjectMetric[] = []
 ): string {
   const today = new Date().toLocaleDateString('it-IT');
   const active = metrics.filter((m) => m.totalAttempts > 0);
@@ -455,25 +576,38 @@ export function generateItalianClinicianReportMarkdown(
     )
     .join('\n');
 
+  const activeSubjects = subjectMetrics.filter((s) => s.totalAttempts > 0);
+  const subjectSection =
+    activeSubjects.length > 0
+      ? `\n## 3. Andamento Materie Scolastiche (1ª Media — con Mappe Visive)\n| Materia | Completate | Prove | Successo 1° tentativo | Uso supporto | Punteggio |\n| --- | --- | --- | --- | --- | --- |\n${activeSubjects
+          .map(
+            (s) =>
+              `| ${s.labelIt} | ${s.completedQuests}/${s.totalQuests} | ${s.totalAttempts} | ${Math.round(
+                s.firstTryRate * 100
+              )}% | ${Math.round(s.chineseHintRate * 100)}% | ${s.masteryScore}/100 |`
+          )
+          .join('\n')}\n`
+      : '';
+
   return `# Relazione Settimanale di Monitoraggio — L'Isola di Carta
 **Bambina:** Yumo  
 **Data esportazione:** ${today}  
-**Riferimento:** Percorso personalizzato di potenziamento linguistico-pragmatico (F80.2 / F40.10)  
+**Riferimento:** Percorso personalizzato di potenziamento linguistico-pragmatico e supporto 1ª Media (F80.2 / F40.10)  
 
 ## 1. Riepilogo della Partecipazione (Ambiente a Bassa Ansia)
 - **Sessioni registrate:** ${sessions.length} (durata complessiva: ~${totalMinutes} minuti)
 - **Attività completate:** ${attempts.length}
 - **Tempo medio di pausa riflessiva prima della risposta:** ${avgPause} secondi *(rispettato il profilo privo di timer o penalizzazioni)*
-- **Supporto visivo & sintesi vocale:** Tutti i quesiti sono stati accompagnati da esempio esplicito iniziale, lettore vocale \`it-IT\` e glossario cinese facoltativo per ridurre il carico emotivo.
+- **Supporto visivo & sintesi vocale:** Tutti i quesiti sono stati accompagnati da mappe concettuali visive (*Mappa Lampo*), esempio esplicito iniziale, lettore vocale \`it-IT\` e glossario bilingue facoltativo.
 
 ## 2. Profilo per Dominio Cognitivo-Linguistico
 | Dominio | Baseline Clinica (2025) | Prove | Successo 1° tentativo | Uso supporto ZH | Pausa media | Livello attuale |
 | --- | --- | --- | --- | --- | --- | --- |
 ${rows || '| Nessun dato registrato | — | 0 | — | — | — | L1 |'}
-
-## 3. Osservazioni Qualitative e Indicazioni per l'Équipe (Logopedia / Psicoterapia)
-- **Canale di forza (IRP 135 / Calcolo 132):** L'uso di modelli visivi a barre per i problemi aritmetici e di vignette illustrate favorisce la comprensione delle consegne senza attivare ansia da prestazione.
+${subjectSection}
+## 4. Osservazioni Qualitative e Indicazioni per l'Équipe (Logopedia / Psicoterapia)
+- **Canale di forza (IRP 135 / Calcolo 132):** L'uso di modelli visivi a barre, mappe concettuali (*Mappa Lampo*) e collegamenti tattili favorisce la comprensione delle materie scolastiche senza attivare ansia da prestazione.
 - **Dissociazione Lessico vs. Pragmatica:** Un elevato ricorso al glossario cinese indica difficoltà lessicale specifica; errori con basso uso del glossario segnalano difficoltà nell'inferenza pragmatica o nella sequenza dei turni comunicativi.
-- **Prossimo passo consigliato:** Consolidare le aree con successo al 1° tentativo inferiore al 65% mantenendo sessioni brevi (10–15 minuti) per prevenire l'affaticabilità attentiva.
+- **Prossimo passo consigliato:** Consolidare le aree con successo al 1° tentativo inferiore al 65% mantenendo sessioni brevi (10–15 minuti) e utilizzando l'allenamento protetto *Prova Orale Serena* prima delle interrogazioni in classe.
 `;
 }

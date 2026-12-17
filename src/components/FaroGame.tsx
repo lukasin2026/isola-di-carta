@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { FaroQuest } from '../data/quests/faroQuests';
-import type { AttemptRecord } from '../types/curriculum';
+import type { AttemptRecord, TermGlossaryEntry } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
 import { ComicIllustration } from './ComicIllustration';
+import { GlossaryPopover, GlossaryText } from './GlossaryText';
+import { MappaLampoCard } from './MappaLampoCard';
 
 interface FaroGameProps {
   quest: FaroQuest;
@@ -29,6 +31,7 @@ export const FaroGame: React.FC<FaroGameProps> = ({
   const [attemptCount, setAttemptCount] = useState(0);
   const [nudgeMessage, setNudgeMessage] = useState('');
   const [solved, setSolved] = useState(false);
+  const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
 
   // Math state
   const [selectedClauses, setSelectedClauses] = useState<string[]>([]);
@@ -50,6 +53,7 @@ export const FaroGame: React.FC<FaroGameProps> = ({
     setAttemptCount(0);
     setNudgeMessage('');
     setSolved(false);
+    setActiveGlossary(null);
     setSelectedClauses([]);
     setOpSolved(false);
     setSelectedNum(null);
@@ -70,6 +74,13 @@ export const FaroGame: React.FC<FaroGameProps> = ({
     ttsService.speakItalian(text);
   };
 
+  const handleSelectTerm = (entry: TermGlossaryEntry) => {
+    audioEngine.playHint();
+    setUsedHint(true);
+    setActiveGloss(null);
+    setActiveGlossary(entry);
+  };
+
   const finishQuest = (totalTries: number, errorNotes?: string) => {
     setSolved(true);
     audioEngine.playSuccess();
@@ -84,6 +95,7 @@ export const FaroGame: React.FC<FaroGameProps> = ({
       questId: quest.id,
       questTitleIt: quest.titleIt,
       level: quest.level,
+      schoolSubject: quest.schoolSubject,
       firstTrySuccess: totalTries === 1,
       attemptCount: totalTries,
       usedChineseHint: usedHint,
@@ -95,9 +107,24 @@ export const FaroGame: React.FC<FaroGameProps> = ({
     });
   };
 
-  // Render inline clickable vocabulary glosses inside a reading paragraph
+  // Render inline clickable vocabulary glosses (and Prima Media termGlossary) inside a reading paragraph
   const renderCardWithGloss = (cardText: string, gloss: Record<string, string>) => {
-    const entries = Object.entries(gloss);
+    const termByLower = new Map<string, TermGlossaryEntry>();
+    for (const tg of quest.termGlossary ?? []) {
+      termByLower.set(tg.it.trim().toLowerCase(), tg);
+    }
+    const mergedMap = new Map<string, { zh: string; term?: TermGlossaryEntry }>();
+    for (const [k, zh] of Object.entries(gloss)) {
+      const kLow = k.trim().toLowerCase();
+      mergedMap.set(kLow, { zh, term: termByLower.get(kLow) });
+    }
+    for (const [kLow, tg] of termByLower.entries()) {
+      if (!mergedMap.has(kLow)) {
+        mergedMap.set(kLow, { zh: tg.zh, term: tg });
+      }
+    }
+
+    const entries = Array.from(mergedMap.entries());
     if (entries.length === 0) return cardText;
     const escaped = entries
       .map(([k]) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
@@ -106,7 +133,7 @@ export const FaroGame: React.FC<FaroGameProps> = ({
     const parts = cardText.split(regex);
 
     return parts.map((part, idx) => {
-      const matchEntry = entries.find(([k]) => k.toLowerCase() === part.toLowerCase());
+      const matchEntry = mergedMap.get(part.toLowerCase());
       if (!matchEntry) return <React.Fragment key={idx}>{part}</React.Fragment>;
       return (
         <button
@@ -116,7 +143,13 @@ export const FaroGame: React.FC<FaroGameProps> = ({
           onClick={() => {
             audioEngine.playHint();
             setUsedHint(true);
-            setActiveGloss({ word: part, zh: matchEntry[1] });
+            if (matchEntry.term) {
+              setActiveGloss(null);
+              setActiveGlossary(matchEntry.term);
+            } else {
+              setActiveGlossary(null);
+              setActiveGloss({ word: part, zh: matchEntry.zh });
+            }
           }}
         >
           {part}
@@ -156,7 +189,8 @@ export const FaroGame: React.FC<FaroGameProps> = ({
           </span>
           <div>
             <div className="game-stage__eyebrow">
-              Faro delle Storie e dei Numeri · {quest.level} · {quest.titleZh}
+              Faro delle Storie e dei Numeri · {quest.unitTagZh ? `${quest.unitTagZh} · ` : ''}
+              {quest.level} · {quest.titleZh}
             </div>
             <h2 className="game-stage__title">{quest.titleIt}</h2>
           </div>
@@ -194,6 +228,23 @@ export const FaroGame: React.FC<FaroGameProps> = ({
       </div>
 
       <ComicIllustration sceneId={quest.sceneId} />
+
+      {quest.mappaLampo && (
+        <MappaLampoCard
+          mappa={quest.mappaLampo}
+          glossary={quest.termGlossary}
+          onSelectTerm={handleSelectTerm}
+          onSpeak={speak}
+        />
+      )}
+
+      {activeGlossary && (
+        <GlossaryPopover
+          entry={activeGlossary}
+          onSpeak={speak}
+          onClose={() => setActiveGlossary(null)}
+        />
+      )}
 
       {showHint && (
         <div className="scaffold-box">
@@ -275,7 +326,15 @@ export const FaroGame: React.FC<FaroGameProps> = ({
                 ) : !opSolved ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     <div className="instruction-strip">
-                      <span>2️⃣ {quest.questionIt} Quale operazione scegli?</span>
+                      <span>
+                        2️⃣{' '}
+                        <GlossaryText
+                          text={quest.questionIt}
+                          glossary={quest.termGlossary}
+                          onSelectTerm={handleSelectTerm}
+                        />{' '}
+                        Quale operazione scegli?
+                      </span>
                     </div>
                     <div className="choice-grid">
                       {quest.operationChoices.map((op) => (
@@ -406,7 +465,12 @@ export const FaroGame: React.FC<FaroGameProps> = ({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div className="instruction-strip">
                   <span>
-                    Domanda {questionIdx + 1}/{quest.questions.length}: {currentQ.questionIt}
+                    Domanda {questionIdx + 1}/{quest.questions.length}:{' '}
+                    <GlossaryText
+                      text={currentQ.questionIt}
+                      glossary={quest.termGlossary}
+                      onSelectTerm={handleSelectTerm}
+                    />
                   </span>
                   <button
                     type="button"

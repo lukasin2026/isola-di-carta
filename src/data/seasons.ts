@@ -10,6 +10,7 @@ import {
   type StageEntry,
   type ThemeTier,
 } from './adventureMap';
+import { GENERATED_SEASON_PACKS } from './generatedSeasons';
 
 export type AdventureWorldDef = (typeof ADVENTURE_WORLDS)[number];
 
@@ -356,12 +357,19 @@ export function buildAllSeasons(
 
   const questIdsPresent = new Set(allQuests.map((q) => q.id));
 
-  const sortedPacks = [...customPacks].sort((a, b) => {
+  const byNumberThenDate = (a: CustomQuestPack, b: CustomQuestPack) => {
     const numA = a.seasonMeta?.seasonNumber ?? 999;
     const numB = b.seasonMeta?.seasonNumber ?? 999;
     if (numA !== numB) return numA - numB;
     return a.createdAt.localeCompare(b.createdAt);
-  });
+  };
+
+  // Bundled auto-generated seasons (src/data/generatedSeasons/season_N.json) take
+  // priority over any cloud/custom pack that claims the same season number.
+  const sortedPacks = [
+    ...[...GENERATED_SEASON_PACKS].sort(byNumberThenDate),
+    ...[...customPacks].sort(byNumberThenDate),
+  ];
 
   for (const pack of sortedPacks) {
     const meta = pack.seasonMeta;

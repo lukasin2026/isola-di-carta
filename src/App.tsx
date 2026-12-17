@@ -160,6 +160,7 @@ export function App() {
         module: q.module,
         subSkill: q.subSkill,
         level: q.level,
+        schoolSubject: q.schoolSubject,
         titleIt: q.titleIt,
         titleZh: q.titleZh,
       })),

@@ -341,6 +341,10 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
     for (const p of CHALLENGE_PAVILIONS) {
       if (!p.matchesQuest) {
         map.set(p.id, { done: profile.unlockedCharmIds.length, total: 24 });
+      } else if (p.id === 'scuola_media') {
+        const matched = allQuests.filter(p.matchesQuest);
+        const done = matched.filter((q) => completedSet.has(q.id)).length;
+        map.set(p.id, { done, total: matched.length });
       } else {
         const matched = seasonQuests.filter(p.matchesQuest);
         const done = matched.filter((q) => completedSet.has(q.id)).length;
@@ -348,7 +352,7 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
       }
     }
     return map;
-  }, [seasonQuests, completedSet, profile.unlockedCharmIds.length]);
+  }, [allQuests, seasonQuests, completedSet, profile.unlockedCharmIds.length]);
 
   const selectedEntry = useMemo(
     () =>

@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { AttemptRecord, VoceQuest, VoiceClipRecord } from '../types/curriculum';
+import type { AttemptRecord, TermGlossaryEntry, VoceQuest, VoiceClipRecord } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
 import { ComicIllustration } from './ComicIllustration';
+import { GlossaryPopover, GlossaryText } from './GlossaryText';
+import { MappaLampoCard } from './MappaLampoCard';
 
 interface VoceGameProps {
   quest: VoceQuest;
@@ -56,6 +58,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
   const [showHint, setShowHint] = useState(false);
   const [usedHint, setUsedHint] = useState(false);
   const [ttsReplays, setTtsReplays] = useState(0);
+  const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
 
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
@@ -72,6 +75,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
     setShowHint(false);
     setUsedHint(false);
     setTtsReplays(0);
+    setActiveGlossary(null);
     setRecording(false);
     setRecordSeconds(0);
     setAudioUrl(null);
@@ -95,6 +99,12 @@ export const VoceGame: React.FC<VoceGameProps> = ({
   const speak = (text: string) => {
     setTtsReplays((n) => n + 1);
     ttsService.speakItalian(text);
+  };
+
+  const handleSelectTerm = (entry: TermGlossaryEntry) => {
+    audioEngine.playHint();
+    setUsedHint(true);
+    setActiveGlossary(entry);
   };
 
   const startRecording = async () => {
@@ -195,6 +205,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
         questId: quest.id,
         questTitleIt: quest.titleIt,
         level: quest.level,
+        schoolSubject: quest.schoolSubject,
         firstTrySuccess: true,
         attemptCount: 1,
         usedChineseHint: usedHint,
@@ -220,7 +231,8 @@ export const VoceGame: React.FC<VoceGameProps> = ({
           </span>
           <div>
             <div className="game-stage__eyebrow">
-              Albero dei Sussurri · {quest.level} · {quest.titleZh}
+              Albero dei Sussurri · {quest.unitTagZh ? `${quest.unitTagZh} · ` : ''}
+              {quest.level} · {quest.titleZh}
             </div>
             <h2 className="game-stage__title">{quest.titleIt}</h2>
           </div>
@@ -256,6 +268,23 @@ export const VoceGame: React.FC<VoceGameProps> = ({
 
       <ComicIllustration sceneId={quest.sceneId} />
 
+      {quest.mappaLampo && (
+        <MappaLampoCard
+          mappa={quest.mappaLampo}
+          glossary={quest.termGlossary}
+          onSelectTerm={handleSelectTerm}
+          onSpeak={speak}
+        />
+      )}
+
+      {activeGlossary && (
+        <GlossaryPopover
+          entry={activeGlossary}
+          onSpeak={speak}
+          onClose={() => setActiveGlossary(null)}
+        />
+      )}
+
       {showHint && (
         <div className="scaffold-box">
           <div className="scaffold-box__title">🐼 中文脚手架</div>
@@ -264,8 +293,37 @@ export const VoceGame: React.FC<VoceGameProps> = ({
       )}
 
       <div className="instruction-strip">
-        <span>🌙 {quest.promptIt}</span>
+        <span>
+          🌙{' '}
+          <GlossaryText
+            text={quest.promptIt}
+            glossary={quest.termGlossary}
+            onSelectTerm={handleSelectTerm}
+          />
+        </span>
       </div>
+
+      {quest.oralPrepKeywordsIt && quest.oralPrepKeywordsIt.length > 0 && (
+        <div className="oral-prep-box">
+          <div className="oral-prep-box__head">
+            <strong>🎤 Prova Orale Serena · 课堂口试小抄卡</strong>
+            <span>Puoi usare sinonimi e fare pause: conta la tua idea, nessun voto!</span>
+          </div>
+          <div className="oral-prep-chips">
+            {quest.oralPrepKeywordsIt.map((kw) => (
+              <button
+                key={kw.termIt}
+                type="button"
+                className="oral-prep-chip"
+                onClick={() => speak(kw.termIt)}
+              >
+                <strong>🔊 {kw.termIt}</strong>
+                <span>{kw.cueZh}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div>
         <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--ink-soft)', marginBottom: '8px' }}>

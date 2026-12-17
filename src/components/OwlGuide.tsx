@@ -110,6 +110,19 @@ function getStepGuide(quest?: Quest): StepGuide {
           '全部放好后，点击「Leggi tutta la storia」就能连贯听完整个故事！',
         ],
       };
+    case 'concept_match':
+      return {
+        howIt: [
+          'Se c’è la Mappa Lampo in alto, puoi aprirla prima per ripassare l’idea chiave in 10 secondi.',
+          'Passo 1: tocca una tessera a sinistra per selezionarla e ascoltarla.',
+          'Passo 2: tocca a destra la casella o categoria giusta per collegarla!',
+        ],
+        howZh: [
+          '如果上方有「🗺️ 闪电导图」，可以先点开 10 秒钟看懂核心知识脉络。',
+          '第 1 步：先点左边的一张知识卡片（会变黄并自动朗读）。',
+          '第 2 步：再点右边对应的概念或分类盒子，全部配对成功就过关啦！',
+        ],
+      };
     case 'math_word_problem':
       return {
         howIt: [

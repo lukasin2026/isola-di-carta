@@ -1,7 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  buildAllSeasons,
+  getSeasonProgress,
+  pickDefaultSeason,
+} from '../data/seasons';
+import {
   buildAiAnalysisPromptBundle,
   computeDomainMetrics,
+  computeSchoolSubjectMetrics,
   generateItalianClinicianReportMarkdown,
   generateNextPlan,
 } from '../services/adaptiveEngine';
@@ -52,15 +58,17 @@ const RADAR_SHORT_LABELS: Record<string, string> = {
   lexical_naming: '词汇命名',
   synonyms: '近义关联',
   narrative_order: '叙事连贯',
+  concept_match: '概念分类',
   reading_comprehension: '阅读审题',
+  math_word_problem: '数学建模',
 };
 
-// Clean SVG 8-axis cognitive radar chart mapped to clinical baselines
+// Clean SVG 10-axis cognitive radar chart mapped to clinical baselines
 const CognitiveRadarChart: React.FC<{ metrics: DomainMetric[] }> = ({ metrics }) => {
-  const axes = metrics.slice(0, 8);
+  const axes = metrics.filter((m) => m.subSkill !== 'oral_expression');
   const cx = 180;
   const cy = 165;
-  const radius = 104;
+  const radius = 100;
   const total = axes.length;
 
   const pointAt = (idx: number, pct: number) => {
@@ -178,10 +186,24 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   }, [settings]);
 
   const metrics = useMemo(() => computeDomainMetrics(attempts), [attempts]);
-  const nextPlan = useMemo(() => generateNextPlan(metrics), [metrics]);
+  const subjectMetrics = useMemo(
+    () => computeSchoolSubjectMetrics(attempts, allQuests, completedQuestIds),
+    [attempts, allQuests, completedQuestIds]
+  );
+  const activeSeasonInfo = useMemo(() => {
+    const seasons = buildAllSeasons(customPacks, allQuests);
+    const active = pickDefaultSeason(seasons, completedQuestIds);
+    const progress = getSeasonProgress(active, completedQuestIds);
+    return { active, progress };
+  }, [customPacks, allQuests, completedQuestIds]);
+
+  const nextPlan = useMemo(
+    () => generateNextPlan(metrics, subjectMetrics),
+    [metrics, subjectMetrics]
+  );
   const clinicianMarkdown = useMemo(
-    () => generateItalianClinicianReportMarkdown(metrics, attempts, sessions),
-    [metrics, attempts, sessions]
+    () => generateItalianClinicianReportMarkdown(metrics, attempts, sessions, subjectMetrics),
+    [metrics, attempts, sessions, subjectMetrics]
   );
 
   const questCatalog: QuestCatalogItem[] = useMemo(
@@ -191,6 +213,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
         module: q.module,
         subSkill: q.subSkill,
         level: q.level,
+        schoolSubject: q.schoolSubject,
         titleIt: q.titleIt,
         titleZh: q.titleZh,
       })),
@@ -328,7 +351,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
           <section className="parent-grid-2">
             <div className="paper-card" style={{ padding: '20px' }}>
               <h2 style={{ fontSize: '1.16rem', marginBottom: '8px' }}>
-                8 大认知与语用能力雷达（对齐评估基线）
+                10 大认知与学科实践能力雷达（对齐评估基线）
               </h2>
               <p style={{ fontSize: '0.86rem', color: 'var(--ink-soft)', marginBottom: '10px' }}>
                 综合首试成功率、中文提示脱敏程度与思考稳定度计算（0–100）
@@ -375,6 +398,53 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   <strong>高频点“中文提示”</strong> → 卡在意语词汇量；<strong>高频点“🦉猫头鹰”</strong> → 卡在题目指令/步骤理解；<strong>不点提示仍选错</strong> → 卡在语用或隐含推理。
                 </p>
               </div>
+            </div>
+          </section>
+
+          <section className="paper-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <h2 style={{ fontSize: '1.16rem' }}>📚 意大利初一四科掌握度看板（Antologia · Epica · Storia · Scienze）</h2>
+              <span style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', fontWeight: 700 }}>
+                {activeSeasonInfo.active.titleZh}（{activeSeasonInfo.progress.done}/{activeSeasonInfo.progress.total} · {activeSeasonInfo.progress.percent}%）
+              </span>
+            </div>
+            <div className="parent-subject-grid">
+              {subjectMetrics.map((sm) => (
+                <div key={sm.subject} className="parent-subject-card">
+                  <div className="parent-subject-card__head">
+                    <div className="parent-subject-card__title">
+                      <span style={{ fontSize: '1.3rem' }}>{sm.icon}</span>
+                      <div>
+                        <div>{sm.labelIt}</div>
+                        <div style={{ fontSize: '0.76rem', color: 'var(--ink-soft)', fontWeight: 600 }}>{sm.labelZh}</div>
+                      </div>
+                    </div>
+                    <strong style={{ fontSize: '1rem', color: sm.accentColor }}>
+                      {sm.totalAttempts > 0 ? `${Math.round(sm.firstTryRate * 100)}%` : '待开始'}
+                    </strong>
+                  </div>
+
+                  <div className="parent-subject-card__bar">
+                    <div
+                      className="parent-subject-card__fill"
+                      style={{
+                        width: `${sm.totalQuests > 0 ? Math.max(4, Math.round((sm.completedQuests / sm.totalQuests) * 100)) : 4}%`,
+                        background: sm.accentColor,
+                      }}
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--ink-soft)' }}>
+                    <span>已完成 {sm.completedQuests}/{sm.totalQuests} 关</span>
+                    <span>作答 {sm.totalAttempts} 次 · 掌握度 {sm.masteryScore}</span>
+                  </div>
+                  {sm.focusUnitZh && (
+                    <div style={{ fontSize: '0.78rem', color: 'var(--teal-dark)', fontWeight: 700 }}>
+                      🎯 建议单元：{sm.focusUnitZh}
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           </section>
 
@@ -441,15 +511,16 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.9rem', flexWrap: 'wrap', gap: '6px' }}>
                 <span>
-                  总课程完成进度：<strong>{completedQuestsCount} / {totalQuestsCount} 关（{overallProgressPct}%）</strong>
+                  当前活跃季（{activeSeasonInfo.active.titleZh}）：
+                  <strong>{activeSeasonInfo.progress.done} / {activeSeasonInfo.progress.total} 关（{activeSeasonInfo.progress.percent}%）</strong>
                 </span>
-                {overallProgressPct >= 80 ? (
+                {activeSeasonInfo.progress.percent >= 80 ? (
                   <span style={{ color: 'var(--coral-dark)', fontWeight: 700 }}>
-                    🚨 已超 80%，建议生成下阶段新课
+                    🚨 已达 80%！每日 21:30 巡检将自动研发并上线第 {activeSeasonInfo.active.seasonNumber + 1} 季
                   </span>
                 ) : (
                   <span style={{ color: 'var(--ink-soft)', fontSize: '0.84rem' }}>
-                    距 80% 新课触发线还差 {Math.max(0, Math.ceil(totalQuestsCount * 0.8) - completedQuestsCount)} 关
+                    距 80% 自动更新线还差 {Math.max(0, Math.ceil(activeSeasonInfo.progress.total * 0.8) - activeSeasonInfo.progress.done)} 关（累计 {completedQuestsCount}/{totalQuestsCount} · {overallProgressPct}%）
                   </span>
                 )}
               </div>
@@ -465,11 +536,11 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               >
                 <div
                   style={{
-                    width: `${Math.min(100, overallProgressPct)}%`,
+                    width: `${Math.min(100, activeSeasonInfo.progress.percent)}%`,
                     height: '100%',
                     borderRadius: '999px',
                     background:
-                      overallProgressPct >= 80
+                      activeSeasonInfo.progress.percent >= 80
                         ? 'linear-gradient(90deg, var(--marigold), var(--coral))'
                         : 'linear-gradient(90deg, var(--teal), var(--sage))',
                     transition: 'width 0.4s ease',
@@ -505,7 +576,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             </div>
 
             <p style={{ fontSize: '0.85rem', color: 'var(--ink-soft)', lineHeight: 1.55 }}>
-              网页自动监测羽墨开始、暂停/锁屏离开与 5 分钟静置状态；游玩结束约 10–15 分钟后，由 Google 云端自动汇总当日学习内容、认知与语用分析、剩余课程与下阶段新课开发目标，并发送中文报告至已配置的家长邮箱（全程云端执行，无需电脑开机）。
+              网页自动监测羽墨开始、暂停/锁屏离开与 5 分钟静置状态；游玩结束约 10–15 分钟后，由 Google 云端自动汇总当日学习内容、认知与语用分析、剩余课程与下阶段新课开发目标，并发送中文报告至已配置的家长邮箱。每晚 21:30（意大利时间）自动检查进度，超过 80% 即生成新一季并自动上线。
             </p>
           </section>
 
@@ -518,7 +589,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   className="btn btn--primary btn--sm"
                   onClick={() =>
                     void copyText(
-                      buildAiAnalysisPromptBundle(attempts, sessions, metrics),
+                      buildAiAnalysisPromptBundle(attempts, sessions, metrics, subjectMetrics),
                       '已复制「AI 深度分析 + 生成下周 JSON 关卡包」完整指令！可直接粘贴给 AI 分析。'
                     )
                   }

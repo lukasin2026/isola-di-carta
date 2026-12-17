@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { FumettiQuest } from '../data/quests/fumettiQuests';
-import type { AttemptRecord, ComicPanelItem } from '../types/curriculum';
+import type { AttemptRecord, ComicPanelItem, TermGlossaryEntry } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
 import { ComicIllustration } from './ComicIllustration';
+import { GlossaryPopover, GlossaryText } from './GlossaryText';
+import { MappaLampoCard } from './MappaLampoCard';
 
 interface FumettiGameProps {
   quest: FumettiQuest;
@@ -30,6 +32,7 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
   const [nudgeMessage, setNudgeMessage] = useState<string>('');
   const [solved, setSolved] = useState(false);
   const [highlightCue, setHighlightCue] = useState(false);
+  const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
 
   // Sequence state
   const [slots, setSlots] = useState<Array<string | null>>([]);
@@ -47,6 +50,7 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
     setNudgeMessage('');
     setSolved(false);
     setHighlightCue(false);
+    setActiveGlossary(null);
     setSelectedChoiceId(null);
     setShowLiteralMirror(false);
     if (quest.kind === 'comic_sequence') {
@@ -65,6 +69,12 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
   const speak = (text: string) => {
     setTtsReplays((n) => n + 1);
     ttsService.speakItalian(text);
+  };
+
+  const handleSelectTerm = (entry: TermGlossaryEntry) => {
+    audioEngine.playHint();
+    setUsedHint(true);
+    setActiveGlossary(entry);
   };
 
   const toggleHint = () => {
@@ -88,6 +98,7 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
       questId: quest.id,
       questTitleIt: quest.titleIt,
       level: quest.level,
+      schoolSubject: quest.schoolSubject,
       firstTrySuccess: totalTries === 1,
       attemptCount: totalTries,
       usedChineseHint: usedHint,
@@ -187,7 +198,8 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
           </span>
           <div>
             <div className="game-stage__eyebrow">
-              Piazza dei Fumetti · {quest.level} · {quest.titleZh}
+              Piazza dei Fumetti · {quest.unitTagZh ? `${quest.unitTagZh} · ` : ''}
+              {quest.level} · {quest.titleZh}
             </div>
             <h2 className="game-stage__title">{quest.titleIt}</h2>
           </div>
@@ -218,6 +230,23 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
 
       <ComicIllustration sceneId={quest.sceneId} highlightCue={highlightCue} />
 
+      {quest.mappaLampo && (
+        <MappaLampoCard
+          mappa={quest.mappaLampo}
+          glossary={quest.termGlossary}
+          onSelectTerm={handleSelectTerm}
+          onSpeak={speak}
+        />
+      )}
+
+      {activeGlossary && (
+        <GlossaryPopover
+          entry={activeGlossary}
+          onSpeak={speak}
+          onClose={() => setActiveGlossary(null)}
+        />
+      )}
+
       {showHint && (
         <div className="scaffold-box">
           <div className="scaffold-box__title">🐼 中文脚手架 · 词义与语境线索</div>
@@ -235,7 +264,13 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
       {quest.kind === 'comic_sequence' ? (
         <>
           <div className="instruction-strip">
-            <span>{quest.instructionIt}</span>
+            <span>
+              <GlossaryText
+                text={quest.instructionIt}
+                glossary={quest.termGlossary}
+                onSelectTerm={handleSelectTerm}
+              />
+            </span>
             <button
               type="button"
               className="btn btn--tts btn--sm"
@@ -322,7 +357,13 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
       ) : (
         <>
           <div className="paper-card paper-card--warm" style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <p style={{ fontSize: '1.02rem' }}>{quest.storySetupIt}</p>
+            <p style={{ fontSize: '1.02rem' }}>
+              <GlossaryText
+                text={quest.storySetupIt}
+                glossary={quest.termGlossary}
+                onSelectTerm={handleSelectTerm}
+              />
+            </p>
             <div
               style={{
                 background: '#ffffff',
@@ -338,7 +379,13 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
                 gap: '10px',
               }}
             >
-              <span>{quest.dialogueOrPhraseIt}</span>
+              <span>
+                <GlossaryText
+                  text={quest.dialogueOrPhraseIt}
+                  glossary={quest.termGlossary}
+                  onSelectTerm={handleSelectTerm}
+                />
+              </span>
               <button
                 type="button"
                 className="btn btn--tts btn--sm"
@@ -379,7 +426,14 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
           )}
 
           <div className="instruction-strip">
-            <span>🔎 {quest.questionIt}</span>
+            <span>
+              🔎{' '}
+              <GlossaryText
+                text={quest.questionIt}
+                glossary={quest.termGlossary}
+                onSelectTerm={handleSelectTerm}
+              />
+            </span>
             <button type="button" className="btn btn--tts btn--sm" onClick={() => speak(quest.questionIt)}>
               🔊
             </button>

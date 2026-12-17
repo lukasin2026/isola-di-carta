@@ -383,10 +383,20 @@ export const ThemeParkPlaza: React.FC<ThemeParkPlazaProps> = ({
             }}
           >
             {seasonDone >= stages.length
-              ? '👑 第一季全通关！重温第 1 关 →'
+              ? `👑 第 ${currentSeason.seasonNumber} 季全通关！重温第 1 关 →`
               : `🦉 继续第 ${nextStage.stageNumber} 关 · ${nextStage.quest.titleIt} →`}
           </button>
         )}
+        <button
+          type="button"
+          className="btn-3d btn-3d--rose"
+          onClick={() => {
+            audioEngine.playTap();
+            onOpenPavilion('scuola_media');
+          }}
+        >
+          📚 初一学科复习馆
+        </button>
         <button
           type="button"
           className="btn-3d btn-3d--sky"

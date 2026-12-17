@@ -9,9 +9,42 @@ export type SubSkill =
   | 'lexical_naming'
   | 'synonyms'
   | 'narrative_order'
+  | 'concept_match'
   | 'math_word_problem'
   | 'reading_comprehension'
   | 'oral_expression';
+
+export type SchoolSubject = 'antologia' | 'epica' | 'storia' | 'scienze';
+
+export interface TermGlossaryEntry {
+  it: string;
+  zh: string;
+  simpleIt: string;
+}
+
+export interface MappaLampoNode {
+  icon: string;
+  labelIt: string;
+  labelZh: string;
+  detailIt: string;
+}
+
+export interface MappaLampo {
+  titleIt: string;
+  titleZh: string;
+  subject: SchoolSubject;
+  unitTagZh: string;
+  nodes: MappaLampoNode[];
+  takeawayIt: string;
+  takeawayZh: string;
+}
+
+export interface AcademicQuestFields {
+  schoolSubject?: SchoolSubject;
+  unitTagZh?: string;
+  mappaLampo?: MappaLampo;
+  termGlossary?: TermGlossaryEntry[];
+}
 
 export type MoodOption = 'serena' | 'curiosa' | 'stanca';
 
@@ -30,7 +63,7 @@ export interface ComicPanelItem {
   emotion: 'happy' | 'curious' | 'surprised' | 'shy' | 'calm';
 }
 
-export interface FumettiSequenceQuest {
+export interface FumettiSequenceQuest extends AcademicQuestFields {
   id: string;
   module: 'fumetti';
   kind: 'comic_sequence';
@@ -56,7 +89,7 @@ export interface ChoiceOption {
   isCorrect: boolean;
 }
 
-export interface FumettiChoiceQuest {
+export interface FumettiChoiceQuest extends AcademicQuestFields {
   id: string;
   module: 'fumetti';
   kind: 'implicit_meaning' | 'metaphor' | 'social_situation';
@@ -78,7 +111,7 @@ export interface FumettiChoiceQuest {
   hint: BilingualHint;
 }
 
-export interface ParoleChoiceQuest {
+export interface ParoleChoiceQuest extends AcademicQuestFields {
   id: string;
   module: 'parole';
   kind: 'lexical_naming' | 'synonyms';
@@ -106,7 +139,7 @@ export interface NarrativeStep {
   visualTagIt: string;
 }
 
-export interface ParoleNarrativeQuest {
+export interface ParoleNarrativeQuest extends AcademicQuestFields {
   id: string;
   module: 'parole';
   kind: 'narrative_order';
@@ -125,6 +158,42 @@ export interface ParoleNarrativeQuest {
   hint: BilingualHint;
 }
 
+export interface ConceptMatchPair {
+  id: string;
+  leftIt: string;
+  leftIcon: string;
+  rightId: string;
+  gentleNudgeIt: string;
+}
+
+export interface ConceptMatchTarget {
+  id: string;
+  labelIt: string;
+  subLabelIt?: string;
+  icon: string;
+  color?: 'teal' | 'coral' | 'marigold' | 'sage' | 'indigo';
+}
+
+export interface ParoleConceptMatchQuest extends AcademicQuestFields {
+  id: string;
+  module: 'parole';
+  kind: 'concept_match';
+  subSkill: 'concept_match';
+  level: Level;
+  titleIt: string;
+  titleZh: string;
+  sceneId: string;
+  ruleIt: string;
+  ruleZh: string;
+  exampleNoteIt: string;
+  instructionIt: string;
+  mode: 'pair' | 'classify';
+  items: ConceptMatchPair[];
+  targets: ConceptMatchTarget[];
+  celebrationIt: string;
+  hint: BilingualHint;
+}
+
 export interface MathClause {
   id: string;
   textIt: string;
@@ -134,7 +203,7 @@ export interface MathClause {
   barColor?: 'teal' | 'coral' | 'marigold' | 'sage';
 }
 
-export interface FaroMathQuest {
+export interface FaroMathQuest extends AcademicQuestFields {
   id: string;
   module: 'faro';
   kind: 'math_word_problem';
@@ -171,7 +240,7 @@ export interface ReadingQuestion {
   options: ChoiceOption[];
 }
 
-export interface FaroReadingQuest {
+export interface FaroReadingQuest extends AcademicQuestFields {
   id: string;
   module: 'faro';
   kind: 'reading_comprehension';
@@ -190,7 +259,7 @@ export interface FaroReadingQuest {
   hint: BilingualHint;
 }
 
-export interface VoceQuest {
+export interface VoceQuest extends AcademicQuestFields {
   id: string;
   module: 'voce';
   kind: 'oral_expression';
@@ -204,6 +273,7 @@ export interface VoceQuest {
   exampleNoteIt: string;
   promptIt: string;
   starterChipsIt: string[];
+  oralPrepKeywordsIt?: Array<{ termIt: string; cueZh: string }>;
   modelAnswerIt: string;
   stickerFallbackOptionsIt: string[];
   celebrationIt: string;
@@ -215,6 +285,7 @@ export type Quest =
   | FumettiChoiceQuest
   | ParoleChoiceQuest
   | ParoleNarrativeQuest
+  | ParoleConceptMatchQuest
   | FaroMathQuest
   | FaroReadingQuest
   | VoceQuest;
@@ -228,6 +299,7 @@ export interface AttemptRecord {
   questId: string;
   questTitleIt: string;
   level: Level;
+  schoolSubject?: SchoolSubject;
   firstTrySuccess: boolean;
   attemptCount: number;
   usedChineseHint: boolean;
@@ -372,6 +444,22 @@ export interface DomainMetric {
   trend: 'up' | 'steady' | 'needs_support';
 }
 
+export interface SchoolSubjectMetric {
+  subject: SchoolSubject;
+  labelIt: string;
+  labelZh: string;
+  icon: string;
+  accentColor: string;
+  totalQuests: number;
+  completedQuests: number;
+  totalAttempts: number;
+  firstTryRate: number;
+  chineseHintRate: number;
+  avgThinkingTimeMs: number;
+  masteryScore: number;
+  focusUnitZh?: string;
+}
+
 export interface NextPlanRecommendation {
   generatedAt: string;
   strengthsZh: string[];
@@ -390,6 +478,7 @@ export interface QuestCatalogItem {
   module: ModuleId;
   subSkill: SubSkill;
   level: Level;
+  schoolSubject?: SchoolSubject;
   titleIt: string;
   titleZh: string;
 }

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   CHALLENGE_PAVILIONS,
+  SCHOOL_SUBJECT_META,
   SUBSKILL_ICON_MAP,
   SUBSKILL_LABEL_ZH,
   stripZhNote,
@@ -11,7 +12,15 @@ import {
   type AdventureSeason,
 } from '../data/seasons';
 import { audioEngine } from '../services/audioEngine';
-import type { AttemptRecord, Quest, SubSkill } from '../types/curriculum';
+import type {
+  AttemptRecord,
+  Quest,
+  SchoolSubject,
+  SubSkill,
+  TermGlossaryEntry,
+} from '../types/curriculum';
+import { GlossaryPopover } from './GlossaryText';
+import { MappaLampoCard } from './MappaLampoCard';
 
 interface PavilionDrawerModalProps {
   mode: 'overview' | 'pavilion';
@@ -49,7 +58,11 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
   onClose,
 }) => {
   const [filterMode, setFilterMode] = useState<'all' | 'todo'>('all');
+  const [subjectFilter, setSubjectFilter] = useState<'all' | SchoolSubject>('all');
+  const [scuolaViewMode, setScuolaViewMode] = useState<'quests' | 'mappa'>('quests');
+  const [galleryGlossary, setGalleryGlossary] = useState<TermGlossaryEntry | null>(null);
 
+  const isScuolaMedia = mode === 'pavilion' && pavilionId === 'scuola_media';
   const ADVENTURE_WORLDS = currentSeason.worlds;
 
   const completedSet = useMemo(() => new Set(completedQuestIds), [completedQuestIds]);
@@ -87,12 +100,45 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
   const pavilionEntries = useMemo(() => {
     if (mode !== 'pavilion' || !pavilion?.matchesQuest) return [];
     const matcher = pavilion.matchesQuest;
-    const matched = seasonQuests.filter(matcher);
+    const pool = isScuolaMedia ? allQuests : seasonQuests;
+    const matched = pool.filter(matcher);
     return matched.map((q) => ({
       quest: q,
       stageEntry: stageByQuestId.get(q.id),
     }));
-  }, [mode, pavilion, seasonQuests, stageByQuestId]);
+  }, [mode, pavilion, isScuolaMedia, allQuests, seasonQuests, stageByQuestId]);
+
+  const filteredScuolaEntries = useMemo(() => {
+    if (!isScuolaMedia) return pavilionEntries;
+    return pavilionEntries.filter(({ quest }) => {
+      if (subjectFilter !== 'all' && quest.schoolSubject !== subjectFilter) return false;
+      if (filterMode === 'todo' && completedSet.has(quest.id)) return false;
+      return true;
+    });
+  }, [isScuolaMedia, pavilionEntries, subjectFilter, filterMode, completedSet]);
+
+  const scuolaMappaEntries = useMemo(
+    () => filteredScuolaEntries.filter(({ quest }) => Boolean(quest.mappaLampo)),
+    [filteredScuolaEntries]
+  );
+
+  const groupedScuola = useMemo(() => {
+    if (!isScuolaMedia) return [];
+    return SCHOOL_SUBJECT_META.map((meta) => ({
+      meta,
+      items: filteredScuolaEntries.filter(({ quest }) => quest.schoolSubject === meta.id),
+    })).filter((g) => g.items.length > 0);
+  }, [isScuolaMedia, filteredScuolaEntries]);
+
+  const scuolaSubjectCounts = useMemo(() => {
+    const counts = new Map<SchoolSubject, { done: number; total: number }>();
+    for (const meta of SCHOOL_SUBJECT_META) {
+      const items = pavilionEntries.filter((e) => e.quest.schoolSubject === meta.id);
+      const done = items.filter((e) => completedSet.has(e.quest.id)).length;
+      counts.set(meta.id, { done, total: items.length });
+    }
+    return counts;
+  }, [pavilionEntries, completedSet]);
 
   const pavilionDoneCount = useMemo(
     () => pavilionEntries.filter((item) => completedSet.has(item.quest.id)).length,
@@ -100,8 +146,11 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
   );
 
   const nextPavilionItem = useMemo(
-    () => pavilionEntries.find((item) => !completedSet.has(item.quest.id)) ?? pavilionEntries[0],
-    [pavilionEntries, completedSet]
+    () =>
+      (isScuolaMedia ? filteredScuolaEntries : pavilionEntries).find(
+        (item) => !completedSet.has(item.quest.id)
+      ) ?? pavilionEntries[0],
+    [isScuolaMedia, filteredScuolaEntries, pavilionEntries, completedSet]
   );
 
   const groupedPavilion = useMemo(() => {
@@ -168,7 +217,9 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
             <div>
               <div className="world3d-drawer__eyebrow">
                 {mode === 'pavilion' && pavilion
-                  ? `第 ${currentSeason.seasonNumber} 季 · ${pavilion.titleIt} · ${pavilion.subtitleZh}`
+                  ? isScuolaMedia
+                    ? `${pavilion.titleIt} · ${pavilion.subtitleZh}`
+                    : `第 ${currentSeason.seasonNumber} 季 · ${pavilion.titleIt} · ${pavilion.subtitleZh}`
                   : `Stagione ${currentSeason.seasonNumber} · ${currentSeason.titleZh}（${stages.length} 关总图鉴）`}
               </div>
               <h2 className="world3d-drawer__title">
@@ -217,7 +268,7 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
                   onSelectQuest(nextPavilionItem.quest);
                 }}
               >
-                🦉 {pavilionDoneCount >= pavilionEntries.length ? '重温本馆第 1 关' : '继续本馆下一关 →'}
+                🦉 {pavilionDoneCount >= pavilionEntries.length ? '重温第 1 关' : '继续下一关 →'}
               </button>
             )}
             <button
@@ -254,6 +305,34 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
           </div>
 
           <div className="world3d-drawer__pills">
+            {isScuolaMedia && (
+              <div className="drawer-mode-switch" role="tablist" aria-label="初一学科浏览模式">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={scuolaViewMode === 'quests'}
+                  className={`drawer-pill ${scuolaViewMode === 'quests' ? 'drawer-pill--active' : ''}`}
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setScuolaViewMode('quests');
+                  }}
+                >
+                  🎮 学科闯关
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={scuolaViewMode === 'mappa'}
+                  className={`drawer-pill ${scuolaViewMode === 'mappa' ? 'drawer-pill--active' : ''}`}
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setScuolaViewMode('mappa');
+                  }}
+                >
+                  🗺️ 考前导图速览
+                </button>
+              </div>
+            )}
             <button
               type="button"
               className={`drawer-pill ${filterMode === 'all' ? 'drawer-pill--active' : ''}`}
@@ -277,9 +356,168 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
           </div>
         </div>
 
+        {/* Subject filter pills for Prima Media Pavilion */}
+        {isScuolaMedia && (
+          <div className="drawer-subject-bar">
+            <button
+              type="button"
+              data-subject-filter="all"
+              className={`drawer-subject-pill ${subjectFilter === 'all' ? 'drawer-subject-pill--active' : ''}`}
+              onClick={() => {
+                audioEngine.playTap();
+                setSubjectFilter('all');
+              }}
+            >
+              📚 全部四科 ({pavilionDoneCount}/{pavilionEntries.length})
+            </button>
+            {SCHOOL_SUBJECT_META.map((meta) => {
+              const stat = scuolaSubjectCounts.get(meta.id) ?? { done: 0, total: 0 };
+              const active = subjectFilter === meta.id;
+              return (
+                <button
+                  key={meta.id}
+                  type="button"
+                  data-subject-filter={meta.id}
+                  className={`drawer-subject-pill ${active ? 'drawer-subject-pill--active' : ''}`}
+                  style={active ? { background: meta.gradient, color: '#fff', borderColor: '#fff' } : undefined}
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setSubjectFilter(meta.id);
+                  }}
+                >
+                  {meta.icon} {meta.titleIt} ({stat.done}/{stat.total})
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Scrollable body */}
         <div className="world3d-drawer__body">
-          {mode === 'pavilion' ? (
+          {isScuolaMedia ? (
+            scuolaViewMode === 'mappa' ? (
+              <div className="mappa-gallery">
+                {galleryGlossary && (
+                  <GlossaryPopover
+                    entry={galleryGlossary}
+                    onClose={() => setGalleryGlossary(null)}
+                  />
+                )}
+                {scuolaMappaEntries.length === 0 ? (
+                  <div className="world3d-drawer__empty">
+                    暂无匹配的考前导图卡片，请切换学科筛选或「全部关卡」。
+                  </div>
+                ) : (
+                  scuolaMappaEntries.map(({ quest }, idx) =>
+                    quest.mappaLampo ? (
+                      <MappaLampoCard
+                        key={quest.id}
+                        mappa={quest.mappaLampo}
+                        glossary={quest.termGlossary}
+                        defaultExpanded={idx === 0}
+                        onSelectTerm={(term) => {
+                          audioEngine.playHint();
+                          setGalleryGlossary(term);
+                        }}
+                        embeddedAction={
+                          <button
+                            type="button"
+                            className="btn-3d btn-3d--emerald"
+                            style={{ minHeight: '38px', padding: '6px 14px', fontSize: '0.84rem' }}
+                            onClick={() => {
+                              audioEngine.playTap();
+                              onClose();
+                              onSelectQuest(quest);
+                            }}
+                          >
+                            ▶ 做这关练习 →
+                          </button>
+                        }
+                      />
+                    ) : null
+                  )
+                )}
+              </div>
+            ) : groupedScuola.length === 0 ? (
+              <div className="world3d-drawer__empty">
+                🎉 太棒了！所选学科的关卡都已经点亮完成了！可以切换「全部关卡」或看「🗺️ 考前导图速览」。
+              </div>
+            ) : (
+              groupedScuola.map(({ meta, items }) => (
+                <section key={meta.id} className="drawer-section">
+                  <div className="drawer-section__head">
+                    <span>
+                      {meta.icon} {meta.titleIt} · {meta.titleZh}
+                    </span>
+                    <span className="drawer-section__count">
+                      {items.length} 关 · {meta.subtitleZh}
+                    </span>
+                  </div>
+                  <div className="drawer-quest-grid">
+                    {items.map(({ quest, stageEntry }) => {
+                      const isDone = completedSet.has(quest.id);
+                      const isSparkle = sparkleSet.has(quest.id);
+                      const isNext = nextPavilionItem?.quest.id === quest.id && !isDone;
+
+                      return (
+                        <div
+                          key={quest.id}
+                          className={`drawer-quest-card ${
+                            isDone ? 'drawer-quest-card--done' : 'drawer-quest-card--todo'
+                          } ${isNext ? 'drawer-quest-card--next' : ''}`}
+                          style={
+                            {
+                              '--card-accent': meta.accentColor,
+                            } as React.CSSProperties
+                          }
+                        >
+                          <button
+                            type="button"
+                            className="drawer-quest-card__main"
+                            onClick={() => {
+                              audioEngine.playTap();
+                              onClose();
+                              onSelectQuest(quest);
+                            }}
+                          >
+                            <div className="drawer-quest-card__top">
+                              <span className="drawer-quest-card__num">
+                                {SUBSKILL_ICON_MAP[quest.subSkill]}{' '}
+                                {stageEntry ? `#${String(stageEntry.stageNumber).padStart(2, '0')}` : meta.titleIt}
+                              </span>
+                              <span className="drawer-quest-card__lvl">
+                                {quest.unitTagZh ?? quest.level}
+                              </span>
+                              <span className="drawer-quest-card__badge">
+                                {isDone ? (isSparkle ? '✨✅' : '✅') : isNext ? '🦉 下一关' : '⬜'}
+                              </span>
+                            </div>
+                            <div className="drawer-quest-card__zh">{stripZhNote(quest.titleZh)}</div>
+                            <div className="drawer-quest-card__it">{quest.titleIt}</div>
+                          </button>
+
+                          {stageEntry && onLocateOnMap && (
+                            <button
+                              type="button"
+                              className="drawer-quest-card__locate"
+                              title={`在 3D 地图上定位第 ${stageEntry.stageNumber} 关`}
+                              onClick={() => {
+                                audioEngine.playTap();
+                                onLocateOnMap(stageEntry.stageNumber);
+                                onClose();
+                              }}
+                            >
+                              📍 看地图
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))
+            )
+          ) : mode === 'pavilion' ? (
             groupedPavilion.length === 0 ? (
               <div className="world3d-drawer__empty">
                 🎉 太棒了！本挑战馆的全部关卡都已经点亮完成了！可以切换到「全部关卡」随时回放重温。

@@ -1372,6 +1372,7 @@ const SUBSKILL_META = [
   { subSkill: 'lexical_naming', module: 'parole', labelZh: '词汇理解与精准命名', baseline: 'BVL Denominazione -2.0 DS' },
   { subSkill: 'synonyms', module: 'parole', labelZh: '近义词与概念关联', baseline: 'WISC-IV Vocabolario 5 · Somiglianze 7' },
   { subSkill: 'narrative_order', module: 'parole', labelZh: '故事叙事连贯性', baseline: '自发叙事非线性、碎片化' },
+  { subSkill: 'concept_match', module: 'parole', labelZh: '概念连线分类（初一实践）', baseline: 'PDP 视觉导图与概念配对' },
   { subSkill: 'reading_comprehension', module: 'faro', labelZh: '独立阅读与审题理解', baseline: 'MT-3 Comprensione 6/24 (<5° pct)' },
   { subSkill: 'math_word_problem', module: 'faro', labelZh: '数学应用题文字转化', baseline: 'BDE-2 计算 132 vs 应用题 5° pct' },
   { subSkill: 'oral_expression', module: 'voce', labelZh: '零压力口语表达', baseline: '社交评价焦虑致口语偏简短' }
@@ -2049,6 +2050,7 @@ function buildCatalogMap_(props, extraCatalog) {
       module: q.module,
       subSkill: q.subSkill,
       level: q.level,
+      schoolSubject: q.schoolSubject || '',
       titleIt: q.titleIt,
       titleZh: q.titleZh,
       source: 'builtin',
@@ -2061,16 +2063,21 @@ function buildCatalogMap_(props, extraCatalog) {
       const cached = JSON.parse(cachedRaw);
       if (Array.isArray(cached)) {
         cached.forEach(function (q) {
-          if (q && q.id && !map[q.id]) {
-            map[q.id] = {
-              id: q.id,
-              module: q.module,
-              subSkill: q.subSkill,
-              level: q.level,
-              titleIt: q.titleIt || q.id,
-              titleZh: q.titleZh || '',
-              source: 'custom',
-            };
+          if (q && q.id) {
+            if (!map[q.id]) {
+              map[q.id] = {
+                id: q.id,
+                module: q.module,
+                subSkill: q.subSkill,
+                level: q.level,
+                schoolSubject: q.schoolSubject || '',
+                titleIt: q.titleIt || q.id,
+                titleZh: q.titleZh || '',
+                source: 'custom',
+              };
+            } else if (q.schoolSubject && !map[q.id].schoolSubject) {
+              map[q.id].schoolSubject = q.schoolSubject;
+            }
           }
         });
       }
@@ -2089,6 +2096,7 @@ function buildCatalogMap_(props, extraCatalog) {
             module: q.module,
             subSkill: q.subSkill,
             level: q.level,
+            schoolSubject: q.schoolSubject || '',
             titleIt: q.titleIt || q.id,
             titleZh: q.titleZh || '',
             source: pack.packId || 'custom',
@@ -2108,6 +2116,7 @@ function buildCatalogMap_(props, extraCatalog) {
           module: q.module,
           subSkill: q.subSkill,
           level: q.level,
+          schoolSubject: q.schoolSubject || (map[q.id] ? map[q.id].schoolSubject : ''),
           titleIt: q.titleIt || q.id,
           titleZh: q.titleZh || '',
           source: map[q.id] ? map[q.id].source : 'synced',
@@ -2622,6 +2631,30 @@ function generateAndSendChineseReport_(opts) {
   const allStats = computeSubSkillStats_(allAttempts);
   const nextTargets = buildNextCourseTargets_(allStats);
 
+  // Prima Media 4-subject summary (when attempts include schoolSubject quests)
+  const subjectDefs = [
+    { id: 'antologia', label: '📖 Antologia（文学阅读）' },
+    { id: 'epica', label: '⚔️ Epica（史诗神话）' },
+    { id: 'storia', label: '🏛️ Storia（历史脉络）' },
+    { id: 'scienze', label: '🔬 Scienze（科学自然）' },
+  ];
+  const subjectRows = [];
+  subjectDefs.forEach(function (sd) {
+    const subjAttempts = allAttempts.filter(function (a) {
+      const cat = catalogMap[a.questId];
+      return cat && cat.schoolSubject === sd.id;
+    });
+    if (subjAttempts.length > 0) {
+      const firstOk = subjAttempts.filter(function (a) { return a.firstTrySuccess; }).length;
+      const pct = Math.round((firstOk / subjAttempts.length) * 100);
+      subjectRows.push({
+        label: sd.label,
+        attempts: subjAttempts.length,
+        firstTryPct: pct,
+      });
+    }
+  });
+
   // Markdown Archive Content
   const mdLines = [
     '# 羽墨学习小报（' + targetDate + '）',
@@ -2637,6 +2670,13 @@ function generateAndSendChineseReport_(opts) {
   mdLines.push('');
   mdLines.push('## 三、遇到的小困难与改进方向');
   areasToImprove.forEach(function (s) { mdLines.push('- ' + s); });
+  if (subjectRows.length > 0) {
+    mdLines.push('');
+    mdLines.push('## 初一四科（1ª Media）掌握度');
+    subjectRows.forEach(function (sr) {
+      mdLines.push('- ' + sr.label + '：作答 ' + sr.attempts + ' 次，首试正确率 **' + sr.firstTryPct + '%**');
+    });
+  }
   mdLines.push('');
   mdLines.push('## 四、剩下的课程 & 后续新课目标');
   mdLines.push(remainingNaturalText);
@@ -2660,6 +2700,17 @@ function generateAndSendChineseReport_(opts) {
       }).join('') +
       '</ul>';
   };
+
+  const subjectTableHtml = subjectRows.length > 0
+    ? '<h2 style="font-size:17px;color:#E11D48;margin:20px 0 8px;">📚 意大利初一四科（1ª Media）掌握度</h2>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:14px;background:#FFFDF8;border:1px solid #E8DEC9;border-radius:10px;overflow:hidden;">' +
+      '<thead><tr style="background:#F7EFE0;text-align:left;"><th style="padding:8px 10px;">学科</th><th style="padding:8px 10px;">作答次数</th><th style="padding:8px 10px;">首试正确率</th></tr></thead>' +
+      '<tbody>' +
+      subjectRows.map(function (sr) {
+        return '<tr style="border-top:1px solid #E8DEC9;"><td style="padding:8px 10px;">' + escapeHtml_(sr.label) + '</td><td style="padding:8px 10px;">' + sr.attempts + '</td><td style="padding:8px 10px;font-weight:bold;">' + sr.firstTryPct + '%</td></tr>';
+      }).join('') +
+      '</tbody></table>'
+    : '';
 
   const targetsHtml = nextTargets
     .map(function (t, i) {
@@ -2697,6 +2748,7 @@ function generateAndSendChineseReport_(opts) {
 
     '<h2 style="font-size:17px;color:#D89D2B;margin:20px 0 6px;">💡 三、遇到的困难与改进方向</h2>' +
     listToHtml(areasToImprove) +
+    subjectTableHtml +
 
     '<h2 style="font-size:17px;color:#DF7A5E;margin:20px 0 8px;">🗺️ 四、还剩哪些课 & 下阶段新课目标</h2>' +
     '<p style="font-size:15px;line-height:1.75;margin:0 0 12px;">' + escapeHtml_(remainingNaturalText) + '</p>' +

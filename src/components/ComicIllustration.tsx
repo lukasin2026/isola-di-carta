@@ -203,6 +203,83 @@ export const ComicIllustration: React.FC<SceneProps> = ({ sceneId, highlightCue 
           </>
         );
 
+      case 'scene_antologia_book':
+        return (
+          <>
+            <rect width="480" height="220" fill="#FFF0F4" />
+            <circle cx="96" cy="54" r="36" fill="#FFE0EA" />
+            <circle cx="402" cy="48" r="24" fill="#FFF2B2" />
+            <rect x="0" y="164" width="480" height="56" fill="#F4C7D4" />
+            {/* Open Magic Pop-up Storybook */}
+            <polygon points="105,172 240,152 240,68 120,86" fill="#FFFDF9" stroke="#E11D48" strokeWidth="3" />
+            <polygon points="375,172 240,152 240,68 360,86" fill="#FFF9FC" stroke="#E11D48" strokeWidth="3" />
+            <line x1="240" y1="68" x2="240" y2="152" stroke="#E11D48" strokeWidth="3" />
+            {/* Lines & Quill */}
+            <line x1="142" y1="104" x2="218" y2="96" stroke="#F43F5E" strokeWidth="3" strokeLinecap="round" />
+            <line x1="142" y1="122" x2="218" y2="114" stroke="#FB7185" strokeWidth="3" strokeLinecap="round" />
+            <line x1="262" y1="96" x2="338" y2="104" stroke="#F43F5E" strokeWidth="3" strokeLinecap="round" />
+            <polygon points="295,90 342,32 325,84" fill="#FBBF24" />
+            <circle cx="178" cy="144" r="14" fill="#2A8C82" />
+            <circle cx="302" cy="144" r="14" fill="#F59E0B" />
+          </>
+        );
+
+      case 'scene_epica_ship':
+        return (
+          <>
+            <rect width="480" height="220" fill="#DBEAFE" />
+            <circle cx="395" cy="52" r="30" fill="#FDE047" />
+            {/* Aegean Waves */}
+            <rect x="0" y="148" width="480" height="72" fill="#2563EB" />
+            <path d="M0,150 Q60,136 120,150 T240,150 T360,150 T480,150" fill="none" stroke="#93C5FD" strokeWidth="4" />
+            {/* Trireme Hull & Stripy Sail */}
+            <polygon points="118,148 358,148 326,178 150,178" fill="#B45309" />
+            <rect x="234" y="42" width="8" height="106" fill="#78350F" />
+            <path d="M168,54 Q238,44 308,54 L298,128 Q238,118 178,128 Z" fill="#FFFDF8" stroke="#DC2626" strokeWidth="4" />
+            <polygon points="196,62 280,62 276,80 200,80" fill="#EF4444" />
+            <polygon points="238,24 276,36 238,46" fill="#F59E0B" />
+          </>
+        );
+
+      case 'scene_storia_castle':
+        return (
+          <>
+            <rect width="480" height="220" fill="#EDE9FE" />
+            <circle cx="92" cy="56" r="28" fill="#FDE68A" />
+            <rect x="0" y="162" width="480" height="58" fill="#86EFAC" />
+            {/* Feudal Castle Silhouette */}
+            <rect x="135" y="76" width="52" height="90" fill="#C4B5FD" stroke="#6D28D9" strokeWidth="3" />
+            <rect x="293" y="76" width="52" height="90" fill="#C4B5FD" stroke="#6D28D9" strokeWidth="3" />
+            <rect x="187" y="96" width="106" height="70" fill="#DDD6FE" stroke="#6D28D9" strokeWidth="3" />
+            <polygon points="128,76 161,38 194,76" fill="#7C3AED" />
+            <polygon points="286,76 319,38 352,76" fill="#7C3AED" />
+            <path d="M218,166 L218,126 A22,22 0 0,1 262,126 L262,166 Z" fill="#78350F" />
+            <polygon points="161,20 190,28 161,36" fill="#F59E0B" />
+            <polygon points="319,20 348,28 319,36" fill="#F59E0B" />
+          </>
+        );
+
+      case 'scene_scienze_lab':
+        return (
+          <>
+            <rect width="480" height="220" fill="#E6FAF2" />
+            <circle cx="240" cy="110" r="88" fill="#A7F3D0" opacity="0.45" />
+            <rect x="0" y="166" width="480" height="54" fill="#A7F3D0" />
+            {/* Lab Bench, Flask, Cell & Thermometer */}
+            <rect x="110" y="148" width="260" height="22" rx="8" fill="#D97706" />
+            {/* Erlenmeyer Flask */}
+            <polygon points="174,80 192,80 214,144 152,144" fill="#E0F2FE" stroke="#059669" strokeWidth="3" />
+            <polygon points="162,122 204,122 214,144 152,144" fill="#34D399" />
+            <circle cx="176" cy="64" r="7" fill="#6EE7B7" />
+            <circle cx="194" cy="52" r="5" fill="#34D399" />
+            {/* Plant/Animal Cell Magnifier */}
+            <circle cx="298" cy="98" r="40" fill="#FFFDF8" stroke="#059669" strokeWidth="4" />
+            <circle cx="298" cy="98" r="14" fill="#8B5CF6" />
+            <circle cx="278" cy="84" r="6" fill="#10B981" />
+            <circle cx="318" cy="112" r="6" fill="#F59E0B" />
+          </>
+        );
+
       case 'scene_treehole_lantern':
       case 'scene_dance_stage':
       default:

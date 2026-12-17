@@ -1,6 +1,13 @@
-import type { ParoleChoiceQuest, ParoleNarrativeQuest } from '../../types/curriculum';
+import type {
+  ParoleChoiceQuest,
+  ParoleConceptMatchQuest,
+  ParoleNarrativeQuest,
+} from '../../types/curriculum';
 
-export type ParoleQuest = ParoleChoiceQuest | ParoleNarrativeQuest;
+export type ParoleQuest =
+  | ParoleChoiceQuest
+  | ParoleNarrativeQuest
+  | ParoleConceptMatchQuest;
 
 export const PAROLE_QUESTS: ParoleQuest[] = [
   // ===== L1 =====

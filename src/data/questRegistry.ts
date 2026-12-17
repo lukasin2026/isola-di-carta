@@ -7,6 +7,7 @@ import { S2_FARO_QUESTS } from './quests/season2/s2FaroQuests';
 import { S2_FUMETTI_QUESTS } from './quests/season2/s2FumettiQuests';
 import { S2_PAROLE_QUESTS } from './quests/season2/s2ParoleQuests';
 import { S2_VOCE_QUESTS } from './quests/season2/s2VoceQuests';
+import { GENERATED_SEASON_QUESTS } from './generatedSeasons';
 
 export const BUILTIN_QUESTS: Quest[] = [
   ...FUMETTI_QUESTS,
@@ -17,6 +18,8 @@ export const BUILTIN_QUESTS: Quest[] = [
   ...S2_PAROLE_QUESTS,
   ...S2_FARO_QUESTS,
   ...S2_VOCE_QUESTS,
+  // Season 3+ (auto-generated JSON packs in src/data/generatedSeasons/)
+  ...GENERATED_SEASON_QUESTS,
 ];
 
 export function mergeQuests(customPacks: CustomQuestPack[]): Quest[] {

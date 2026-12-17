@@ -1662,4 +1662,534 @@
   }
 }
 
+/* ============================================================
+   v11.0 Prima Media Academic UI: GlossaryPopover, MappaLampo,
+   ConceptMatchBoard, Prova Orale Serena, 4-Subject Dashboard
+   ============================================================ */
+.glossary-card {
+  background: linear-gradient(135deg, #e7f6ff 0%, #ffffff 100%);
+  border: 2.5px solid #6ec3f7;
+  box-shadow: 0 5px 0 rgba(28, 114, 184, 0.2), 0 10px 22px rgba(18, 62, 102, 0.14);
+  border-radius: 20px;
+  padding: 13px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.glossary-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.glossary-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 1.02rem;
+  color: var(--ink);
+}
+
+.glossary-card__zh-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #32dfa6 0%, #159a72 100%);
+  color: #ffffff;
+  font-family: var(--font-zh);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.glossary-card__simple {
+  font-size: 0.95rem;
+  color: #1f4868;
+  line-height: 1.5;
+}
+
+/* Collapsible Visual Mappa Lampo */
+.mappa-card {
+  border-radius: 22px;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 5px 0 rgba(28, 114, 184, 0.16), 0 10px 22px rgba(18, 62, 102, 0.12);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.mappa-card__header {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  cursor: pointer;
+}
+
+.mappa-card__title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.mappa-card__subject-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-family: var(--font-zh);
+  font-size: 0.78rem;
+  font-weight: 800;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(24, 58, 86, 0.16);
+  white-space: nowrap;
+}
+
+.mappa-card__titles {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.mappa-card__titles strong {
+  font-family: var(--font-zh);
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+.mappa-card__titles span {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.mappa-card__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mappa-card__toggle-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid rgba(28, 114, 184, 0.24);
+  box-shadow: 0 3px 0 rgba(28, 114, 184, 0.14);
+  font-family: var(--font-zh);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--teal-dark);
+  white-space: nowrap;
+}
+
+.mappa-card__body {
+  padding: 4px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1.5px dashed rgba(28, 114, 184, 0.18);
+}
+
+.mappa-nodes {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+}
+
+.mappa-node {
+  flex: 1 1 165px;
+  min-width: 145px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 2px solid #d4e8f9;
+  box-shadow: 0 4px 0 #bad7ef;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mappa-node__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mappa-node__icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.mappa-node__it {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.mappa-node__zh {
+  font-family: var(--font-zh);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--mappa-accent, var(--teal-dark));
+}
+
+.mappa-node__detail {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.mappa-node__arrow {
+  align-self: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--mappa-accent, var(--teal));
+}
+
+.mappa-card__takeaway {
+  background: linear-gradient(135deg, #fff9dc 0%, #fff1be 100%);
+  border: 2px solid #f7cf60;
+  border-radius: 16px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mappa-card__takeaway-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.92rem;
+}
+
+.mappa-card__takeaway-zh {
+  font-family: var(--font-zh);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #6b4106;
+}
+
+/* Concept Match / Classification Board */
+.match-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.match-progress-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffbe3b 0%, #ea6d0c 100%);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 0 #b44700;
+}
+
+.match-board {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-col__label {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  padding-left: 4px;
+}
+
+.match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-item-card {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4faff 100%);
+  border: 2.5px solid #cde4f7;
+  box-shadow: 0 5px 0 #b3d2eb, 0 8px 16px rgba(20, 68, 108, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.16s var(--ease-wonder), border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.match-item-card:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+}
+
+.match-item-card--selected {
+  background: linear-gradient(180deg, #fff9d6 0%, #ffe685 100%);
+  border-color: #f59e0b;
+  box-shadow: 0 5px 0 #d97706, 0 0 0 4px rgba(251, 191, 36, 0.35);
+  transform: translateY(-2px) scale(1.01);
+}
+
+.match-item-card__main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  text-align: left;
+}
+
+.match-item-card__ico {
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.match-done-banner {
+  padding: 22px 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #dcf9f1 0%, #eafff6 100%);
+  border: 2.5px solid #18a589;
+  color: #0b523b;
+  font-weight: 800;
+  text-align: center;
+}
+
+.match-target-card {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 20px;
+  border: 2.5px solid #cde4f7;
+  background: #ffffff;
+  box-shadow: 0 5px 0 #b8d5ec, 0 8px 16px rgba(20, 68, 108, 0.08);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.16s var(--ease-wonder), border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.match-target-card--ready {
+  border-style: dashed;
+  border-color: #0284c7;
+  cursor: pointer;
+}
+
+.match-target-card--ready:hover {
+  transform: translateY(-2px) scale(1.01);
+}
+
+.match-target-card--teal { background: linear-gradient(180deg, #ffffff 0%, #eafaf7 100%); border-color: #79d4c7; }
+.match-target-card--coral { background: linear-gradient(180deg, #ffffff 0%, #fff0eb 100%); border-color: #f4a28c; }
+.match-target-card--marigold { background: linear-gradient(180deg, #ffffff 0%, #fff8df 100%); border-color: #f5ca64; }
+.match-target-card--sage { background: linear-gradient(180deg, #ffffff 0%, #ebf9ef 100%); border-color: #8ad69f; }
+.match-target-card--indigo { background: linear-gradient(180deg, #ffffff 0%, #f1edff 100%); border-color: #b79ff7; }
+
+.match-target-card--filled {
+  border-style: solid;
+}
+
+.match-target-card--nudge {
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), 0 5px 0 #d97706;
+}
+
+.match-target-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.match-target-card__ico {
+  font-size: 1.45rem;
+  flex-shrink: 0;
+}
+
+.match-target-card__titles {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.match-target-card__titles strong {
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.match-target-card__titles small {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.match-target-card__cue {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.match-attached-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.match-attached-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  border: 1.5px solid #22c55e;
+  color: #14532d;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* Prova Orale Serena Oral-Prep Keywords */
+.oral-prep-box {
+  background: linear-gradient(135deg, #f3ecff 0%, #fffdf8 100%);
+  border: 2.5px solid #c9b2f7;
+  box-shadow: 0 5px 0 #b196e8;
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.oral-prep-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.oral-prep-box__head strong {
+  font-family: var(--font-zh);
+  font-size: 0.96rem;
+  color: #4c1d95;
+}
+
+.oral-prep-box__head span {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #6d28d9;
+}
+
+.oral-prep-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.oral-prep-chip {
+  padding: 8px 13px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2px solid #d7c7fb;
+  box-shadow: 0 3px 0 #bfa9f2;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  transition: transform 0.14s var(--ease-wonder);
+}
+
+.oral-prep-chip:hover {
+  transform: translateY(-2px);
+}
+
+.oral-prep-chip strong {
+  font-size: 0.92rem;
+  color: #4c1d95;
+}
+
+.oral-prep-chip span {
+  font-family: var(--font-zh);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+/* Parent Dashboard 4-Subject Cards */
+.parent-subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 12px;
+}
+
+.parent-subject-card {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f5faff 100%);
+  border: 2.5px solid #d1e7f9;
+  box-shadow: 0 4px 0 #b8d5ec;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font-zh);
+}
+
+.parent-subject-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.parent-subject-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.parent-subject-card__bar {
+  height: 9px;
+  border-radius: 999px;
+  background: #e5eff8;
+  overflow: hidden;
+}
+
+.parent-subject-card__fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+@media (max-width: 760px) {
+  .match-board {
+    grid-template-columns: 1fr;
+  }
+  .mappa-node__arrow {
+    display: none;
+  }
+}
+
+
 

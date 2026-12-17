@@ -1,4 +1,4 @@
-import type { Quest, SubSkill } from '../types/curriculum';
+import type { Quest, SchoolSubject, SubSkill } from '../types/curriculum';
 
 export interface AdventureWorld {
   id: string;
@@ -34,6 +34,7 @@ export const SUBSKILL_ICON_MAP: Record<SubSkill, string> = {
   lexical_naming: '🏷️',
   synonyms: '✨',
   narrative_order: '📖',
+  concept_match: '🧩',
   reading_comprehension: '🏮',
   math_word_problem: '🧮',
   oral_expression: '🌳',
@@ -259,10 +260,60 @@ export const SUBSKILL_LABEL_ZH: Record<SubSkill, string> = {
   lexical_naming: '词汇语义归类',
   synonyms: '语境近义辨析',
   narrative_order: '故事因果排序',
+  concept_match: '概念连线分类',
   reading_comprehension: '图文精读推理',
   math_word_problem: '情景数学建模',
   oral_expression: '双语心声表达',
 };
+
+export interface SchoolSubjectMeta {
+  id: SchoolSubject;
+  titleIt: string;
+  titleZh: string;
+  subtitleZh: string;
+  icon: string;
+  accentColor: string;
+  gradient: string;
+}
+
+export const SCHOOL_SUBJECT_META: SchoolSubjectMeta[] = [
+  {
+    id: 'antologia',
+    titleIt: 'Antologia',
+    titleZh: '文学阅读与叙事',
+    subtitleZh: 'Fabula / Intreccio · 寓言童话 · 描写与奇幻冒险',
+    icon: '📖',
+    accentColor: '#E11D48',
+    gradient: 'linear-gradient(145deg, #FF7597 0%, #D92662 100%)',
+  },
+  {
+    id: 'epica',
+    titleIt: 'Epica',
+    titleZh: '神话与荷马史诗',
+    subtitleZh: '创世神话 · 《伊利亚特》特洛伊 · 《奥德赛》智者归乡',
+    icon: '⚔️',
+    accentColor: '#D97706',
+    gradient: 'linear-gradient(145deg, #FFC947 0%, #D97706 100%)',
+  },
+  {
+    id: 'storia',
+    titleIt: 'Storia',
+    titleZh: '中世纪与欧洲史',
+    subtitleZh: '476 西罗马灭亡 · 拜占庭 · 伊斯兰 · 查理曼与封建金字塔',
+    icon: '🏛️',
+    accentColor: '#7C3AED',
+    gradient: 'linear-gradient(145deg, #A97CF8 0%, #6D46C9 100%)',
+  },
+  {
+    id: 'scienze',
+    titleIt: 'Scienze',
+    titleZh: '科学方法与生物物质',
+    subtitleZh: '科学实验法 · 物态与热 · 水与大气 · 细胞与生物五界',
+    icon: '🔬',
+    accentColor: '#059669',
+    gradient: 'linear-gradient(145deg, #34D399 0%, #059669 100%)',
+  },
+];
 
 export interface ThemeTier {
   id: 'tier_1' | 'tier_2' | 'tier_3';
@@ -321,6 +372,7 @@ export const THEME_TIERS: ThemeTier[] = [
 ];
 
 export type ChallengePavilionId =
+  | 'scuola_media'
   | 'fumetti'
   | 'parole'
   | 'faro_read'
@@ -341,6 +393,16 @@ export interface ChallengePavilion {
 
 export const CHALLENGE_PAVILIONS: ChallengePavilion[] = [
   {
+    id: 'scuola_media',
+    titleZh: '初一学科',
+    titleIt: 'Scuola 1ª Media',
+    subtitleZh: 'Antologia · Epica · Storia · Scienze 课堂复习与闪电导图',
+    icon: '📚',
+    accentColor: '#E11D48',
+    gradient: 'linear-gradient(145deg, #FF6B8B 0%, #D92662 100%)',
+    matchesQuest: (q) => Boolean(q.schoolSubject),
+  },
+  {
     id: 'fumetti',
     titleZh: '语用剧场',
     titleIt: 'Piazza Fumetti',
@@ -354,7 +416,7 @@ export const CHALLENGE_PAVILIONS: ChallengePavilion[] = [
     id: 'parole',
     titleZh: '词库折纸',
     titleIt: 'Bosco Parole',
-    subtitleZh: '语义归类 · 语境近义 · 故事排序',
+    subtitleZh: '语义归类 · 语境近义 · 故事排序 · 概念配对',
     icon: '🦢',
     accentColor: '#2A8C82',
     gradient: 'linear-gradient(145deg, #4FD1C5 0%, #23867C 100%)',
@@ -384,7 +446,7 @@ export const CHALLENGE_PAVILIONS: ChallengePavilion[] = [
     id: 'voce',
     titleZh: '心声树洞',
     titleIt: 'Albero Voce',
-    subtitleZh: '自由双语口语 · 心情录音表达',
+    subtitleZh: '自由双语口语 · 课堂口试轻演练',
     icon: '🌳',
     accentColor: '#4E9A51',
     gradient: 'linear-gradient(145deg, #7ED957 0%, #408C45 100%)',

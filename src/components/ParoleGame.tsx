@@ -1,9 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { ParoleQuest } from '../data/quests/paroleQuests';
-import type { AttemptRecord, NarrativeStep } from '../types/curriculum';
+import type { AttemptRecord, NarrativeStep, TermGlossaryEntry } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
 import { ComicIllustration } from './ComicIllustration';
+import { ConceptMatchBoard } from './ConceptMatchBoard';
+import { GlossaryPopover, GlossaryText } from './GlossaryText';
+import { MappaLampoCard } from './MappaLampoCard';
 
 interface ParoleGameProps {
   quest: ParoleQuest;
@@ -29,6 +32,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
   const [attemptCount, setAttemptCount] = useState(0);
   const [nudgeMessage, setNudgeMessage] = useState('');
   const [solved, setSolved] = useState(false);
+  const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
 
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [slots, setSlots] = useState<Array<string | null>>([]);
@@ -42,6 +46,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
     setAttemptCount(0);
     setNudgeMessage('');
     setSolved(false);
+    setActiveGlossary(null);
     setSelectedChoiceId(null);
     if (quest.kind === 'narrative_order') {
       setSlots(new Array(quest.correctOrder.length).fill(null));
@@ -61,6 +66,12 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
     ttsService.speakItalian(text);
   };
 
+  const handleSelectTerm = (entry: TermGlossaryEntry) => {
+    audioEngine.playHint();
+    setUsedHint(true);
+    setActiveGlossary(entry);
+  };
+
   const finishQuest = (totalTries: number, errorNotes?: string) => {
     setSolved(true);
     audioEngine.playSuccess();
@@ -75,6 +86,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
       questId: quest.id,
       questTitleIt: quest.titleIt,
       level: quest.level,
+      schoolSubject: quest.schoolSubject,
       firstTrySuccess: totalTries === 1,
       attemptCount: totalTries,
       usedChineseHint: usedHint,
@@ -87,7 +99,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
   };
 
   const handleChoice = (optId: string) => {
-    if (quest.kind === 'narrative_order' || solved) return;
+    if (quest.kind === 'narrative_order' || quest.kind === 'concept_match' || solved) return;
     markFirstAction();
     const opt = quest.options.find((o) => o.id === optId);
     if (!opt) return;
@@ -159,7 +171,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
   };
 
   const filledWord =
-    quest.kind !== 'narrative_order' && solved
+    quest.kind !== 'narrative_order' && quest.kind !== 'concept_match' && solved
       ? quest.options.find((o) => o.isCorrect)?.textIt ?? '________'
       : '________';
 
@@ -169,14 +181,20 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
         <div className="game-stage__title-wrap">
           <span
             className="game-stage__medallion"
-            style={{ background: 'linear-gradient(145deg, #4FD1C5 0%, #23867C 100%)' }}
+            style={{
+              background:
+                quest.kind === 'concept_match'
+                  ? 'linear-gradient(145deg, #A97CF8 0%, #6D46C9 100%)'
+                  : 'linear-gradient(145deg, #4FD1C5 0%, #23867C 100%)',
+            }}
             aria-hidden="true"
           >
-            🦢
+            {quest.kind === 'concept_match' ? '🧩' : '🦢'}
           </span>
           <div>
             <div className="game-stage__eyebrow">
-              Atelier delle Parole · {quest.level} · {quest.titleZh}
+              Atelier delle Parole · {quest.unitTagZh ? `${quest.unitTagZh} · ` : ''}
+              {quest.level} · {quest.titleZh}
             </div>
             <h2 className="game-stage__title">{quest.titleIt}</h2>
           </div>
@@ -187,7 +205,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
             className="btn btn--tts btn--sm"
             onClick={() =>
               speak(
-                quest.kind === 'narrative_order'
+                quest.kind === 'narrative_order' || quest.kind === 'concept_match'
                   ? quest.instructionIt
                   : `${quest.promptIt} ${quest.sentenceFrameIt.replace('________', '')}`
               )
@@ -214,6 +232,23 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
 
       <ComicIllustration sceneId={quest.sceneId} />
 
+      {quest.mappaLampo && (
+        <MappaLampoCard
+          mappa={quest.mappaLampo}
+          glossary={quest.termGlossary}
+          onSelectTerm={handleSelectTerm}
+          onSpeak={speak}
+        />
+      )}
+
+      {activeGlossary && (
+        <GlossaryPopover
+          entry={activeGlossary}
+          onSpeak={speak}
+          onClose={() => setActiveGlossary(null)}
+        />
+      )}
+
       {showHint && (
         <div className="scaffold-box">
           <div className="scaffold-box__title">🐼 中文脚手架</div>
@@ -228,10 +263,30 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
         </div>
       )}
 
-      {quest.kind === 'narrative_order' ? (
+      {quest.kind === 'concept_match' ? (
+        <ConceptMatchBoard
+          quest={quest}
+          solved={solved}
+          onSelectTerm={handleSelectTerm}
+          onSpeak={speak}
+          onNudge={(msg) => setNudgeMessage(msg)}
+          onSolved={(tries) => {
+            markFirstAction();
+            setAttemptCount(tries);
+            finishQuest(tries);
+          }}
+        />
+      ) : quest.kind === 'narrative_order' ? (
         <>
           <div className="instruction-strip">
-            <span>📖 {quest.instructionIt}</span>
+            <span>
+              📖{' '}
+              <GlossaryText
+                text={quest.instructionIt}
+                glossary={quest.termGlossary}
+                onSelectTerm={handleSelectTerm}
+              />
+            </span>
           </div>
 
           <div className="comic-slots">
@@ -325,7 +380,13 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
       ) : (
         <>
           <div className="paper-card paper-card--warm" style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <p style={{ fontWeight: 700, fontSize: '1.04rem' }}>{quest.promptIt}</p>
+            <p style={{ fontWeight: 700, fontSize: '1.04rem' }}>
+              <GlossaryText
+                text={quest.promptIt}
+                glossary={quest.termGlossary}
+                onSelectTerm={handleSelectTerm}
+              />
+            </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
               {quest.visualTagsIt.map((tag) => (
                 <span
@@ -353,7 +414,11 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
                 fontWeight: 600,
               }}
             >
-              {quest.sentenceFrameIt.split('________')[0]}
+              <GlossaryText
+                text={quest.sentenceFrameIt.split('________')[0] ?? ''}
+                glossary={quest.termGlossary}
+                onSelectTerm={handleSelectTerm}
+              />
               <span
                 style={{
                   color: solved ? 'var(--sage)' : 'var(--teal-dark)',
@@ -364,7 +429,11 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
               >
                 {filledWord}
               </span>
-              {quest.sentenceFrameIt.split('________')[1]}
+              <GlossaryText
+                text={quest.sentenceFrameIt.split('________')[1] ?? ''}
+                glossary={quest.termGlossary}
+                onSelectTerm={handleSelectTerm}
+              />
             </div>
           </div>
 
