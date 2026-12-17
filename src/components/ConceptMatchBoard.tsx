@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import type {
   ConceptMatchPair,
   ConceptMatchTarget,
@@ -29,13 +29,6 @@ export const ConceptMatchBoard: React.FC<ConceptMatchBoardProps> = ({
   const [placedByItemId, setPlacedByItemId] = useState<Record<string, string>>({});
   const [wrongTries, setWrongTries] = useState(0);
   const [flashWrongTargetId, setFlashWrongTargetId] = useState<string | null>(null);
-
-  useEffect(() => {
-    setSelectedItemId(null);
-    setPlacedByItemId({});
-    setWrongTries(0);
-    setFlashWrongTargetId(null);
-  }, [quest]);
 
   const placedCount = Object.keys(placedByItemId).length;
   const unplacedItems = quest.items.filter((it) => !placedByItemId[it.id]);

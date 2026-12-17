@@ -22,7 +22,7 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
   onOpenRule,
   onCompanionTalk,
 }) => {
-  const startTimeRef = useRef<number>(Date.now());
+  const startTimeRef = useRef<number>(0);
   const firstActionRef = useRef<number | null>(null);
 
   const [showHint, setShowHint] = useState(false);
@@ -35,7 +35,9 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
   const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
 
   // Sequence state
-  const [slots, setSlots] = useState<Array<string | null>>([]);
+  const [slots, setSlots] = useState<Array<string | null>>(() =>
+    quest.kind === 'comic_sequence' ? new Array(quest.correctOrder.length).fill(null) : []
+  );
   // Choice state
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [showLiteralMirror, setShowLiteralMirror] = useState(false);
@@ -43,22 +45,7 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
   useEffect(() => {
     startTimeRef.current = Date.now();
     firstActionRef.current = null;
-    setShowHint(false);
-    setUsedHint(false);
-    setTtsReplays(0);
-    setAttemptCount(0);
-    setNudgeMessage('');
-    setSolved(false);
-    setHighlightCue(false);
-    setActiveGlossary(null);
-    setSelectedChoiceId(null);
-    setShowLiteralMirror(false);
-    if (quest.kind === 'comic_sequence') {
-      setSlots(new Array(quest.correctOrder.length).fill(null));
-    } else {
-      setSlots([]);
-    }
-  }, [quest]);
+  }, [quest.id]);
 
   const markFirstAction = () => {
     if (firstActionRef.current === null) {

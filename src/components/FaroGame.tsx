@@ -15,6 +15,15 @@ interface FaroGameProps {
   onCompanionTalk: (it: string, zh: string, mood: 'idle' | 'happy' | 'thinking' | 'encouraging') => void;
 }
 
+function createAttemptId(): { now: number; id: string } {
+  const now = Date.now();
+  return { now, id: `att_${now}_${Math.random().toString(36).slice(2, 7)}` };
+}
+
+function getElapsedMs(startMs: number): number {
+  return Date.now() - startMs;
+}
+
 export const FaroGame: React.FC<FaroGameProps> = ({
   quest,
   sessionId,
@@ -22,7 +31,7 @@ export const FaroGame: React.FC<FaroGameProps> = ({
   onOpenRule,
   onCompanionTalk,
 }) => {
-  const startTimeRef = useRef<number>(Date.now());
+  const startTimeRef = useRef<number>(0);
   const firstActionRef = useRef<number | null>(null);
 
   const [showHint, setShowHint] = useState(false);
@@ -47,25 +56,11 @@ export const FaroGame: React.FC<FaroGameProps> = ({
   useEffect(() => {
     startTimeRef.current = Date.now();
     firstActionRef.current = null;
-    setShowHint(false);
-    setUsedHint(false);
-    setTtsReplays(0);
-    setAttemptCount(0);
-    setNudgeMessage('');
-    setSolved(false);
-    setActiveGlossary(null);
-    setSelectedClauses([]);
-    setOpSolved(false);
-    setSelectedNum(null);
-    setQuestionIdx(0);
-    setActiveGloss(null);
-    setEvidenceCardIdx(null);
-    setSelectedChoiceId(null);
-  }, [quest]);
+  }, [quest.id]);
 
   const markFirstAction = () => {
     if (firstActionRef.current === null) {
-      firstActionRef.current = Date.now() - startTimeRef.current;
+      firstActionRef.current = getElapsedMs(startTimeRef.current);
     }
   };
 
@@ -85,9 +80,9 @@ export const FaroGame: React.FC<FaroGameProps> = ({
     setSolved(true);
     audioEngine.playSuccess();
     onCompanionTalk(quest.celebrationIt, '太厉害了，文字和图形都难不倒你！', 'happy');
-    const now = Date.now();
+    const { now, id } = createAttemptId();
     onComplete({
-      id: `att_${now}_${Math.random().toString(36).slice(2, 7)}`,
+      id,
       sessionId,
       timestamp: new Date().toISOString(),
       module: 'faro',

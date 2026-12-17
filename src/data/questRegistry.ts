@@ -29,7 +29,7 @@ export function mergeQuests(customPacks: CustomQuestPack[]): Quest[] {
   }
   for (const pack of customPacks) {
     for (const q of pack.quests) {
-      if (q && q.id && q.module && q.kind) {
+      if (q && q.id && q.module && q.kind && !byId.has(q.id)) {
         byId.set(q.id, q);
       }
     }

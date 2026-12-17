@@ -18,14 +18,14 @@ function getStepGuide(quest?: Quest): StepGuide {
   if (!quest) {
     return {
       howIt: [
-        'Scorri la strada 3D da sinistra a destra per vedere tutte le 60 tappe, oppure usa la capsula in alto (W1–W6) per saltare subito a un capitolo.',
+        'Scorri la strada 3D da sinistra a destra per vedere tutte le tappe della stagione, oppure usa la capsula in alto per saltare subito a un capitolo.',
         'I cubi colorati sono completati e rigiocabili; i cubi grigi ti aspettano e puoi aprirli in qualsiasi ordine! Tocca un cubo per vedere il titolo e poi premi «▶ 开始闯关».',
-        'Segui il gufetto esploratore con il cappello rosso con la stella! In basso trovi i 6 Padiglioni e «📖 60关总表»; in alto a sinistra il tasto arancione ← porta alla Piazza 3D!',
+        'Segui il gufetto esploratore con il cappello rosso con la stella! In basso trovi i 7 Padiglioni (incluso Scuola 1ª Media) e la Mappa totale; in alto a sinistra il tasto arancione ← porta alla Piazza 3D!',
       ],
       howZh: [
-        '左右滑动 3D 惊奇花之王国路线图可浏览全部 60 关，点顶部「W1–W6」胶囊可直接飞跃到对应章节，点「🎯 第 N 关」一秒回到冒险小猫头鹰身边。',
+        '左右滑动 3D 惊奇花之王国路线图可浏览本季全部关卡，点顶部章节胶囊可直接飞跃到对应单元，点「🎯 第 N 关」一秒回到冒险小猫头鹰身边。',
         '彩色 3D 方块 = 已点亮（可重玩），灰色方块 = 未完成（任意灰块都能直接点击先看预览再闯关）。',
-        '底部是一排「主题挑战馆」（语用剧场 / 词库折纸 / 阅读灯塔 / 数学工坊 / 心声树洞 / 折纸乐园）和「📖 60关总表」；点左上角大橙色 ← 返回键，还能进入 3D 主题乐园大厅！',
+        '底部是一排「主题挑战馆」（初一学科 / 语用剧场 / 词库折纸 / 阅读灯塔 / 数学工坊 / 心声树洞 / 折纸乐园）和「📖 关卡总表」；点左上角大橙色 ← 返回键，还能进入 3D 主题乐园大厅！',
       ],
     };
   }

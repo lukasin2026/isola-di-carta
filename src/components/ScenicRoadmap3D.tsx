@@ -43,8 +43,6 @@ interface ScenicRoadmap3DProps {
 
 const STAGE_START_X = 190;
 const STAGE_STEP_X = 104;
-const STAGE_COUNT_ESTIMATE = 60;
-const WORLD_WIDTH = STAGE_START_X * 2 + (STAGE_COUNT_ESTIMATE - 1) * STAGE_STEP_X; // 6516px
 
 const MOOD_ITEMS: Array<{ id: MoodOption; icon: string; zh: string }> = [
   { id: 'serena', icon: '☀️', zh: '平静' },
@@ -161,7 +159,7 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
   );
 
   const totalWidth = useMemo(
-    () => Math.max(WORLD_WIDTH, STAGE_START_X * 2 + Math.max(0, stages.length - 1) * STAGE_STEP_X),
+    () => Math.max(2160, STAGE_START_X * 2 + Math.max(0, stages.length - 1) * STAGE_STEP_X),
     [stages.length]
   );
 
@@ -342,7 +340,8 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
       if (!p.matchesQuest) {
         map.set(p.id, { done: profile.unlockedCharmIds.length, total: 24 });
       } else if (p.id === 'scuola_media') {
-        const matched = allQuests.filter(p.matchesQuest);
+        const seasonMatched = seasonQuests.filter(p.matchesQuest);
+        const matched = seasonMatched.length > 0 ? seasonMatched : allQuests.filter(p.matchesQuest);
         const done = matched.filter((q) => completedSet.has(q.id)).length;
         map.set(p.id, { done, total: matched.length });
       } else {
@@ -736,7 +735,7 @@ export const ScenicRoadmap3D: React.FC<ScenicRoadmap3DProps> = ({
 
           {/* Vector Meadow Flowers & Shrubs to Enrich Transition Margins */}
           <div className="roadmap-meadow-flora" aria-hidden="true">
-            {MEADOW_DECOR_X.map((fx, i) => (
+            {MEADOW_DECOR_X.filter((fx) => fx < totalWidth - 80).map((fx, i) => (
               <span
                 key={fx}
                 className="meadow-tuft"

@@ -194,7 +194,9 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     const seasons = buildAllSeasons(customPacks, allQuests);
     const active = pickDefaultSeason(seasons, completedQuestIds);
     const progress = getSeasonProgress(active, completedQuestIds);
-    return { active, progress };
+    const maxSeasonNumber =
+      seasons.length > 0 ? seasons[seasons.length - 1].seasonNumber : active.seasonNumber;
+    return { active, progress, maxSeasonNumber };
   }, [customPacks, allQuests, completedQuestIds]);
 
   const nextPlan = useMemo(
@@ -509,21 +511,37 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.9rem', flexWrap: 'wrap', gap: '6px' }}>
-                <span>
-                  当前活跃季（{activeSeasonInfo.active.titleZh}）：
-                  <strong>{activeSeasonInfo.progress.done} / {activeSeasonInfo.progress.total} 关（{activeSeasonInfo.progress.percent}%）</strong>
-                </span>
-                {activeSeasonInfo.progress.percent >= 80 ? (
-                  <span style={{ color: 'var(--coral-dark)', fontWeight: 700 }}>
-                    🚨 已达 80%！每日 21:30 巡检将自动研发并上线第 {activeSeasonInfo.active.seasonNumber + 1} 季
-                  </span>
-                ) : (
-                  <span style={{ color: 'var(--ink-soft)', fontSize: '0.84rem' }}>
-                    距 80% 自动更新线还差 {Math.max(0, Math.ceil(activeSeasonInfo.progress.total * 0.8) - activeSeasonInfo.progress.done)} 关（累计 {completedQuestsCount}/{totalQuestsCount} · {overallProgressPct}%）
-                  </span>
-                )}
-              </div>
+              {(() => {
+                const hasNextPreloaded =
+                  activeSeasonInfo.active.seasonNumber < activeSeasonInfo.maxSeasonNumber;
+                return (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.9rem', flexWrap: 'wrap', gap: '6px' }}>
+                    <span>
+                      当前活跃季（{activeSeasonInfo.active.titleZh}）：
+                      <strong>{activeSeasonInfo.progress.done} / {activeSeasonInfo.progress.total} 关（{activeSeasonInfo.progress.percent}%）</strong>
+                    </span>
+                    {activeSeasonInfo.progress.percent >= 80 ? (
+                      hasNextPreloaded ? (
+                        <span style={{ color: 'var(--teal-dark)', fontWeight: 700 }}>
+                          ✨ 已达 80%！第 {activeSeasonInfo.active.seasonNumber + 1} 季已预装就绪，通关本季后自动解锁
+                        </span>
+                      ) : (
+                        <span style={{ color: 'var(--coral-dark)', fontWeight: 700 }}>
+                          🚨 已达 80%！每日 21:30 巡检将自动研发并上线第 {activeSeasonInfo.active.seasonNumber + 1} 季
+                        </span>
+                      )
+                    ) : hasNextPreloaded ? (
+                      <span style={{ color: 'var(--ink-soft)', fontSize: '0.84rem' }}>
+                        本季通关后自动解锁已预装的第 {activeSeasonInfo.active.seasonNumber + 1} 季（累计 {completedQuestsCount}/{totalQuestsCount} · {overallProgressPct}%）
+                      </span>
+                    ) : (
+                      <span style={{ color: 'var(--ink-soft)', fontSize: '0.84rem' }}>
+                        距 80% 自动更新线还差 {Math.max(0, Math.ceil(activeSeasonInfo.progress.total * 0.8) - activeSeasonInfo.progress.done)} 关（累计 {completedQuestsCount}/{totalQuestsCount} · {overallProgressPct}%）
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
               <div
                 style={{
                   width: '100%',

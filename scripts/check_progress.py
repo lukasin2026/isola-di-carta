@@ -188,7 +188,10 @@ def main() -> int:
         seasons_report[-1] if seasons_report else None,
     )
     active_pct = active_season["pct"] if active_season else 0.0
-    needs_new_season = bool(active_season and active_pct >= args.threshold)
+    has_next_season_ready = bool(
+        active_season and any(s["seasonNumber"] > active_season["seasonNumber"] for s in seasons_report)
+    )
+    needs_new_season = bool(active_season and not has_next_season_ready and active_pct >= args.threshold)
     max_season_num = max((s["seasonNumber"] for s in seasons_report), default=0)
 
     subskill_stats = summarize_attempts(
@@ -261,6 +264,7 @@ def main() -> int:
         "latestAttemptTimestamp": latest_timestamp,
         "seasons": seasons_report,
         "activeSeason": active_season,
+        "hasNextSeasonReady": has_next_season_ready,
         "needsNewSeason": needs_new_season,
         "nextSeasonNumber": max_season_num + 1,
         "weakSubSkills": weak_subskills,

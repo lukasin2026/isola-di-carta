@@ -1,0 +1,2270 @@
+{
+  "packId": "season_7_gran_finale",
+  "packName": "第 7 季 · 初一终极荣誉冲刺营（20关高阶综合毕业版）",
+  "createdAt": "2026-12-17",
+  "focusNotesZh": "第 7 季是 20 关高密度毕业综合冲刺营，将 1ª Media 四科主干（Antologia 文本分析与修辞、Epica 三大史诗价值、Storia 476–1492 长跨度、Scienze 生命物质太阳系）与考试策略融为一体。",
+  "seasonMeta": {
+    "seasonId": "season_7",
+    "seasonNumber": 7,
+    "isCapstone": true,
+    "titleIt": "Gran Finale 1ª Media",
+    "titleZh": "第 7 季 · 初一终极荣誉冲刺营",
+    "subtitleZh": "20 关四科高阶贯通 × 考前策略与毕业口试秀",
+    "badgeIcon": "👑",
+    "themeAccentHex": "#D97706",
+    "tiers": [
+      {
+        "tierNumber": 1,
+        "titleZh": "荣誉启程门",
+        "badge": "1–7",
+        "anchorPercent": 20
+      },
+      {
+        "tierNumber": 2,
+        "titleZh": "跨界大师桥",
+        "badge": "8–14",
+        "anchorPercent": 52
+      },
+      {
+        "tierNumber": 3,
+        "titleZh": "星光毕业峰",
+        "badge": "15–20",
+        "anchorPercent": 84
+      }
+    ],
+    "worlds": [
+      {
+        "id": "s7_world_1",
+        "worldNumber": 1,
+        "titleIt": "Portale della Sintesi",
+        "titleZh": "全科融合启程门",
+        "subtitleZh": "文本全维精读、细胞与生态配对、古罗马到文艺复兴大轴、三大史诗总览",
+        "icon": "🏛️",
+        "tintHex": "#E11D48",
+        "questIds": [
+          "s7_ant_read_1",
+          "s7_sci_match_1",
+          "s7_storia_nar_1",
+          "s7_epica_match_1",
+          "s7_sci_met_1",
+          "s7_ant_lex_1",
+          "s7_school_voce_1"
+        ]
+      },
+      {
+        "id": "s7_world_2",
+        "worldNumber": 2,
+        "titleIt": "Ponte dei Maestri",
+        "titleZh": "大师跨界荣誉桥",
+        "subtitleZh": "欧洲三大历史节点、物理能量分类、考场审题策略与英雄演讲",
+        "icon": "🏅",
+        "tintHex": "#D97706",
+        "questIds": [
+          "s7_storia_read_1",
+          "s7_sci_match_2",
+          "s7_epica_imp_1",
+          "s7_ant_nar_1",
+          "s7_storia_math_1",
+          "s7_school_imp_1",
+          "s7_epica_voce_2"
+        ]
+      },
+      {
+        "id": "s7_world_3",
+        "worldNumber": 3,
+        "titleIt": "Vetta Gran Finale",
+        "titleZh": "初一毕业荣耀峰",
+        "subtitleZh": "科学实验贯通、黄金年代坐标配对、史诗总汇与毕业致辞",
+        "icon": "👑",
+        "tintHex": "#059669",
+        "questIds": [
+          "s7_sci_read_1",
+          "s7_storia_match_1",
+          "s7_ant_met_1",
+          "s7_epica_read_1",
+          "s7_school_imp_2",
+          "s7_school_voce_3"
+        ]
+      }
+    ]
+  },
+  "quests": [
+    {
+      "id": "s7_ant_read_1",
+      "module": "faro",
+      "kind": "reading_comprehension",
+      "subSkill": "reading_comprehension",
+      "level": "L3",
+      "schoolSubject": "antologia",
+      "unitTagZh": "Antologia · 叙事学终极精读",
+      "titleIt": "L’enigma della lanterna: narratore, intreccio e suspense",
+      "titleZh": "古灯塔的秘密手稿：叙事视角、情节倒叙与悬念全维解析（Antologia 终极精读）",
+      "sceneId": "scene_antologia_book",
+      "ruleIt": "Nell’analisi completa di un testo narrativo osserviamo tre leve insieme: chi racconta (narratore interno o esterno), come ordina il tempo (fabula vs intreccio con flashback) e come crea attesa (suspense).",
+      "ruleZh": "初一 Antologia 文本分析终极整合！一篇好故事同时藏着三把钥匙：1）谁在讲（第一人称内部叙事者 io / 第三人称外部叙事者）；2）时间怎么排（按真实先后 = fabula，先写悬念再倒叙回忆 = intreccio / flashback）；3）怎么抓人心（故意放慢细节、制造未知等待 = suspense）。",
+      "exampleNoteIt": "«Io aprii il baule» mostra un narratore interno; partire dal ritrovamento prima di spiegare il passato crea intreccio e suspense.",
+      "mappaLampo": {
+        "titleIt": "Le tre chiavi dell’analisi narrativa",
+        "titleZh": "叙事文全维拆解三件套",
+        "subject": "antologia",
+        "unitTagZh": "Antologia · 叙事三要素",
+        "nodes": [
+          {
+            "icon": "🎙️",
+            "labelIt": "Narratore interno / esterno",
+            "labelZh": "内部 / 外部叙事者",
+            "detailIt": "Il narratore interno usa «io» e partecipa ai fatti; quello esterno osserva in terza persona."
+          },
+          {
+            "icon": "⏪",
+            "labelIt": "Intreccio e flashback",
+            "labelZh": "情节编排与倒叙",
+            "detailIt": "Quando il racconto rompe l’ordine della fabula con un salto indietro nel passato."
+          },
+          {
+            "icon": "⏳",
+            "labelIt": "Effetto suspense",
+            "labelZh": "悬念张力",
+            "detailIt": "Pause, indizi misteriosi e domande aperte tengono viva la curiosità."
+          }
+        ],
+        "takeawayIt": "In verifica guarda subito i pronomi («io» o «lui/lei»), i salti nel tempo e le frasi che creano suspense.",
+        "takeawayZh": "考场三步扫描：人称找叙事者 → 时间词查倒叙 → 细节停顿找悬念！"
+      },
+      "termGlossary": [
+        {
+          "it": "narratore interno",
+          "zh": "第一人称内部叙事者（故事里的「我」）",
+          "simpleIt": "Chi racconta la storia in prima persona («io») perché vive i fatti in prima linea."
+        },
+        {
+          "it": "intreccio",
+          "zh": "情节编排顺序（打破自然时间序）",
+          "simpleIt": "L’ordine artistico scelto dall’autore, diverso dal normale scorrere cronologico della fabula."
+        },
+        {
+          "it": "suspense",
+          "zh": "悬念（扣人心弦的紧张期待感）",
+          "simpleIt": "L’attesa curiosa e tesa che nasce quando un indizio svela solo metà del mistero."
+        }
+      ],
+      "storyCardsIt": [
+        "Io strinsi la maniglia gelida della soffitta: sul pavimento impolverato brillava già un cofanetto d’ottone socchiuso, con una mappa arrotolata accanto alla porta.",
+        "Guardando quel sigillo, la mia memoria tornò indietro di dieci anni, al pomeriggio d’agosto in cui il nonno aveva chiuso la scatola prima di salpare.",
+        "Un fruscio improvviso dietro la tenda fece tremolare la lampada, e io restai immobile in attesa di vedere chi stesse per aprire l’uscio nel silenzio."
+      ],
+      "inlineGloss": {
+        "cofanetto d’ottone": "黄铜小匣子",
+        "sigillo": "蜡封 / 印章",
+        "uscio": "木门 / 门口"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "questionIt": "Osservando l’inizio del racconto e il salto indietro di dieci anni, quale narratore e quale ordine temporale riconosci?",
+          "evidenceCardIndex": 1,
+          "evidenceQuoteIt": "la mia memoria tornò indietro di dieci anni",
+          "options": [
+            {
+              "id": "a",
+              "textIt": "Un narratore interno («io», «la mia memoria») e un intreccio con flashback nel passato.",
+              "gentleNudgeIt": "",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "textIt": "Un narratore esterno impersonale che segue sempre la fabula senza salti.",
+              "gentleNudgeIt": "Guarda i pronomi nella prima e seconda carta («Io», «la mia») e il salto di dieci anni indietro!",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "textIt": "Un testo scientifico oggettivo senza personaggi né ricordi personali.",
+              "gentleNudgeIt": "Qui c’è un ricordo familiare legato al nonno e un cofanetto misterioso: rileggi la seconda carta!",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "questionIt": "Quale effetto narrativo crea la terza carta quando la lampada tremola e nessuno ha ancora aperto la porta?",
+          "evidenceCardIndex": 2,
+          "evidenceQuoteIt": "restai immobile in attesa di vedere chi stesse per aprire l’uscio",
+          "options": [
+            {
+              "id": "a",
+              "textIt": "Spiega con precisione l’intero passato del nonno e chiude la vicenda.",
+              "gentleNudgeIt": "La scena non chiude il mistero, anzi lascia tutti con il fiato sospeso davanti alla porta!",
+              "isCorrect": false
+            },
+            {
+              "id": "b",
+              "textIt": "Crea suspense, rallentando il ritmo per aumentare l’attesa e la curiosità.",
+              "gentleNudgeIt": "",
+              "isCorrect": true
+            },
+            {
+              "id": "c",
+              "textIt": "Serve soltanto a descrivere le regole geografiche di un faro.",
+              "gentleNudgeIt": "Osserva il fruscio dietro la tenda e l’attesa immobile: che emozione nasce nel lettore?",
+              "isCorrect": false
+            }
+          ]
+        }
+      ],
+      "celebrationIt": "Analisi completa da vera critica letteraria! Narratore interno, intreccio e suspense tutti centrati al primo colpo!",
+      "hint": {
+        "zhSummary": "第 1 题看第 1、2 张卡的人称「Io / la mia memoria」（第一人称内部叙事者）与「回到十年前」（倒叙 intreccio）；第 2 题看第 3 张卡「一动不动等待看谁推门」（制造悬念 suspense）。",
+        "keyWords": [
+          {
+            "it": "la mia memoria tornò indietro",
+            "zh": "我的记忆回到过去（倒叙）"
+          },
+          {
+            "it": "in attesa di vedere",
+            "zh": "屏息等待看……（悬念）"
+          }
+        ],
+        "clueIt": "Carta 2 mostra «la mia memoria» e dieci anni prima; Carta 3 sospende l’attesa sull’uscio."
+      }
+    },
+    {
+      "id": "s7_sci_match_1",
+      "module": "parole",
+      "kind": "concept_match",
+      "subSkill": "concept_match",
+      "level": "L3",
+      "schoolSubject": "scienze",
+      "unitTagZh": "Scienze · 生命科学全景配对",
+      "titleIt": "Dal nucleo alla biosfera: i motori della vita",
+      "titleZh": "从细胞核到生物圈：初一生命科学四大核心机制总配对（Scienze）",
+      "sceneId": "scene_scienze_lab",
+      "ruleIt": "La biologia di 1ª media collega i livelli della vita: dal nucleo che dirige la cellula, ai cloroplasti che compiono la fotosintesi, fino agli ecosistemi dove tutti i viventi interagiscono.",
+      "ruleZh": "把整个初一生物主线串成一条黄金链：细胞核（nucleo）是指挥中心；叶绿体（cloroplasti）是植物的光能车间；光合作用（fotosintesi）把太阳光和水、二氧化碳变成养分和氧气；生态系统（ecosistemi）则是生物与环境共同协作的家园！",
+      "exampleNoteIt": "Senza cloroplasti e fotosintesi nelle piante, gli ecosistemi non avrebbero né nutrimento iniziale né ossigeno.",
+      "mappaLampo": {
+        "titleIt": "Scala della Vita: Cellula → Ecosistema",
+        "titleZh": "生命科学四级联结图",
+        "subject": "scienze",
+        "unitTagZh": "Scienze · 细胞与生态",
+        "nodes": [
+          {
+            "icon": "🧬",
+            "labelIt": "Nucleo cellulare",
+            "labelZh": "细胞核（指挥部）",
+            "detailIt": "Custodisce il DNA e dirige tutte le attività della cellula."
+          },
+          {
+            "icon": "🌿",
+            "labelIt": "Cloroplasti e fotosintesi",
+            "labelZh": "叶绿体与光合作用",
+            "detailIt": "I cloroplasti catturano la luce per compiere la fotosintesi e produrre zuccheri e ossigeno."
+          },
+          {
+            "icon": "🌍",
+            "labelIt": "Ecosistemi in equilibrio",
+            "labelZh": "生态平衡网络",
+            "detailIt": "Negli ecosistemi produttori, consumatori, decompositori e ambiente si sostengono a vicenda."
+          }
+        ],
+        "takeawayIt": "Dal microscopio al bosco: nucleo, cloroplasti, fotosintesi ed ecosistemi formano una rete continua.",
+        "takeawayZh": "从微小的细胞到整片森林：细胞核管指令、叶绿体做光合、生态圈成闭环！"
+      },
+      "termGlossary": [
+        {
+          "it": "nucleo",
+          "zh": "细胞核（储存遗传信息、指挥细胞运作）",
+          "simpleIt": "La centrale di comando della cellula che custodisce il DNA e coordina ogni funzione."
+        },
+        {
+          "it": "cloroplasti",
+          "zh": "叶绿体（植物细胞特有的绿色车间）",
+          "simpleIt": "Gli organuli verdi tipici delle cellule vegetali dove si svolge la fotosintesi."
+        },
+        {
+          "it": "fotosintesi",
+          "zh": "光合作用",
+          "simpleIt": "Il processo con cui le piante trasformano acqua, anidride carbonica e luce solare in zuccheri e ossigeno."
+        },
+        {
+          "it": "ecosistemi",
+          "zh": "生态系统",
+          "simpleIt": "Ambienti naturali formati dall’insieme degli esseri viventi e delle caratteristiche fisiche in equilibrio."
+        }
+      ],
+      "instructionIt": "Collega ogni descrizione scientifica al concetto chiave corrispondente: nucleo, cloroplasti, fotosintesi o ecosistemi.",
+      "mode": "pair",
+      "items": [
+        {
+          "id": "sc1",
+          "leftIt": "Processo con cui le piante usano energia solare, acqua e anidride carbonica per produrre zuccheri e ossigeno",
+          "leftIcon": "☀️",
+          "rightId": "t_fot",
+          "gentleNudgeIt": "È la reazione chimica vitale della pianta alla luce del sole: la fotosintesi!"
+        },
+        {
+          "id": "sc2",
+          "leftIt": "Struttura interna che contiene il materiale genetico e coordina la vita di ogni cellula eucariote",
+          "leftIcon": "🧬",
+          "rightId": "t_nuc",
+          "gentleNudgeIt": "Contiene il DNA e guida l’intera cellula come una cabina di regia: è il nucleo!"
+        },
+        {
+          "id": "sc3",
+          "leftIt": "Comunità di produttori, consumatori, decompositori e fattori ambientali (suolo, luce, acqua) in equilibrio",
+          "leftIcon": "🌍",
+          "rightId": "t_eco",
+          "gentleNudgeIt": "Quando esseri viventi e ambiente fisico collaborano insieme parliamo degli ecosistemi!"
+        },
+        {
+          "id": "sc4",
+          "leftIt": "Organuli ricchi di clorofilla presenti nelle foglie vegetali, ma assenti nella cellula animale",
+          "leftIcon": "🌿",
+          "rightId": "t_clo",
+          "gentleNudgeIt": "Sono gli organuli verdi esclusivi della cellula vegetale: i cloroplasti!"
+        }
+      ],
+      "targets": [
+        {
+          "id": "t_nuc",
+          "labelIt": "Nucleo",
+          "subLabelIt": "Centrale di comando (DNA)",
+          "icon": "🧬",
+          "color": "indigo"
+        },
+        {
+          "id": "t_clo",
+          "labelIt": "Cloroplasti",
+          "subLabelIt": "Organuli verdi della pianta",
+          "icon": "🔋",
+          "color": "sage"
+        },
+        {
+          "id": "t_fot",
+          "labelIt": "Fotosintesi",
+          "subLabelIt": "Luce + acqua + CO₂ → nutrimento",
+          "icon": "☀️",
+          "color": "marigold"
+        },
+        {
+          "id": "t_eco",
+          "labelIt": "Ecosistemi",
+          "subLabelIt": "Rete tra viventi e ambiente",
+          "icon": "🌳",
+          "color": "teal"
+        }
+      ],
+      "celebrationIt": "Biologa eccellente! Dal nucleo microscopico agli ecosistemi hai collegato tutta la rete della vita!",
+      "hint": {
+        "zhSummary": "阳光+水+二氧化碳制造养分 → 光合作用（Fotosintesi）；储存 DNA 指挥细胞 → 细胞核（Nucleo）；生产者与环境平衡群落 → 生态系统（Ecosistemi）；植物叶绿素细胞器 → 叶绿体（Cloroplasti）。",
+        "keyWords": [
+          {
+            "it": "materiale genetico",
+            "zh": "遗传物质（DNA）"
+          },
+          {
+            "it": "clorofilla",
+            "zh": "叶绿素"
+          }
+        ],
+        "clueIt": "DNA = nucleo; clorofilla = cloroplasti; luce + CO₂ = fotosintesi; viventi + ambiente = ecosistemi."
+      }
+    },
+    {
+      "id": "s7_storia_nar_1",
+      "module": "parole",
+      "kind": "narrative_order",
+      "subSkill": "narrative_order",
+      "level": "L3",
+      "schoolSubject": "storia",
+      "unitTagZh": "Storia · 千年史大纵览（476–1500）",
+      "titleIt": "Mille anni di storia: dal 476 d.C. al Rinascimento",
+      "titleZh": "初一历史千年大坐标：从西罗马落幕到文艺复兴（476–1500 排序）",
+      "sceneId": "scene_storia_castle",
+      "ruleIt": "Per dominare tutta la Storia di 1ª media basta fissare quattro grandi stagioni in ordine: la fine dell’Impero d’Occidente (476), l’Impero di Carlo Magno (800), la rinascita dei Comuni dopo il Mille e infine Umanesimo e Rinascimento.",
+      "ruleZh": "这一关帮羽墨把整本初一历史书压缩成 4 步大坐标：1）476 d.C. 西罗马灭亡开启中世纪；2）800 d.C. 查理曼加冕重建帝国秩序与宫廷学校；3）Anno Mille（1000 年后）农业革命催生自治城市（Comuni）；4）1400–1500 年人文主义与文艺复兴（Rinascimento）点亮近代曙光！",
+      "exampleNoteIt": "476 → 800 → dopo il 1000 (Comuni) → Quattrocento/Cinquecento (Rinascimento).",
+      "mappaLampo": {
+        "titleIt": "La Grande Linea del Tempo (476–1500)",
+        "titleZh": "初一历史千年四座灯塔",
+        "subject": "storia",
+        "unitTagZh": "Storia · 全年大脉络",
+        "nodes": [
+          {
+            "icon": "🏚️",
+            "labelIt": "476 d.C. · Fine Occidente",
+            "labelZh": "476年·中世纪开端",
+            "detailIt": "Con la deposizione dell’ultimo imperatore romano d’Occidente inizia il Medioevo."
+          },
+          {
+            "icon": "👑",
+            "labelIt": "800 d.C. · Carlo Magno",
+            "labelZh": "800年·查理曼帝国",
+            "detailIt": "Carlo Magno unifica gran parte d’Europa e rilancia la cultura con il feudalesimo."
+          },
+          {
+            "icon": "🏙️",
+            "labelIt": "Dopo il 1000 · Comuni",
+            "labelZh": "1000年后·城市复兴",
+            "detailIt": "Crescono i raccolti e i commerci: nascono i Comuni e le Repubbliche Marinare."
+          },
+          {
+            "icon": "🎨",
+            "labelIt": "Umanesimo e Rinascimento",
+            "labelZh": "人文与文艺复兴",
+            "detailIt": "Nel Quattrocento e Cinquecento fioriscono arte, stampa, viaggi oceanici e spirito critico."
+          }
+        ],
+        "takeawayIt": "Dal Medioevo al Rinascimento ogni epoca prepara la successiva: crisi → ordine feudale → città → nuova cultura.",
+        "takeawayZh": "记住四个路标年代：476 → 800 → 1000 后自治市 → 1400 后文艺复兴！"
+      },
+      "termGlossary": [
+        {
+          "it": "Medioevo",
+          "zh": "中世纪（476–1492年）",
+          "simpleIt": "Il lungo periodo di circa mille anni tra la caduta di Roma d’Occidente e il 1492."
+        },
+        {
+          "it": "Comuni",
+          "zh": "中世纪自治城市（市民自发管理的城市）",
+          "simpleIt": "Città dell’Italia centro-settentrionale che dopo l’Anno Mille si governano con proprie leggi e consoli."
+        },
+        {
+          "it": "Rinascimento",
+          "zh": "文艺复兴",
+          "simpleIt": "La grande stagione di rinascita artistica, letteraria e scientifica nata in Italia tra Quattrocento e Cinquecento."
+        }
+      ],
+      "instructionIt": "Ricostruisci la grande linea del tempo di Storia dalla caduta di Roma al Rinascimento:",
+      "steps": [
+        {
+          "id": "st3",
+          "connectorIt": "Dopo l’Anno Mille",
+          "textIt": "Grazie all’aratro pesante e ai commerci, le città ripartono e in Italia nascono i liberi Comuni.",
+          "visualTagIt": "Comuni"
+        },
+        {
+          "id": "st1",
+          "connectorIt": "Nel 476 d.C.",
+          "textIt": "L’Impero Romano d’Occidente si chiude e si apre il lungo millennio del Medioevo.",
+          "visualTagIt": "476 d.C."
+        },
+        {
+          "id": "st4",
+          "connectorIt": "Tra Quattrocento e Cinquecento",
+          "textIt": "Con l’Umanesimo e il Rinascimento l’Europa riscopre i classici, le arti, la stampa e le rotte oceaniche.",
+          "visualTagIt": "Rinascimento"
+        },
+        {
+          "id": "st2",
+          "connectorIt": "Nella notte di Natale dell’800",
+          "textIt": "Carlo Magno viene incoronato imperatore, organizzando l’Europa tra feudi e scuole palatine.",
+          "visualTagIt": "Carlo Magno"
+        }
+      ],
+      "correctOrder": [
+        "st1",
+        "st2",
+        "st3",
+        "st4"
+      ],
+      "celebrationIt": "Padrona del tempo storico! Dal 476 d.C. al Rinascimento hai ordinato mille anni in un attimo!",
+      "hint": {
+        "zhSummary": "按年份与时代递进：1) 476 d.C. 西罗马结束开启中世纪 → 2) 800 年圣诞夜查理曼加冕 → 3) 公元千年（Anno Mille）后城市复兴建立自由自治市（Comuni） → 4) 15–16 世纪进入人文与文艺复兴。",
+        "keyWords": [
+          {
+            "it": "Nel 476 d.C.",
+            "zh": "公元 476 年（起点）"
+          },
+          {
+            "it": "Tra Quattrocento e Cinquecento",
+            "zh": "15—16 世纪（文艺复兴）"
+          }
+        ],
+        "clueIt": "Segui gli anni chiave: 476 → 800 → dopo il Mille → Quattrocento/Cinquecento."
+      }
+    },
+    {
+      "id": "s7_epica_match_1",
+      "module": "parole",
+      "kind": "concept_match",
+      "subSkill": "concept_match",
+      "level": "L3",
+      "schoolSubject": "epica",
+      "unitTagZh": "Epica · 古典三大史诗总盘点",
+      "titleIt": "Iliade, Odissea ed Eneide: tre grandi voci classiche",
+      "titleZh": "《伊利亚特》《奥德赛》《埃涅阿斯纪》：三大古典史诗核心特质分类（Epica）",
+      "sceneId": "scene_epica_ship",
+      "ruleIt": "I tre grandi poemi classici hanno temi inconfondibili: l’Iliade canta l’ira e il valore guerriero sotto Troia; l’Odissea celebra il viaggio e l’ingegno di Ulisse verso Itaca; l’Eneide racconta la pietas di Enea alla ricerca della nuova patria.",
+      "ruleZh": "初一古典史诗终极横评：1）《伊利亚特》（Iliade）= 特洛伊城下的战场荣耀、阿喀琉斯的愤怒与赫克托耳的守护；2）《奥德赛》（Odissea）= 奥德修斯十年归乡路、智慧巧计（赛壬海妖、长弓比试）与伊塔卡重逢；3）《埃涅阿斯纪》（Eneide）= 维吉尔笔下埃涅阿斯的责任感（pietas）与建立罗马新家园的使命！",
+      "exampleNoteIt": "Achille = ira e gloria (Iliade); Ulisse = astuzia e ritorno (Odissea); Enea = pietas e patria futura (Eneide).",
+      "mappaLampo": {
+        "titleIt": "Mappa dei 3 Poemi Classici",
+        "titleZh": "古典三大史诗对比速记",
+        "subject": "epica",
+        "unitTagZh": "Epica · 三部史诗",
+        "nodes": [
+          {
+            "icon": "⚔️",
+            "labelIt": "Iliade (Omero)",
+            "labelZh": "《伊利亚特》· 战争与荣耀",
+            "detailIt": "L’ira di Achille e il coraggio di Ettore davanti alle mura di Troia."
+          },
+          {
+            "icon": "⛵",
+            "labelIt": "Odissea (Omero)",
+            "labelZh": "《奥德赛》· 智慧与归途",
+            "detailIt": "Il lungo ritorno di Ulisse verso Itaca tra Sirene, Polifemo e prove d’ingegno."
+          },
+          {
+            "icon": "🏛️",
+            "labelIt": "Eneide (Virgilio)",
+            "labelZh": "《埃涅阿斯纪》· 责任与建城",
+            "detailIt": "La pietas di Enea che guida i profughi da Troia verso il Lazio per fondare Roma."
+          }
+        ],
+        "takeawayIt": "Guerra sotto Troia → Iliade; viaggio astuto verso Itaca → Odissea; missione verso Roma → Eneide.",
+        "takeawayZh": "分清三部史诗关键词：特洛伊决斗 = Iliade；智谋返乡 = Odissea；背负父亲奔赴罗马使命 = Eneide！"
+      },
+      "termGlossary": [
+        {
+          "it": "Iliade",
+          "zh": "《伊利亚特》（荷马史诗第一部，写特洛伊战争）",
+          "simpleIt": "Il poema di Omero dedicato alle battaglie davanti a Troia e all’ira di Achille."
+        },
+        {
+          "it": "Odissea",
+          "zh": "《奥德赛》（荷马史诗第二部，写奥德修斯返乡）",
+          "simpleIt": "Il poema di Omero che narra i dieci anni di viaggio e ingegno di Ulisse per tornare a Itaca."
+        },
+        {
+          "it": "pietas",
+          "zh": "敬虔与责任感（埃涅阿斯对家人、神明与未来的担当）",
+          "simpleIt": "La virtù di Enea nell’Eneide: rispetto profondo per la famiglia, gli dei e il proprio dovere."
+        }
+      ],
+      "instructionIt": "Classifica ciascun episodio, eroe o valore nel poema classico giusto (Iliade, Odissea o Eneide):",
+      "mode": "classify",
+      "items": [
+        {
+          "id": "ep1",
+          "leftIt": "Ulisse si fa legare all’albero della nave per ascoltare il canto delle Sirene senza cedere",
+          "leftIcon": "🎶",
+          "rightId": "p_odi",
+          "gentleNudgeIt": "Ulisse affronta prove d’ingegno sul mare per tornare a Itaca: è l’Odissea!"
+        },
+        {
+          "id": "ep2",
+          "leftIt": "Enea porta sulle spalle il vecchio padre Anchise fuori da Troia per compiere il proprio dovere nel Lazio",
+          "leftIcon": "🛡️",
+          "rightId": "p_ene",
+          "gentleNudgeIt": "La pietas verso il padre Anchise e la missione verso il Lazio appartengono all’Eneide di Virgilio!"
+        },
+        {
+          "id": "ep3",
+          "leftIt": "Ettore saluta Andromaca alle porte Scee prima di affrontare Achille sul campo di battaglia",
+          "leftIcon": "⚔️",
+          "rightId": "p_ili",
+          "gentleNudgeIt": "Ettore, Achille e le battaglie davanti alle mura di Troia sono il cuore dell’Iliade!"
+        },
+        {
+          "id": "ep4",
+          "leftIt": "Il vecchio cane Argo riconosce il suo padrone dopo vent’anni prima della gara dell’arco",
+          "leftIcon": "🏹",
+          "rightId": "p_odi",
+          "gentleNudgeIt": "Il ritorno a Itaca dopo vent’anni e la prova dell’arco concludono l’Odissea!"
+        }
+      ],
+      "targets": [
+        {
+          "id": "p_ili",
+          "labelIt": "Iliade",
+          "subLabelIt": "Troia, Achille ed Ettore",
+          "icon": "⚔️",
+          "color": "coral"
+        },
+        {
+          "id": "p_odi",
+          "labelIt": "Odissea",
+          "subLabelIt": "Ulisse, Itaca e ingegno",
+          "icon": "⛵",
+          "color": "teal"
+        },
+        {
+          "id": "p_ene",
+          "labelIt": "Eneide",
+          "subLabelIt": "Enea, pietas e Lazio",
+          "icon": "🏛️",
+          "color": "marigold"
+        }
+      ],
+      "celebrationIt": "Cultura classica da campionessa! Hai riconosciuto al volo Omero e Virgilio in ogni scena!",
+      "hint": {
+        "zhSummary": "绑在桅杆听塞壬歌声、老狗阿耳戈斯认出主人与拉弓 → 《奥德赛》（Odissea）；赫克托耳告别妻子迎战阿喀琉斯 → 《伊利亚特》（Iliade）；埃涅阿斯背起父亲安喀塞斯奔赴拉齐奥 → 《埃涅阿斯纪》（Eneide）。",
+        "keyWords": [
+          {
+            "it": "Sirene / arco",
+            "zh": "塞壬海妖 / 长弓考验"
+          },
+          {
+            "it": "Anchise / Lazio",
+            "zh": "安喀塞斯 / 拉齐奥"
+          }
+        ],
+        "clueIt": "Ettore e Achille = Iliade; Ulisse a Itaca = Odissea; Enea verso Roma = Eneide."
+      }
+    },
+    {
+      "id": "s7_sci_met_1",
+      "module": "fumetti",
+      "kind": "metaphor",
+      "subSkill": "metaphor",
+      "level": "L3",
+      "schoolSubject": "scienze",
+      "unitTagZh": "Scienze · 细胞结构精妙比喻",
+      "titleIt": "La cellula come una città ben organizzata",
+      "titleZh": "细胞是一座分工明确的小城市：科学比喻双面镜（Scienze）",
+      "sceneId": "scene_scienze_lab",
+      "ruleIt": "In Scienze usiamo spesso metafore visive per ricordare concetti invisibili: paragonare la cellula a una città aiuta a capire la divisione dei compiti tra gli organuli.",
+      "ruleZh": "科学课老师最喜欢用“小城市”来比喻微观细胞（cellula）！打开双面镜就能分清：当然不是细胞里真有马路和红绿灯，而是“城市各部门各司其职”刚好对应细胞核（市政厅）、线粒体（发电厂）、细胞膜（城门安检）的精准分工！",
+      "exampleNoteIt": "Nucleo = municipio, mitocondri = centrali energetiche, membrana = porte di controllo della città.",
+      "mappaLampo": {
+        "titleIt": "Metafora della Cellula-Città",
+        "titleZh": "细胞＝小城市 分工对照图",
+        "subject": "scienze",
+        "unitTagZh": "Scienze · 细胞器官分工",
+        "nodes": [
+          {
+            "icon": "🏛️",
+            "labelIt": "Nucleo = Municipio",
+            "labelZh": "细胞核 = 市政指挥中心",
+            "detailIt": "Invia le istruzioni a tutta la città cellulare."
+          },
+          {
+            "icon": "⚡",
+            "labelIt": "Mitocondri = Centrale elettrica",
+            "labelZh": "线粒体 = 发电厂",
+            "detailIt": "Producono energia utile per far funzionare ogni organulo."
+          },
+          {
+            "icon": "🚧",
+            "labelIt": "Membrana = Porte d’ingresso",
+            "labelZh": "细胞膜 = 城门安检",
+            "detailIt": "Controlla quali sostanze possono entrare e uscire dalla cellula."
+          }
+        ],
+        "takeawayIt": "La metafora «piccola città» spiega che nella cellula ogni organulo collabora con ordine.",
+        "takeawayZh": "记住对应关系：指挥 = 细胞核，供电 = 线粒体，守门 = 细胞膜，大家协同才叫活细胞！"
+      },
+      "termGlossary": [
+        {
+          "it": "cellula",
+          "zh": "细胞（构成一切生命体的最基本单位）",
+          "simpleIt": "L’unità microscopica più piccola capace di vivere, nutrirsi e riprodursi."
+        },
+        {
+          "it": "organulo",
+          "zh": "细胞器（细胞内部负责特定任务的小结构）",
+          "simpleIt": "Ciascuna piccola parte specializzata dentro la cellula, come i mitocondri o i ribosomi."
+        },
+        {
+          "it": "mitocondri",
+          "zh": "线粒体（负责细胞呼吸供能的细胞器）",
+          "simpleIt": "Gli organuli che trasformano zuccheri e ossigeno in energia per la cellula."
+        }
+      ],
+      "storySetupIt": "Nell’ultimo laboratorio di Scienze, Yumo osserva un modello ingrandito di cellula eucariote e legge l’appunto colorato lasciato sul tavolo.",
+      "dialogueOrPhraseIt": "«La cellula è una piccola città in cui ogni organulo ha un compito preciso!»",
+      "literalVisualLabelIt": "Stradine microscopiche con semafori, case e autobus parcheggiati dentro una goccia d’acqua",
+      "realMeaningLabelIt": "Un’unità vivente ordinata dove nucleo, mitocondri e membrana cooperano con funzioni diverse",
+      "questionIt": "Che cosa aiuta a comprendere davvero questa metafora scientifica sulla cellula?",
+      "options": [
+        {
+          "id": "a",
+          "textIt": "Che per vedere una cellula al microscopio bisogna cercare edifici e strade di mattoni.",
+          "gentleNudgeIt": "Quello è il lato letterale buffo dello Specchio! Pensa al funzionamento biologico reale.",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "textIt": "Che le cellule vivono soltanto dentro le grandi città umane e mai nei boschi.",
+          "gentleNudgeIt": "Ogni pianta, animale e abitante del bosco è fatto di cellule: la «città» è solo un’immagine di confronto!",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "textIt": "Che dentro la cellula ogni organulo svolge un lavoro specializzato e collabora con gli altri.",
+          "gentleNudgeIt": "",
+          "isCorrect": true
+        }
+      ],
+      "celebrationIt": "Scienziata dalla vista acuta! Hai colto al volo la collaborazione invisibile dentro ogni cellula!",
+      "hint": {
+        "zhSummary": "打开双面镜：细胞里并没有真的红绿灯或砖房，作者用“城市各部门有明确分工”来比喻细胞核、线粒体、细胞膜各司其职、协作运转！",
+        "keyWords": [
+          {
+            "it": "compito preciso",
+            "zh": "精准的分工任务"
+          },
+          {
+            "it": "collabora",
+            "zh": "协同合作"
+          }
+        ],
+        "clueIt": "Cosa accomuna una città ben organizzata e una cellula viva? La divisione dei compiti!"
+      }
+    },
+    {
+      "id": "s7_ant_lex_1",
+      "module": "parole",
+      "kind": "lexical_naming",
+      "subSkill": "lexical_naming",
+      "level": "L3",
+      "schoolSubject": "antologia",
+      "unitTagZh": "Antologia · 文学修辞与分析术语辨析",
+      "titleIt": "Allegoria, metafora, parafrasi o narratore?",
+      "titleZh": "语文四大高频术语秒辨：寓意（allegoria）、暗喻、改写还是叙事者？（Antologia）",
+      "sceneId": "scene_antologia_book",
+      "ruleIt": "In Antologia quattro parole si assomigliano ma hanno ruoli precisi: la metafora collega due immagini in una frase; l’allegoria costruisce un’intera storia simbolica; la parafrasi riscrive i versi in prosa chiara; il narratore è la voce che racconta.",
+      "ruleZh": "初一 Antologia 考前易混术语一网打尽：1）metafora（隐喻）只在一句话里把两样事物融合；2）allegoria（寓意/连续象征）用一整段故事或完整旅程暗指深层道理（比如“穿越黑暗森林登上光明山顶象征人生探索”）；3）parafrasi（散文改写）把诗句改写为通顺白话；4）narratore 是讲故事的声音。",
+      "exampleNoteIt": "Una frase come «i suoi occhi sono stelle» è una metafora; un intero viaggio simbolico nella selva oscura è un’allegoria.",
+      "mappaLampo": {
+        "titleIt": "Quattro strumenti di Antologia",
+        "titleZh": "Antologia 四大易混词对比卡",
+        "subject": "antologia",
+        "unitTagZh": "Antologia · 术语精准辨析",
+        "nodes": [
+          {
+            "icon": "🪞",
+            "labelIt": "Metafora",
+            "labelZh": "隐喻（单句意象融合）",
+            "detailIt": "Sostituisce una parola con un’altra immagine simile in un breve verso."
+          },
+          {
+            "icon": "🗝️",
+            "labelIt": "Allegoria",
+            "labelZh": "寓意 / 通篇象征",
+            "detailIt": "Un intero racconto o percorso concreto che nasconde un significato morale o astratto."
+          },
+          {
+            "icon": "✍️",
+            "labelIt": "Parafrasi",
+            "labelZh": "诗歌散文改写",
+            "detailIt": "Trasforma una poesia in prosa semplice mantenendo il significato."
+          },
+          {
+            "icon": "🗣️",
+            "labelIt": "Narratore",
+            "labelZh": "叙事者",
+            "detailIt": "La voce che guida il racconto, diversa dall’autore reale."
+          }
+        ],
+        "takeawayIt": "Un paragone in una frase = metafora; un intero racconto con senso nascosto = allegoria.",
+        "takeawayZh": "做题抓关键区别：单个比喻句 = metafora；整段旅程/故事都在象征道理 = allegoria；把诗变白话 = parafrasi！"
+      },
+      "termGlossary": [
+        {
+          "it": "allegoria",
+          "zh": "寓意 / 连续象征（通过完整故事或画面表达抽象哲理）",
+          "simpleIt": "Una figura più ampia della metafora: un’intera scena o storia che nasconde un significato morale profondo."
+        },
+        {
+          "it": "parafrasi",
+          "zh": "诗歌散文改写",
+          "simpleIt": "La riscrittura in prosa chiara e ordinata di un testo poetico."
+        },
+        {
+          "it": "narratore",
+          "zh": "叙事者（故事里的讲述声音）",
+          "simpleIt": "La voce scelta dall’autore per raccontare gli eventi della storia."
+        }
+      ],
+      "promptIt": "In un testo antico, un viaggiatore attraversa un bosco buio, incontra tre ostacoli e raggiunge una cima luminosa: tutta la vicenda simboleggia il cammino verso la saggezza. Quale termine indica questa figura estesa?",
+      "sentenceFrameIt": "L’intero viaggio simbolico dal bosco buio alla cima luminosa è una vera ________ della crescita umana.",
+      "visualTagsIt": [
+        "intera storia simbolica",
+        "senso morale nascosto",
+        "oltre la singola frase"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "textIt": "allegoria",
+          "gentleNudgeIt": "",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "textIt": "parafrasi",
+          "gentleNudgeIt": "La parafrasi serve a riscrivere una poesia in prosa semplice, non a costruire un racconto simbolico!",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "textIt": "narratore",
+          "gentleNudgeIt": "Il narratore è la voce che racconta la storia, non il significato simbolico esteso!",
+          "isCorrect": false
+        }
+      ],
+      "celebrationIt": "Lessico letterario da dieci e lode! Sai distinguere al volo la metafora breve dall’allegoria estesa!",
+      "hint": {
+        "zhSummary": "题目强调「整场旅途从黑森林到光明山顶，全篇都象征着通往智慧的成长之路」——覆盖整段故事的象征叫 allegoria（寓意）；parafrasi 是改写诗句，narratore 是叙事者。",
+        "keyWords": [
+          {
+            "it": "tutta la vicenda simboleggia",
+            "zh": "整个事件都在象征……"
+          },
+          {
+            "it": "figura estesa",
+            "zh": "扩展到全篇的修辞"
+          }
+        ],
+        "clueIt": "Quando il simbolo dura per un intero racconto (non una sola frase), si chiama…"
+      }
+    },
+    {
+      "id": "s7_school_voce_1",
+      "module": "voce",
+      "kind": "oral_expression",
+      "subSkill": "oral_expression",
+      "level": "L3",
+      "titleIt": "Il mio riassunto brillante in tre passi",
+      "titleZh": "【终极口试第 1 关】用三句话精彩复述一篇课文重点",
+      "sceneId": "scene_classroom_desk",
+      "ruleIt": "Per fare un riassunto orale brillante non serve ricordare ogni parola del libro: bastano inizio (chi e dove), nodo centrale (che cosa cambia) e conclusione.",
+      "ruleZh": "终极冲刺口试第一秀！上台或面对老师总结课文时，记住三步口诀“主角与背景 → 关键转折 → 最后结局”，不用死背长句子，用自己的话讲清楚主干就是高分表达！",
+      "exampleNoteIt": "«All’inizio… Poi accade che… Alla fine…» trasforma qualsiasi racconto o capitolo in una sintesi limpida.",
+      "promptIt": "Immagina di dover riassumere alla professoressa, in tre frasi tranquille, un racconto o un episodio che ti è piaciuto quest’anno (per esempio il ritorno di Ulisse o una pagina di Antologia).",
+      "oralPrepKeywordsIt": [
+        {
+          "termIt": "protagonista e luogo",
+          "cueZh": "主角与地点"
+        },
+        {
+          "termIt": "svolta principale",
+          "cueZh": "核心转折事件"
+        },
+        {
+          "termIt": "conclusione chiara",
+          "cueZh": "干净利落的结局"
+        }
+      ],
+      "starterChipsIt": [
+        "Il testo che ho scelto parla di… e all’inizio si trova a…",
+        "Il momento più importante succede quando…",
+        "Alla fine la vicenda si conclude così e ci lascia questo messaggio…"
+      ],
+      "modelAnswerIt": "Il brano racconta di Ulisse che desidera tornare alla sua isola, Itaca. Dopo molte prove superate con l’ingegno, riesce a rientrare a casa senza farsi riconoscere subito. Alla fine vince la sfida dell’arco e ritrova la sua famiglia.",
+      "stickerFallbackOptionsIt": [
+        "All’inizio presento chi è il protagonista e dove inizia la storia, poi spiego il momento di svolta.",
+        "Per riassumere bene tolgo i dettagli piccoli e tengo solo i tre fatti principali in ordine.",
+        "Alla fine aggiungo in una breve frase la morale o il cambiamento del personaggio."
+      ],
+      "celebrationIt": "Bravissima! Hai chiuso il Portale della Sintesi con un riassunto orale chiaro, ordinato e sicurissimo!",
+      "hint": {
+        "zhSummary": "不需要把细节全背出来！按「谁在哪里（inizio）→ 发生了什么大事（svolta）→ 最后怎么样（conclusione）」说 3 句短话，或点选下方句型卡就通关！",
+        "keyWords": [
+          {
+            "it": "all’inizio",
+            "zh": "一开始"
+          },
+          {
+            "it": "alla fine",
+            "zh": "最后"
+          }
+        ],
+        "clueIt": "Segui i tre ponti: Chi + Cosa cambia + Come finisce."
+      }
+    },
+    {
+      "id": "s7_storia_read_1",
+      "module": "faro",
+      "kind": "reading_comprehension",
+      "subSkill": "reading_comprehension",
+      "level": "L3",
+      "schoolSubject": "storia",
+      "unitTagZh": "Storia · 欧洲三大历史转折精读",
+      "titleIt": "Tre svolte d’Europa: Carlo Magno, Comuni e Umanesimo",
+      "titleZh": "推动欧洲前行的三次大转弯：查理曼、自治城市与人文主义（Storia 精读）",
+      "sceneId": "scene_storia_castle",
+      "ruleIt": "Tra IX e XV secolo l’Europa cambia volto grazie a tre spinte diverse: le scuole e l’unità dell’Impero carolingio, l’autonomia dei Comuni cittadini e la curiosità umana dell’Umanesimo.",
+      "ruleZh": "中世纪不是一成不变的！精读时抓住三个历史引擎：1）800 年后查理曼开办帕拉丁宫廷学校（Scuola Palatina）、推广清晰字体挽救典籍；2）千年后意大利自治市（Comuni）制定城市法规（statuti）、发展工商与广场议政；3）15 世纪人文主义（Umanesimo）用学习、艺术和理性点亮人类潜能！",
+      "exampleNoteIt": "Ogni epoca porta un progresso: la scuola nell’800, le libertà cittadine dopo il Mille, la centralità dell’uomo nel Quattrocento.",
+      "mappaLampo": {
+        "titleIt": "I Tre Snodi Europei",
+        "titleZh": "欧洲中世纪三大历史转折",
+        "subject": "storia",
+        "unitTagZh": "Storia · 历史脉络精读",
+        "nodes": [
+          {
+            "icon": "📜",
+            "labelIt": "Carlo Magno (800)",
+            "labelZh": "查理曼与宫廷学校",
+            "detailIt": "Fonda la Scuola Palatina nel palazzo imperiale e diffonde una scrittura chiara per copiare i libri."
+          },
+          {
+            "icon": "🏛️",
+            "labelIt": "Comuni cittadini",
+            "labelZh": "自由自治市",
+            "detailIt": "Dopo il Mille i cittadini scrivono propri statuti e sviluppano artigianato, commerci e palazzi pubblici."
+          },
+          {
+            "icon": "📖",
+            "labelIt": "Umanesimo (XV sec.)",
+            "labelZh": "人文主义觉醒",
+            "detailIt": "Gli studiosi riscoprono i testi antichi e mettono lo studio, l’arte e la ragione dell’uomo al centro."
+          }
+        ],
+        "takeawayIt": "Dalla Scuola Palatina ai Comuni fino all’Umanesimo: istruzione, partecipazione e sapere guidano la storia.",
+        "takeawayZh": "串联三大枢纽：查理曼护书兴学 → 自治市市民参政 → 人文主义释放创造力！"
+      },
+      "termGlossary": [
+        {
+          "it": "Scuola Palatina",
+          "zh": "帕拉丁宫廷学校（查理曼兴办的教育中心）",
+          "simpleIt": "La scuola voluta da Carlo Magno ad Aquisgrana per formare funzionari istruiti e conservare la cultura."
+        },
+        {
+          "it": "statuti",
+          "zh": "城市宪章 / 市政法规",
+          "simpleIt": "Le leggi scritte che ogni Comune approvava per organizzare i diritti e i doveri dei cittadini."
+        },
+        {
+          "it": "Umanesimo",
+          "zh": "人文主义（文艺复兴前奏的文化思潮）",
+          "simpleIt": "Il movimento culturale del Quattrocento che mette al centro il valore, l’intelligenza e gli studi dell’uomo."
+        }
+      ],
+      "storyCardsIt": [
+        "Intorno all’anno 800, Carlo Magno capisce che un grande impero non si regge solo con le spade: apre la Scuola Palatina ad Aquisgrana e diffonde una scrittura chiara e leggibile in tutta Europa.",
+        "Due secoli più tardi, dopo la ripresa agricola dell’Anno Mille, le città italiane diventano Comuni autonomi: mercanti e artigiani scrivono propri statuti e costruiscono i palazzi pubblici sulla piazza.",
+        "Nel Quattrocento l’Umanesimo riaccende l’amore per i testi greci e latini: per gli umanisti ogni essere umano può progettare il proprio destino con lo studio, l’arte e la ragione."
+      ],
+      "inlineGloss": {
+        "Aquisgrana": "亚琛（查理曼帝国都城）",
+        "autonomi": "自主治理的",
+        "ragione": "理性与思考能力"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "questionIt": "Perché Carlo Magno apre la Scuola Palatina e promuove una nuova scrittura chiara?",
+          "evidenceCardIndex": 0,
+          "evidenceQuoteIt": "un grande impero non si regge solo con le spade",
+          "options": [
+            {
+              "id": "a",
+              "textIt": "Per proibire ai mercanti di aprire botteghe nelle città italiane.",
+              "gentleNudgeIt": "Le città italiane arrivano nella seconda carta! Rileggi la prima frase vicino a «Scuola Palatina».",
+              "isCorrect": false
+            },
+            {
+              "id": "b",
+              "textIt": "Perché capisce che l’impero ha bisogno anche di istruzione e scrittura condivisa, non solo di armi.",
+              "gentleNudgeIt": "",
+              "isCorrect": true
+            },
+            {
+              "id": "c",
+              "textIt": "Per stampare giornali quotidiani nelle piazze del Quattrocento.",
+              "gentleNudgeIt": "La stampa nasce molto più tardi, nel Quattrocento: resta nella carta 1 attorno all’anno 800.",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "questionIt": "Che cosa valorizza soprattutto l’Umanesimo del Quattrocento secondo la terza carta?",
+          "evidenceCardIndex": 2,
+          "evidenceQuoteIt": "progettare il proprio destino con lo studio, l’arte e la ragione",
+          "options": [
+            {
+              "id": "a",
+              "textIt": "L’abbandono totale dei libri greci e latini in favore della guerra.",
+              "gentleNudgeIt": "Al contrario! La carta 3 parla di «amore per i testi greci e latini».",
+              "isCorrect": false
+            },
+            {
+              "id": "b",
+              "textIt": "La costruzione di castelli isolati senza più scuole né piazze.",
+              "gentleNudgeIt": "Guarda la seconda metà della terza carta: su cosa può contare l’essere umano?",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "textIt": "La capacità dell’uomo di costruire il proprio futuro grazie a studio, arte e ragione.",
+              "gentleNudgeIt": "",
+              "isCorrect": true
+            }
+          ]
+        }
+      ],
+      "celebrationIt": "Sguardo storico impeccabile! Hai collegato subito scuola carolingia, statuti comunali e Umanesimo!",
+      "hint": {
+        "zhSummary": "第 1 题看第 1 张卡「帝国不能只靠刀剑维系（non si regge solo con le spade）」，说明教育与共同文字的重要；第 2 题看第 3 张卡结尾「依靠学习、艺术与理性规划自己的命运」。",
+        "keyWords": [
+          {
+            "it": "non si regge solo con le spade",
+            "zh": "不能只靠刀剑维系"
+          },
+          {
+            "it": "studio, l’arte e la ragione",
+            "zh": "学习、艺术与理性"
+          }
+        ],
+        "clueIt": "Carta 1 spiega l’utilità delle scuole nell’800; Carta 3 chiude col valore dell’uomo."
+      }
+    },
+    {
+      "id": "s7_sci_match_2",
+      "module": "parole",
+      "kind": "concept_match",
+      "subSkill": "concept_match",
+      "level": "L3",
+      "schoolSubject": "scienze",
+      "unitTagZh": "Scienze · 物质相变、能量与物理力分类",
+      "titleIt": "Materia, passaggi di stato ed energia in azione",
+      "titleZh": "物理化学总复习：物质相变、能量形式与力分类（Scienze）",
+      "sceneId": "scene_scienze_lab",
+      "ruleIt": "Nella fisica e chimica di 1ª media distinguiamo tre grandi aree: i passaggi di stato della materia (fusione, evaporazione, condensazione), le forme di energia (termica, solare, cinetica) e le forze fisiche (gravità, forza di attrito, spinta).",
+      "ruleZh": "把初一物理化学三大支柱一次理清：1）Passaggi di stato（物态变化）= 冰融化、水蒸发、水蒸气凝结成水滴；2）Energia（能量形态）= 太阳光能、风能、热能转换；3）Forze fisiche（物理力）= 地球引力（gravità）、摩擦力（forza di attrito）改变物体运动快慢或方向！",
+      "exampleNoteIt": "Ghiaccio che si scioglie = passaggio di stato; bici che frena con l’attrito = forza fisica.",
+      "mappaLampo": {
+        "titleIt": "Tre Pilastri della Fisica e Chimica",
+        "titleZh": "物质变化 × 能量 × 力 三分图",
+        "subject": "scienze",
+        "unitTagZh": "Scienze · 物理与物质",
+        "nodes": [
+          {
+            "icon": "🧊",
+            "labelIt": "Passaggi di stato",
+            "labelZh": "物质三态变化",
+            "detailIt": "La sostanza resta la stessa ma cambia stato: fusione, solidificazione, evaporazione, condensazione."
+          },
+          {
+            "icon": "⚡",
+            "labelIt": "Energia",
+            "labelZh": "能量转换",
+            "detailIt": "La capacità di compiere un lavoro o produrre luce, calore ed elettricità (solare, eolica, termica)."
+          },
+          {
+            "icon": "🧲",
+            "labelIt": "Forze fisiche",
+            "labelZh": "力与运动",
+            "detailIt": "Ogni azione capace di accelerare, frenare o deviare un corpo, come la gravità o la forza di attrito."
+          }
+        ],
+        "takeawayIt": "Chiediti sempre: cambia stato fisico (solido/liquido/gas), si trasferisce energia o agisce una spinta/attrazione?",
+        "takeawayZh": "快速分辨：状态变了（冰↔水↔汽）= 相变；能干活发光 = 能量；推拉吸引刹车 = 力！"
+      },
+      "termGlossary": [
+        {
+          "it": "passaggi di stato",
+          "zh": "物态变化（熔化、凝固、蒸发、凝结等）",
+          "simpleIt": "Le trasformazioni reversibili con cui la materia cambia stato fisico (solido, liquido o gas) per effetto del calore."
+        },
+        {
+          "it": "condensazione",
+          "zh": "凝结 / 液化（水蒸气遇冷变成液态水）",
+          "simpleIt": "Il passaggio dallo stato gassoso allo stato liquido quando il vapore incontra una superficie fredda."
+        },
+        {
+          "it": "forza di attrito",
+          "zh": "摩擦力（阻碍物体相对滑动的力）",
+          "simpleIt": "La forza che rallenta un oggetto quando striscia o frena su una superficie, come le ruote sull’asfalto."
+        }
+      ],
+      "instructionIt": "Classifica ciascun fenomeno di laboratorio nella categoria corretta: passaggi di stato, energia o forze fisiche.",
+      "mode": "classify",
+      "items": [
+        {
+          "id": "ph1",
+          "leftIt": "La forza di attrito dei freni che rallenta e ferma la bicicletta lungo una discesa",
+          "leftIcon": "🚲",
+          "rightId": "t_forz",
+          "gentleNudgeIt": "Frenare o cambiare la velocità di un corpo è l’effetto diretto di una delle forze fisiche!"
+        },
+        {
+          "id": "ph2",
+          "leftIt": "La condensazione del vapore caldo che forma goccioline d’acqua sullo specchio freddo",
+          "leftIcon": "💧",
+          "rightId": "t_stato",
+          "gentleNudgeIt": "Da vapore gassoso a goccia liquida: è uno dei classici passaggi di stato!"
+        },
+        {
+          "id": "ph3",
+          "leftIt": "Un pannello fotovoltaico che trasforma i raggi solari in elettricità per accendere il faro",
+          "leftIcon": "☀️",
+          "rightId": "t_ener",
+          "gentleNudgeIt": "Luce solare trasformata in corrente elettrica è una trasformazione di energia!"
+        },
+        {
+          "id": "ph4",
+          "leftIt": "Un cubetto di ghiaccio che fonde sul piattino al sole diventando acqua liquida",
+          "leftIcon": "🧊",
+          "rightId": "t_stato",
+          "gentleNudgeIt": "Da solido a liquido senza cambiare sostanza: si tratta di un passaggio di stato (fusione)!"
+        }
+      ],
+      "targets": [
+        {
+          "id": "t_stato",
+          "labelIt": "Passaggi di stato",
+          "subLabelIt": "Solido ↔ Liquido ↔ Gas",
+          "icon": "🧊",
+          "color": "teal"
+        },
+        {
+          "id": "t_ener",
+          "labelIt": "Energia",
+          "subLabelIt": "Luce, calore, movimento",
+          "icon": "⚡",
+          "color": "marigold"
+        },
+        {
+          "id": "t_forz",
+          "labelIt": "Forze fisiche",
+          "subLabelIt": "Gravità, attrito, spinte",
+          "icon": "🧲",
+          "color": "indigo"
+        }
+      ],
+      "celebrationIt": "Fisica e chimica dominate! Distingui subito trasformazioni di stato, energia e forze!",
+      "hint": {
+        "zhSummary": "刹车摩擦力让自行车减速 → 物理力（Forze fisiche）；水蒸气遇冷凝结与冰块融化 → 物态变化（Passaggi di stato）；太阳能板把阳光变成电 → 能量（Energia）。",
+        "keyWords": [
+          {
+            "it": "rallenta e ferma",
+            "zh": "使减速停下（力的作用）"
+          },
+          {
+            "it": "fonde / vapore",
+            "zh": "融化 / 水蒸气（物态变化）"
+          }
+        ],
+        "clueIt": "Cambia stato fisico = passaggi di stato; trasforma luce = energia; frena una ruota = forza."
+      }
+    },
+    {
+      "id": "s7_epica_imp_1",
+      "module": "fumetti",
+      "kind": "implicit_meaning",
+      "subSkill": "implicit_meaning",
+      "level": "L3",
+      "schoolSubject": "epica",
+      "unitTagZh": "Epica · 英雄精神的演变（从武力到智慧与责任）",
+      "titleIt": "Dalla forza al pensiero: come cambia l’eroe epico",
+      "titleZh": "为什么英雄变了？从武力冲锋到智慧与责任（Epica 深度推论）",
+      "sceneId": "scene_epica_ship",
+      "ruleIt": "Dall’Iliade all’Odissea fino all’Eneide, i poemi mostrano che la vera grandezza cresce quando il coraggio fisico si unisce all’ingegno, alla pazienza e alla responsabilità verso gli altri.",
+      "ruleZh": "读懂三大史诗串联起来的隐藏主旨！早期英雄（如《伊利亚特》阿喀琉斯）常靠武力与怒火赢得荣誉；后来的奥德修斯学会用智慧与克制（如忍耐、思考、巧思），《埃涅阿斯纪》的埃涅阿斯更是为了家国责任甘愿肩负重任——这正是“真正的强大不止靠力气”！",
+      "exampleNoteIt": "Ulisse supera Polifemo con l’ingegno, non con la forza bruta; Enea mette il futuro del suo popolo prima dei desideri personali.",
+      "mappaLampo": {
+        "titleIt": "L’Evoluzione dell’Eroe Epico",
+        "titleZh": "史诗英雄成长路线图",
+        "subject": "epica",
+        "unitTagZh": "Epica · 价值观跃迁",
+        "nodes": [
+          {
+            "icon": "⚔️",
+            "labelIt": "Eroe guerriero",
+            "labelZh": "战神英雄（力）",
+            "detailIt": "Nell’Iliade domina il coraggio in duello e la ricerca di gloria personale."
+          },
+          {
+            "icon": "🧠",
+            "labelIt": "Eroe ingegnoso",
+            "labelZh": "智谋英雄（智）",
+            "detailIt": "Nell’Odissea Ulisse vince pericoli enormi usando ingegno, prudenza e ragione."
+          },
+          {
+            "icon": "🕊️",
+            "labelIt": "Eroe responsabile",
+            "labelZh": "担当英雄（责）",
+            "detailIt": "Nell’Eneide Enea accetta la responsabilità di guidare famiglia e comunità verso il futuro."
+          }
+        ],
+        "takeawayIt": "L’epica insegna che ingegno, coraggio e responsabilità verso gli altri valgono più della forza da sola.",
+        "takeawayZh": "考题常考的升华句：力气总会遇到更强的对手，唯有智慧（ingegno）、克制与责任（responsabilità）能走得最远！"
+      },
+      "termGlossary": [
+        {
+          "it": "eroe guerriero",
+          "zh": "武力型战士英雄",
+          "simpleIt": "Un protagonista antico famoso soprattutto per la forza fisica e il valore nelle battaglie."
+        },
+        {
+          "it": "ingegno",
+          "zh": "聪明才智 / 机敏巧思",
+          "simpleIt": "La capacità intelligente di trovare soluzioni originali invece di usare solo la forza."
+        },
+        {
+          "it": "responsabilità",
+          "zh": "责任感与担当",
+          "simpleIt": "Il saper pensare al bene delle persone intorno a noi e mantenere gli impegni presi."
+        }
+      ],
+      "storySetupIt": "Nell’ultima lezione di Epica, la professoressa mette affiancati sulla lavagna i ritratti di Achille, Ulisse ed Enea, poi pone una domanda profonda alla classe.",
+      "dialogueOrPhraseIt": "«Ragazzi, guardate bene: Achille vince con la lancia, Ulisse si salva con l’astuzia e la pazienza, Enea porta sulle spalle il futuro di un intero popolo!»",
+      "questionIt": "Quale messaggio implicito vuole far capire la professoressa confrontando questi tre eroi?",
+      "options": [
+        {
+          "id": "a",
+          "textIt": "Che l’eroe più maturo unisce al coraggio anche l’ingegno, la calma e la responsabilità verso gli altri.",
+          "gentleNudgeIt": "",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "textIt": "Che nei libri più recenti gli eroi non sanno più usare nessuna nave né viaggiare.",
+          "gentleNudgeIt": "Ulisse ed Enea viaggiano moltissimo per mare! Guarda quali qualità interiori aggiunge la prof dopo «lancia».",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "textIt": "Che la forza fisica di Achille è l’unica qualità davvero utile nella vita moderna.",
+          "gentleNudgeIt": "Se bastasse solo la forza di Achille, perché la prof citerebbe l’astuzia di Ulisse e il futuro guidato da Enea?",
+          "isCorrect": false
+        }
+      ],
+      "celebrationIt": "Sguardo maturo da studiosa di Epica! Hai colto il passaggio dalla sola forza al pensiero e alla cura degli altri!",
+      "hint": {
+        "zhSummary": "老师把三人并列：阿喀琉斯靠长矛（武力），奥德修斯靠智谋与耐心（智慧），埃涅阿斯肩负整个民族的未来（责任）。暗含的意思是：越成熟的英雄越把勇气和智慧、冷静与对他人的担当结合在一起！",
+        "keyWords": [
+          {
+            "it": "astuzia e pazienza",
+            "zh": "机智与耐心"
+          },
+          {
+            "it": "futuro di un intero popolo",
+            "zh": "整个民族的未来（责任）"
+          }
+        ],
+        "clueIt": "Cosa si aggiunge via via alla spada passando da Achille a Ulisse e poi a Enea?"
+      }
+    },
+    {
+      "id": "s7_ant_nar_1",
+      "module": "parole",
+      "kind": "narrative_order",
+      "subSkill": "narrative_order",
+      "level": "L3",
+      "schoolSubject": "antologia",
+      "unitTagZh": "Antologia · 考场阅读分析标准四步法",
+      "titleIt": "Le quattro mosse per analizzare qualsiasi brano",
+      "titleZh": "考场万用阅读流水线：四步拆解任何意大利语文本（Antologia 排序）",
+      "sceneId": "scene_antologia_book",
+      "ruleIt": "Davanti a un testo nuovo in verifica non si risponde subito a caso: prima si fa una lettura globale, poi si cercano narratore e coordinate, poi si sottolineano le prove nel testo e infine si scrive la risposta sicura.",
+      "ruleZh": "这是帮羽墨在任何语文测验（verifica）稳拿高分的标准 4 步法！1）通读全篇抓大意（lettura globale）；2）定位叙事者、时间和空间；3）回到原文划出对应证据句（prove nel testo）；4）最后落笔完整作答并检查——先找依据再选，准确率稳稳提升！",
+      "exampleNoteIt": "Lettura globale → elementi (chi, dove, quando) → prove nel testo sottolineate → risposta verificata.",
+      "mappaLampo": {
+        "titleIt": "Metodo Verifica in 4 Tappe",
+        "titleZh": "考场文本分析四步曲",
+        "subject": "antologia",
+        "unitTagZh": "Antologia · 答题方法论",
+        "nodes": [
+          {
+            "icon": "👀",
+            "labelIt": "1. Lettura globale",
+            "labelZh": "1. 通读大意",
+            "detailIt": "Capire l’argomento generale del brano e i personaggi principali."
+          },
+          {
+            "icon": "🧭",
+            "labelIt": "2. Coordinate e voce",
+            "labelZh": "2. 要素定位",
+            "detailIt": "Individuare narratore, spazi, tempi e parole-chiave."
+          },
+          {
+            "icon": "🖍️",
+            "labelIt": "3. Prove nel testo",
+            "labelZh": "3. 原文找证据",
+            "detailIt": "Tornare sul testo per sottolineare la frase esatta che conferma la domanda."
+          },
+          {
+            "icon": "✍️",
+            "labelIt": "4. Risposta sicura",
+            "labelZh": "4. 落笔复查",
+            "detailIt": "Scrivere o scegliere la risposta basata sulle prove trovate."
+          }
+        ],
+        "takeawayIt": "Non indovinare a memoria: torna sempre a cercare le prove nel testo prima di rispondere!",
+        "takeawayZh": "黄金纪律：绝不凭第一印象盲猜，一定回原文划出「依据句」再确认选项！"
+      },
+      "termGlossary": [
+        {
+          "it": "lettura globale",
+          "zh": "通读大意（第一遍整体把握）",
+          "simpleIt": "La prima lettura veloce e serena fatta per capire di cosa parla il testo nel suo insieme."
+        },
+        {
+          "it": "prove nel testo",
+          "zh": "原文依据（文本里的证据句）",
+          "simpleIt": "Le frasi o parole precise dentro il brano che dimostrano che una risposta è davvero giusta."
+        },
+        {
+          "it": "verifica",
+          "zh": "随堂测验 / 书面考试",
+          "simpleIt": "La prova scritta in classe in cui mostri quello che hai capito e imparato."
+        }
+      ],
+      "instructionIt": "Metti in ordine logico le 4 tappe strategiche per affrontare un brano di Antologia durante la verifica:",
+      "steps": [
+        {
+          "id": "a2",
+          "connectorIt": "Secondo passo",
+          "textIt": "Individua le coordinate essenziali del brano: chi è il narratore, dove e quando si svolge la scena.",
+          "visualTagIt": "coordinate"
+        },
+        {
+          "id": "a4",
+          "connectorIt": "Infine",
+          "textIt": "Formula o seleziona la risposta completa appoggiandoti alle prove sicure e rileggila con calma.",
+          "visualTagIt": "risposta"
+        },
+        {
+          "id": "a1",
+          "connectorIt": "Prima di tutto",
+          "textIt": "Fai una lettura globale tranquilla per capire i personaggi e il filo generale del racconto.",
+          "visualTagIt": "lettura globale"
+        },
+        {
+          "id": "a3",
+          "connectorIt": "Terzo passo",
+          "textIt": "Leggi le domande e torna sul testo per sottolineare le prove nel testo esatte prima di decidere.",
+          "visualTagIt": "prove"
+        }
+      ],
+      "correctOrder": [
+        "a1",
+        "a2",
+        "a3",
+        "a4"
+      ],
+      "celebrationIt": "Metodo d’oro acquisito! Con queste quattro mosse qualsiasi brano in verifica diventa chiarissimo!",
+      "hint": {
+        "zhSummary": "遵循考场逻辑顺序：1) Prima di tutto 通读大意 → 2) Secondo passo 找出叙事者与时空坐标 → 3) Terzo passo 带着问题回原文划证据 → 4) Infine 写出并检查答案。",
+        "keyWords": [
+          {
+            "it": "Prima di tutto",
+            "zh": "首先第一件事"
+          },
+          {
+            "it": "Infine",
+            "zh": "最后一步"
+          }
+        ],
+        "clueIt": "Leggi i connettivi iniziali: Prima di tutto → Secondo passo → Terzo passo → Infine."
+      }
+    },
+    {
+      "id": "s7_storia_math_1",
+      "module": "faro",
+      "kind": "math_word_problem",
+      "subSkill": "math_word_problem",
+      "level": "L3",
+      "schoolSubject": "storia",
+      "unitTagZh": "Storia · 中世纪千年跨度计算",
+      "titleIt": "Dal 476 d.C. al 1492: quanti anni dura il Medioevo?",
+      "titleZh": "476 到 1492：中世纪究竟跨越了多少年？（Storia 图解心算）",
+      "sceneId": "scene_storia_castle",
+      "ruleIt": "Per calcolare quanti anni passano tra due date storiche dopo Cristo (d.C.), si sottrae la data più antica dalla data più recente (1492 − 476), ignorando i numeri di schede o navi extra.",
+      "ruleZh": "充分发挥你的数学心算优势！计算公元 476 年（西罗马灭亡）到 1492 年（哥伦布抵达美洲）之间一共经历了多少年，只需要点亮两个真实年份（1492 与 476），跳过“3 艘帆船”“24 张展板卡片”等干扰数字，再用减法算出精准差值（超过 10 个世纪、整整 1016 年）！",
+      "exampleNoteIt": "1492 − 476 = 1016 anni (oltre dieci secoli, cioè più di un millennio!).",
+      "mappaLampo": {
+        "titleIt": "Durata Storica del Medioevo",
+        "titleZh": "中世纪头尾坐标算术卡",
+        "subject": "storia",
+        "unitTagZh": "Storia · 年份差与世纪",
+        "nodes": [
+          {
+            "icon": "🏛️",
+            "labelIt": "Inizio: 476 d.C.",
+            "labelZh": "起点：公元 476 年",
+            "detailIt": "Caduta dell’Impero Romano d’Occidente."
+          },
+          {
+            "icon": "⛵",
+            "labelIt": "Fine: 1492 d.C.",
+            "labelZh": "终点：公元 1492 年",
+            "detailIt": "Viaggio di Colombo e passaggio all’Età moderna."
+          },
+          {
+            "icon": "⏳",
+            "labelIt": "1016 anni (> 10 secoli)",
+            "labelZh": "总跨度：1016 年",
+            "detailIt": "La differenza tra le due date supera i dieci secoli, cioè oltre un millennio."
+          }
+        ],
+        "takeawayIt": "Anno finale − anno iniziale = durata esatta in anni; 100 anni formano un secolo.",
+        "takeawayZh": "算跨度永远用「晚的年份 − 早的年份」：1492 − 476 = 1016 年（十个多世纪）！"
+      },
+      "termGlossary": [
+        {
+          "it": "d.C.",
+          "zh": "公元后（dopo Cristo）",
+          "simpleIt": "Abbreviazione di «dopo Cristo», usata per indicare gli anni dell’era moderna e medievale."
+        },
+        {
+          "it": "secoli",
+          "zh": "世纪（1个世纪=100年）",
+          "simpleIt": "Periodi storici formati ciascuno da cento anni esatti."
+        },
+        {
+          "it": "millennio",
+          "zh": "千年（10个世纪=1000年）",
+          "simpleIt": "Un lunghissimo arco di tempo formato da mille anni."
+        }
+      ],
+      "fullProblemIt": "Sul grande pannello finale di Storia, la professoressa traccia la linea del Medioevo che va dal 476 d.C. fino all’anno 1492 della spedizione delle 3 caravelle, riassunta in 24 schede illustrate. Quanti anni esatti trascorrono dal 476 d.C. fino al 1492?",
+      "clauses": [
+        {
+          "id": "c1",
+          "textIt": "Il punto d’arrivo sulla linea è l’anno 1492 d.C.",
+          "isKeyClue": true,
+          "barLabelIt": "Anno finale (1492)",
+          "barValue": 1492,
+          "barColor": "teal"
+        },
+        {
+          "id": "c2",
+          "textIt": "celebrato con le 3 caravelle oceaniche",
+          "isKeyClue": false
+        },
+        {
+          "id": "c3",
+          "textIt": "mentre l’inizio del Medioevo è l’anno 476 d.C.",
+          "isKeyClue": true,
+          "barLabelIt": "Anno iniziale (476)",
+          "barValue": 476,
+          "barColor": "coral"
+        },
+        {
+          "id": "c4",
+          "textIt": "riassunto in 24 schede illustrate sul pannello.",
+          "isKeyClue": false
+        }
+      ],
+      "questionIt": "Quanti anni passano esattamente dal 476 d.C. al 1492 (più di dieci secoli, oltre un millennio)?",
+      "operationChoices": [
+        {
+          "id": "sub",
+          "labelIt": "Calcolare la distanza tra le date (−)",
+          "symbol": "-",
+          "isCorrect": true,
+          "gentleNudgeIt": ""
+        },
+        {
+          "id": "add",
+          "labelIt": "Sommare i due anni (+)",
+          "symbol": "+",
+          "isCorrect": false,
+          "gentleNudgeIt": "Non vogliamo sommare due date sul calendario: per trovare quanti anni separano il 476 dal 1492 serve la differenza (−)!"
+        }
+      ],
+      "correctAnswer": 1016,
+      "unitIt": "anni",
+      "numberChoices": [
+        916,
+        1016,
+        1024,
+        1968
+      ],
+      "celebrationIt": "Calcolo storico fulmineo! 1492 − 476 = 1016 anni: oltre dieci secoli dominati alla perfezione!",
+      "hint": {
+        "zhSummary": "跳过干扰数字「3 艘船」和「24 张卡片」，算 476 到 1492 的跨度用减法：1492 − 476（先算 1492 − 400 = 1092，再减 76 = 1016 年）！",
+        "keyWords": [
+          {
+            "it": "dal 476 d.C. fino al 1492",
+            "zh": "从公元 476 年到 1492 年"
+          },
+          {
+            "it": "trascorrono",
+            "zh": "经过了"
+          }
+        ],
+        "clueIt": "Distanza tra due anni d.C. = anno più grande − anno più piccolo."
+      }
+    },
+    {
+      "id": "s7_school_imp_1",
+      "module": "fumetti",
+      "kind": "implicit_meaning",
+      "subSkill": "implicit_meaning",
+      "level": "L3",
+      "titleIt": "Leggere la richiesta nascosta nella consegna",
+      "titleZh": "考卷题目里的“隐藏动作指令”：一看就懂老师想让你怎么答（校园审题）",
+      "sceneId": "scene_classroom_desk",
+      "ruleIt": "Le consegne d’esame contengono parole-segnale precise: «confronta» chiede somiglianze e differenze; «motiva con un riferimento al testo» chiede una prova concreta presa dal brano.",
+      "ruleZh": "意大利初一考试最容易丢分的不是不会知识，而是没看清“审题指令”！比如看到「Non limitarti a definire... confronta e motiva con riferimento al testo」，其实是在提醒你必须同时做两件事：1）把两个对象对比说出异同；2）引用原文具体地方当依据，千万不能只背定义！",
+      "exampleNoteIt": "«Confronta» = somiglianze e differenze; «riferimento al testo» = aggiungi un esempio preciso dal brano.",
+      "storySetupIt": "Durante la simulazione della prova finale di classe, Yumo legge sul foglio la consegna della domanda più importante e si ferma cinque secondi a decifrare le parole in grassetto.",
+      "dialogueOrPhraseIt": "Consegna sul foglio: «Non limitarti a definire il termine: confronta i due personaggi e motiva la tua risposta con un breve riferimento al testo.»",
+      "questionIt": "Che cosa chiede implicitamente ma con chiarezza questa consegna per ottenere il punteggio completo?",
+      "options": [
+        {
+          "id": "a",
+          "textIt": "Di ricopiare soltanto a memoria la definizione del dizionario senza aggiungere altro.",
+          "gentleNudgeIt": "Attenzione a «Non limitarti a definire»: la consegna ti avvisa proprio di non fermarti alla sola definizione!",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "textIt": "Di spiegare differenze o somiglianze tra i due personaggi e appoggiarsi a un esempio preciso preso dal brano.",
+          "gentleNudgeIt": "",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "textIt": "Di inventare una storia nuova che non c’entra con il brano letto.",
+          "gentleNudgeIt": "Leggi la fine della consegna: «con un breve riferimento al testo» significa tornare proprio sul brano letto!",
+          "isCorrect": false
+        }
+      ],
+      "celebrationIt": "Occhio da stratega d’esame! Saper leggere la consegna ti fa guadagnare punti ancora prima di scrivere!",
+      "hint": {
+        "zhSummary": "题干明确写了「不要只停留在下定义（Non limitarti a definire）」：要对比（confronta）两个人物，并且结合原文（riferimento al testo）说明理由！",
+        "keyWords": [
+          {
+            "it": "confronta",
+            "zh": "对比（找异同）"
+          },
+          {
+            "it": "riferimento al testo",
+            "zh": "结合原文依据"
+          }
+        ],
+        "clueIt": "Unisce due azioni: mettere a confronto i due personaggi + citare un punto del brano."
+      }
+    },
+    {
+      "id": "s7_epica_voce_2",
+      "module": "voce",
+      "kind": "oral_expression",
+      "subSkill": "oral_expression",
+      "level": "L3",
+      "schoolSubject": "epica",
+      "unitTagZh": "Epica · 终极口试秀：我心中的英雄",
+      "titleIt": "L’eroe classico che porto nel cuore",
+      "titleZh": "【终极口试第 2 关】我最欣赏的史诗英雄：勇气、智慧还是责任？（Epica）",
+      "sceneId": "scene_epica_ship",
+      "ruleIt": "In una prova orale di Epica fa sempre un’ottima impressione scegliere un personaggio amato (Ulisse, Ettore, Achille o Enea), spiegare una sua virtù e collegarla a un episodio concreto.",
+      "ruleZh": "终极史诗口试！老师让你聊聊“你最喜欢或印象最深的一位英雄”，高分回答只有 3 个小零件：1）点名英雄（如奥德修斯 Ulisse、赫克托耳 Ettore 或埃涅阿斯 Enea）；2）说出他的闪光美德（智慧 ingegno、守护家人、责任感 pietas）；3）提一个经典情节（episodio），稳稳出彩！",
+      "exampleNoteIt": "«Il mio eroe preferito è Ulisse perché usa la mente prima della forza, come nell’episodio di Polifemo.»",
+      "mappaLampo": {
+        "titleIt": "Scaletta Orale sull’Eroe",
+        "titleZh": "史诗人物口试三段式模板",
+        "subject": "epica",
+        "unitTagZh": "Epica · 口试表达",
+        "nodes": [
+          {
+            "icon": "👤",
+            "labelIt": "1. Nome e poema",
+            "labelZh": "1. 人物与出处",
+            "detailIt": "Presenta l’eroe scelto tra Iliade, Odissea o Eneide."
+          },
+          {
+            "icon": "✨",
+            "labelIt": "2. Virtù principale",
+            "labelZh": "2. 核心品质",
+            "detailIt": "Spiega perché lo ammiri: ingegno, lealtà, coraggio o pietas."
+          },
+          {
+            "icon": "📖",
+            "labelIt": "3. Episodio concreto",
+            "labelZh": "3. 经典事例",
+            "detailIt": "Aggiungi un solo episodio famoso che dimostra quella qualità."
+          }
+        ],
+        "takeawayIt": "Nome dell’eroe + virtù + un episodio concreto = risposta orale memorabile.",
+        "takeawayZh": "三句话公式：他是谁（来自哪部史诗）+ 他最珍贵的美德（virtù）+ 一个具体片段证明！"
+      },
+      "termGlossary": [
+        {
+          "it": "eroe",
+          "zh": "史诗英雄（有突出勇气、智慧或美德的主角）",
+          "simpleIt": "Il protagonista di un poema epico che affronta grandi prove mostrando valori umani."
+        },
+        {
+          "it": "virtù",
+          "zh": "美德 / 优秀品质",
+          "simpleIt": "Una qualità positiva profonda, come la lealtà, la prudenza, l’ingegno o il coraggio."
+        },
+        {
+          "it": "episodio",
+          "zh": "故事情节 / 经典片段",
+          "simpleIt": "Una singola avventura o scena precisa raccontata dentro un poema più lungo."
+        }
+      ],
+      "promptIt": "Scegli l’eroe o la figura epica di quest’anno che ti è rimasta nel cuore (Ulisse, Ettore, Achille o Enea) e racconta con calma quale virtù ti ispira di più con un piccolo episodio.",
+      "oralPrepKeywordsIt": [
+        {
+          "termIt": "nome dell’eroe e poema",
+          "cueZh": "英雄名字与出自哪部史诗"
+        },
+        {
+          "termIt": "la sua virtù",
+          "cueZh": "他的可贵品质（智慧/忠诚/守护）"
+        },
+        {
+          "termIt": "un episodio famoso",
+          "cueZh": "一个具体故事片段"
+        },
+        {
+          "termIt": "cosa mi insegna oggi",
+          "cueZh": "给今天我的启发"
+        }
+      ],
+      "starterChipsIt": [
+        "L’eroe che porto nel cuore è Ulisse nell’Odissea, perché…",
+        "Mi colpisce soprattutto la sua virtù: non si arrende mai e usa l’ingegno…",
+        "Lo dimostra bene l’episodio in cui…"
+      ],
+      "modelAnswerIt": "L’eroe che porto nel cuore è Ulisse nell’Odissea, perché nei momenti difficili non usa solo la forza ma l’ingegno e la curiosità. Nell’episodio di Polifemo e in quello delle Sirene dimostra calma, pazienza e grande amore per la sua casa a Itaca.",
+      "stickerFallbackOptionsIt": [
+        "Ammirerei soprattutto Ulisse per il suo ingegno paziente durante il lungo viaggio verso Itaca.",
+        "Ricordo con affetto Ettore nell’Iliade, perché combatte con generosità per proteggere la sua città e la famiglia.",
+        "Mi piace Enea nell’Eneide: la sua pietas dimostra coraggio e grande rispetto verso i suoi cari."
+      ],
+      "celebrationIt": "Discorso epico da applausi! Hai dato voce ai grandi eroi di 1ª media con calore e sicurezza!",
+      "hint": {
+        "zhSummary": "挑一位你最喜欢的英雄（奥德修斯 = 智慧好奇、赫克托耳 = 温柔守护、埃涅阿斯 = 责任担当），用「人物 + 品质 + 一个小片段」三步说出来，或选下方句卡！",
+        "keyWords": [
+          {
+            "it": "porto nel cuore",
+            "zh": "我最记挂在心里的"
+          },
+          {
+            "it": "lo dimostra",
+            "zh": "证明这一点的是"
+          }
+        ],
+        "clueIt": "Nomina un eroe, una sua virtù e un episodio che la dimostra."
+      }
+    },
+    {
+      "id": "s7_sci_read_1",
+      "module": "faro",
+      "kind": "reading_comprehension",
+      "subSkill": "reading_comprehension",
+      "level": "L3",
+      "schoolSubject": "scienze",
+      "unitTagZh": "Scienze · 科学实验方法贯通全文",
+      "titleIt": "Un unico metodo dalla cellula alle stelle",
+      "titleZh": "同一把科学钥匙：从观察细胞到仰望太阳系的实验方法（Scienze 终极精读）",
+      "sceneId": "scene_scienze_lab",
+      "ruleIt": "Che si studi una cellula al microscopio o il Sistema Solare col telescopio, il metodo sperimentale segue sempre gli stessi passi: osservazione, ipotesi, esperimento o misura e conclusione.",
+      "ruleZh": "把整个初一科学的所有单元用一根线串起来！无论是拿显微镜观察几微米的细胞，还是仰望太阳系行星的轨道，背后的发动机都是同一套科学实验方法（metodo sperimentale）：仔细观察 → 提出假设（ipotesi）→ 测量实验验证 → 得出结论或修正路径！",
+      "exampleNoteIt": "Lo strumento cambia (microscopio, cilindro graduato, telescopio), ma la logica di verifica resta identica.",
+      "mappaLampo": {
+        "titleIt": "Il Metodo Sperimentale Ovunque",
+        "titleZh": "从微观到宇宙的通用实验法",
+        "subject": "scienze",
+        "unitTagZh": "Scienze · 实验方法贯通",
+        "nodes": [
+          {
+            "icon": "🔍",
+            "labelIt": "Osservazione e ipotesi",
+            "labelZh": "观察与提出假设",
+            "detailIt": "Nasce una domanda davanti a un fenomeno naturale e si formula un’ipotesi verificabile."
+          },
+          {
+            "icon": "🧪",
+            "labelIt": "Esperimento e misure",
+            "labelZh": "实验与精准测量",
+            "detailIt": "Con microscopio, bilancia o telescopio si raccolgono dati reali e ripetibili."
+          },
+          {
+            "icon": "📊",
+            "labelIt": "Conclusione condivisa",
+            "labelZh": "数据验证得出结论",
+            "detailIt": "I risultati confermano o correggono l’ipotesi iniziale, svelando leggi dalla cellula al Sistema Solare."
+          }
+        ],
+        "takeawayIt": "Il metodo sperimentale unisce biologia, chimica e astronomia sotto la prova dei fatti.",
+        "takeawayZh": "仪器变了（显微镜→量筒→望远镜），但「观察→假设→验证→结论」的科学精神永远不变！"
+      },
+      "termGlossary": [
+        {
+          "it": "metodo sperimentale",
+          "zh": "科学实验法（现代科学的根基步骤）",
+          "simpleIt": "Il percorso ordinato fatto di osservazione, ipotesi, prove misurabili e conclusione."
+        },
+        {
+          "it": "ipotesi",
+          "zh": "科学假设 / 初步推测",
+          "simpleIt": "Una spiegazione possibile di un fenomeno che poi va messa alla prova con i dati."
+        },
+        {
+          "it": "microscopio",
+          "zh": "显微镜",
+          "simpleIt": "Lo strumento ottico con lenti di ingrandimento usato per osservare cellule e microrganismi."
+        }
+      ],
+      "storyCardsIt": [
+        "In prima media la scienza viaggia su scale incredibilmente diverse: dal mondo minuscolo di una cellula osservata al microscopio fino alle orbite dei pianeti intorno al Sole nel Sistema Solare.",
+        "Eppure ogni scienziato usa la stessa bussola, il metodo sperimentale: prima osserva un fenomeno con attenzione, poi propone un’ipotesi chiara che possa essere controllata.",
+        "Infine progetta un esperimento misurabile o raccoglie osservazioni precise: se i dati raccolti confermano l’idea, nasce una conclusione valida per tutti; altrimenti si riparte correggendo la strada."
+      ],
+      "inlineGloss": {
+        "scale": "尺度 / 大小范围",
+        "orbite": "运行轨道",
+        "misurabile": "可被精确测量的"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "questionIt": "Che cosa accomuna lo studio di una cellula e quello del Sistema Solare secondo la seconda carta?",
+          "evidenceCardIndex": 1,
+          "evidenceQuoteIt": "ogni scienziato usa la stessa bussola, il metodo sperimentale",
+          "options": [
+            {
+              "id": "a",
+              "textIt": "Si osservano entrambi soltanto a occhio nudo senza strumenti.",
+              "gentleNudgeIt": "La prima carta nomina il microscopio per le cellule! Cerca cos’è la «stessa bussola» nella carta 2.",
+              "isCorrect": false
+            },
+            {
+              "id": "b",
+              "textIt": "Hanno esattamente la stessa dimensione fisica in millimetri.",
+              "gentleNudgeIt": "La carta 1 dice al contrario che hanno «scale incredibilmente diverse»! Leggi la carta 2.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "textIt": "Entrambi seguono lo stesso metodo sperimentale basato su osservazione e ipotesi controllabili.",
+              "gentleNudgeIt": "",
+              "isCorrect": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "questionIt": "Che cosa succede alla fine del percorso se i dati non confermano l’ipotesi iniziale?",
+          "evidenceCardIndex": 2,
+          "evidenceQuoteIt": "altrimenti si riparte correggendo la strada",
+          "options": [
+            {
+              "id": "a",
+              "textIt": "Non ci si arrende e si riparte correggendo l’ipotesi grazie alle misure raccolte.",
+              "gentleNudgeIt": "",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "textIt": "Si nascondono i dati misurati per non cambiare la prima idea.",
+              "gentleNudgeIt": "Nella scienza i dati reali comandano sempre! Controlla l’ultima frase della carta 3.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "textIt": "Si chiude per sempre il laboratorio senza fare altre prove.",
+              "gentleNudgeIt": "Rileggi le ultime parole della carta 3 dopo il punto e virgola (;).",
+              "isCorrect": false
+            }
+          ]
+        }
+      ],
+      "celebrationIt": "Mente scientifica da lode! Hai unito microscopio, stelle e metodo sperimentale con una prova impeccabile!",
+      "hint": {
+        "zhSummary": "第 1 题看第 2 张卡：「所有科学家都使用同一个指南针——科学实验法（metodo sperimentale）」；第 2 题看第 3 张卡最后一分句：「否则就重新出发、修正方向（si riparte correggendo la strada）」。",
+        "keyWords": [
+          {
+            "it": "stessa bussola",
+            "zh": "同一个指南针"
+          },
+          {
+            "it": "correggendo la strada",
+            "zh": "修正方向重新验证"
+          }
+        ],
+        "clueIt": "Carta 2 = metodo sperimentale; Carta 3 = cosa fare se i dati non confermano."
+      }
+    },
+    {
+      "id": "s7_storia_match_1",
+      "module": "parole",
+      "kind": "concept_match",
+      "subSkill": "concept_match",
+      "level": "L3",
+      "schoolSubject": "storia",
+      "unitTagZh": "Storia · 四大黄金年代总配对",
+      "titleIt": "Le quattro date d’oro: 476, 800, 1000, 1492",
+      "titleZh": "初一历史四大黄金年份一秒锁定：476、800、1000、1492（Storia 总配对）",
+      "sceneId": "scene_storia_castle",
+      "ruleIt": "Quattro numeri bastano a orientarti in tutta la Storia di 1ª media: 476 (fine Impero Romano d’Occidente), 800 (Carlo Magno imperatore), 1000 (ripresa agricola e città), 1492 (viaggio di Colombo e inizio Età moderna).",
+      "ruleZh": "上中学历史考场最给力的 4 个超级坐标数字！476 = 西罗马灭亡/中世纪起点；800 = 圣诞夜查理曼加冕；1000 = 千年耕作革新（rotazione triennale）与城市复兴；1492 = 哥伦布横渡大西洋开启近代史（Età moderna）！",
+      "exampleNoteIt": "476 → fine Roma; 800 → Carlo Magno; 1000 → aratro e città; 1492 → Colombo.",
+      "mappaLampo": {
+        "titleIt": "Le 4 Date Cardine",
+        "titleZh": "四大历史坐标密码",
+        "subject": "storia",
+        "unitTagZh": "Storia · 核心年代",
+        "nodes": [
+          {
+            "icon": "🏛️",
+            "labelIt": "476 d.C.",
+            "labelZh": "476年·中世纪开端",
+            "detailIt": "Caduta dell’Impero Romano d’Occidente con Odoacre."
+          },
+          {
+            "icon": "👑",
+            "labelIt": "800 d.C.",
+            "labelZh": "800年·查理曼加冕",
+            "detailIt": "Incoronazione imperiale di Carlo Magno nella notte di Natale."
+          },
+          {
+            "icon": "🌾",
+            "labelIt": "Anno 1000",
+            "labelZh": "1000年·农业与城市复兴",
+            "detailIt": "Rotazione triennale, aratro pesante e nascita dei Comuni."
+          },
+          {
+            "icon": "⛵",
+            "labelIt": "1492 d.C.",
+            "labelZh": "1492年·近代史开端",
+            "detailIt": "Cristoforo Colombo raggiunge l’America aprendo l’Età moderna."
+          }
+        ],
+        "takeawayIt": "Fissando 476, 800, 1000 e 1492 hai la spina dorsale sicura di tutto il programma.",
+        "takeawayZh": "背牢这四个数字，任何年代顺序和历史大事件都不会再混！"
+      },
+      "termGlossary": [
+        {
+          "it": "Impero Romano d’Occidente",
+          "zh": "西罗马帝国",
+          "simpleIt": "La metà occidentale dell’antico impero romano, che cessa di esistere nel 476 d.C."
+        },
+        {
+          "it": "rotazione triennale",
+          "zh": "三圃轮作制（让土地休耕保持肥力）",
+          "simpleIt": "Il metodo agricolo diffuso dopo l’Anno Mille per produrre più cibo senza esaurire i campi."
+        },
+        {
+          "it": "Età moderna",
+          "zh": "近代（1492年后的历史时期）",
+          "simpleIt": "La grande epoca storica che inizia convenzionalmente nel 1492 con l’arrivo di Colombo in America."
+        }
+      ],
+      "instructionIt": "Abbina ciascuna svolta storica della 1ª media alla sua data cardine esatta:",
+      "mode": "pair",
+      "items": [
+        {
+          "id": "dt1",
+          "leftIt": "Diffusione di aratro pesante e rotazione triennale che fa crescere cibo, popolazione e città",
+          "leftIcon": "🌾",
+          "rightId": "d_1000",
+          "gentleNudgeIt": "La grande svolta agricola che avvia la rinascita europea segna l’Anno 1000!"
+        },
+        {
+          "id": "dt2",
+          "leftIt": "Cristoforo Colombo attraversa l’Atlantico fino alle Americhe aprendo l’Età moderna",
+          "leftIcon": "🧭",
+          "rightId": "d_1492",
+          "gentleNudgeIt": "Il viaggio delle tre caravelle e l’inizio dell’Età moderna corrispondono al 1492 d.C.!"
+        },
+        {
+          "id": "dt3",
+          "leftIt": "Fine dell’Impero Romano d’Occidente con la deposizione di Romolo Augustolo da parte di Odoacre",
+          "leftIcon": "🛡️",
+          "rightId": "d_476",
+          "gentleNudgeIt": "Odoacre che depone l’ultimo imperatore d’Occidente segna il 476 d.C.!"
+        },
+        {
+          "id": "dt4",
+          "leftIt": "Carlo Magno viene incoronato imperatore nella notte di Natale a Roma da papa Leone III",
+          "leftIcon": "👑",
+          "rightId": "d_800",
+          "gentleNudgeIt": "La notte di Natale dell’incoronazione di Carlo Magno è l’800 d.C.!"
+        }
+      ],
+      "targets": [
+        {
+          "id": "d_476",
+          "labelIt": "476 d.C.",
+          "subLabelIt": "Inizio del Medioevo",
+          "icon": "🏛️",
+          "color": "coral"
+        },
+        {
+          "id": "d_800",
+          "labelIt": "800 d.C.",
+          "subLabelIt": "Sacro Romano Impero",
+          "icon": "👑",
+          "color": "indigo"
+        },
+        {
+          "id": "d_1000",
+          "labelIt": "Anno 1000",
+          "subLabelIt": "Rinascita di campi e città",
+          "icon": "🌾",
+          "color": "sage"
+        },
+        {
+          "id": "d_1492",
+          "labelIt": "1492 d.C.",
+          "subLabelIt": "Inizio Età moderna",
+          "icon": "⛵",
+          "color": "teal"
+        }
+      ],
+      "celebrationIt": "Memoria storica d’acciaio! Tutte e quattro le date d’oro centrate in un colpo solo!",
+      "hint": {
+        "zhSummary": "重犁与三圃轮作 → 公元 1000 年（Anno 1000）；哥伦布到达美洲 → 1492 年；奥多亚克废黜西罗马末代皇帝 → 476 年；查理曼圣诞夜加冕 → 800 年。",
+        "keyWords": [
+          {
+            "it": "rotazione triennale",
+            "zh": "三圃轮作制（1000 年）"
+          },
+          {
+            "it": "Odoacre / Romolo Augustolo",
+            "zh": "奥多亚克与末代皇帝（476 年）"
+          }
+        ],
+        "clueIt": "Odoacre = 476; Carlo Magno = 800; aratro pesante = 1000; Colombo = 1492."
+      }
+    },
+    {
+      "id": "s7_ant_met_1",
+      "module": "fumetti",
+      "kind": "metaphor",
+      "subSkill": "metaphor",
+      "level": "L3",
+      "schoolSubject": "antologia",
+      "unitTagZh": "Antologia · 阅读成长诗意暗喻",
+      "titleIt": "Un libro come finestra su cento mondi",
+      "titleZh": "阅读是一扇通往百个遥远世界的窗：终极修辞双面镜（Antologia）",
+      "sceneId": "scene_metaphor_clouds",
+      "ruleIt": "Nella metafora poetica un oggetto quotidiano (una finestra aperta) rappresenta un potere astratto: leggere apre la mente a culture, epoche e idee che non potremmo vedere da soli.",
+      "ruleZh": "这是一句献给爱读书的你的毕业诗意暗喻！双面镜帮你一眼看透：字面上“书变成墙上的玻璃窗”很奇幻；真正要表达的是，读懂不同文体、历史与史诗以后，哪怕安静坐在自己房间里，我们的视野也能飞越古今中外，看见成百上千种世界与人生！",
+      "exampleNoteIt": "Finestra = apertura verso l’esterno; lettura = viaggio mentale tra luoghi, storie ed epoche.",
+      "mappaLampo": {
+        "titleIt": "Metafora della Finestra Aperta",
+        "titleZh": "“阅读之窗”修辞双面镜",
+        "subject": "antologia",
+        "unitTagZh": "Antologia · 诗意暗喻",
+        "nodes": [
+          {
+            "icon": "🪟",
+            "labelIt": "Immagine concreta",
+            "labelZh": "具体画面（窗户）",
+            "detailIt": "Una finestra aperta lascia entrare aria nuova, luce e paesaggi lontani."
+          },
+          {
+            "icon": "🌍",
+            "labelIt": "Significato profondo",
+            "labelZh": "深层含义（阅读力）",
+            "detailIt": "La lettura allarga i nostri orizzonti e fa viaggiare l’immaginazione tra storie, tempi ed esperienze nuove."
+          }
+        ],
+        "takeawayIt": "Questa metafora celebra la lettura come libertà di conoscere il mondo senza confini.",
+        "takeawayZh": "窗户带来光与风景，阅读则赋予心灵自由飞翔、跨越时空的视野！"
+      },
+      "termGlossary": [
+        {
+          "it": "metafora",
+          "zh": "隐喻 / 暗喻（直接融合两个意象）",
+          "simpleIt": "Una figura retorica che unisce due concetti senza usare la parola «come»."
+        },
+        {
+          "it": "immaginazione",
+          "zh": "想象力",
+          "simpleIt": "La capacità della mente di vedere luoghi, storie e possibilità anche oltre la propria stanza."
+        },
+        {
+          "it": "orizzonti",
+          "zh": "视野 / 眼界",
+          "simpleIt": "I confini lontani di ciò che sappiamo vedere, capire e sognare."
+        }
+      ],
+      "storySetupIt": "Nell’ultima pagina dell’antologia scolastica, prima dei saluti estivi, Yumo trova questa frase incorniciata vicino a una illustrazione di libri e vele.",
+      "dialogueOrPhraseIt": "«La lettura è una finestra aperta su cento mondi lontani.»",
+      "literalVisualLabelIt": "Un libro rettangolare incastrato nel muro della camera come un vero infisso con i vetri",
+      "realMeaningLabelIt": "Leggere con curiosità allarga i nostri orizzonti e fa viaggiare l’immaginazione tra culture e tempi diversi",
+      "questionIt": "Che cosa esprime davvero questa metafora conclusiva di Antologia?",
+      "options": [
+        {
+          "id": "a",
+          "textIt": "Che conviene studiare soltanto seduti vicino alle finestre aperte sul cortile.",
+          "gentleNudgeIt": "Quello è il lato letterale della finestra! Apri lo Specchio per cogliere cosa regala la lettura alla mente.",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "textIt": "Che leggere allarga i nostri orizzonti e ci fa conoscere epoche, idee e mondi nuovi con l’immaginazione.",
+          "gentleNudgeIt": "",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "textIt": "Che per capire un libro bisogna prima contare esattamente cento pagine ogni sera.",
+          "gentleNudgeIt": "«Cento mondi» è un numero poetico che significa tantissime storie ed esperienze diverse, non pagine da contare!",
+          "isCorrect": false
+        }
+      ],
+      "celebrationIt": "Sguardo da vera lettrice dell’Isola! Hai aperto la finestra su cento mondi con il sorriso!",
+      "hint": {
+        "zhSummary": "打开双面镜：窗户让光照进房间、让人看见外面远方的风景；比喻成阅读就是让我们不开门也能靠想象力飞越时空、拓宽眼界（orizzonti）！",
+        "keyWords": [
+          {
+            "it": "cento mondi lontani",
+            "zh": "百个遥远的世界"
+          },
+          {
+            "it": "orizzonti",
+            "zh": "视野 / 眼界"
+          }
+        ],
+        "clueIt": "Cosa ti fa vedere lontano anche stando ferma in camera? La lettura che apre la mente!"
+      }
+    },
+    {
+      "id": "s7_epica_read_1",
+      "module": "faro",
+      "kind": "reading_comprehension",
+      "subSkill": "reading_comprehension",
+      "level": "L3",
+      "schoolSubject": "epica",
+      "unitTagZh": "Epica · 史诗大串烧：从特洛伊到伊塔卡与罗马",
+      "titleIt": "Dal cavallo di Troia a Itaca e al Lazio",
+      "titleZh": "一气呵成的史诗大航线：特洛伊木马、重返伊塔卡与建立新家园（Epica 终极精读）",
+      "sceneId": "scene_epica_ship",
+      "ruleIt": "Le storie dell’epica classica formano un ponte continuo: l’astuzia del cavallo chiude la guerra di Troia, poi inizia il ritorno di Ulisse verso Itaca e l’esilio coraggioso di Enea verso il Lazio.",
+      "ruleZh": "把《伊利亚特》《奥德赛》和《埃涅阿斯纪》无缝连成一条故事大河！特洛伊十年围城（assedio）靠木马巧计破局 → 奥德修斯历时十年海上航行回到伊塔卡（Itaca） → 埃涅阿斯背起父亲安喀塞斯、牵着小儿子阿斯卡尼俄斯把家园火种带向拉齐奥（未来罗马的摇篮）！",
+      "exampleNoteIt": "Un unico filo lega Troia, Itaca e Roma: coraggio nelle prove, ingegno davanti ai pericoli e memoria delle radici.",
+      "mappaLampo": {
+        "titleIt": "Il Grande Viaggio Epico",
+        "titleZh": "三大史诗地理连线图",
+        "subject": "epica",
+        "unitTagZh": "Epica · 叙事全景",
+        "nodes": [
+          {
+            "icon": "🐴",
+            "labelIt": "Troia · L’inganno del cavallo",
+            "labelZh": "特洛伊 · 木马破城",
+            "detailIt": "Dopo dieci anni d’assedio, l’ingegno di Ulisse decide la fine della guerra."
+          },
+          {
+            "icon": "🏝️",
+            "labelIt": "Itaca · Il ritorno",
+            "labelZh": "伊塔卡 · 十年归途",
+            "detailIt": "Ulisse affronta mostri e tempeste ma non dimentica mai casa e famiglia."
+          },
+          {
+            "icon": "🏛️",
+            "labelIt": "Lazio · Nuova patria",
+            "labelZh": "拉齐奥 · 新城火种",
+            "detailIt": "Enea salva i suoi cari dalle fiamme e semina la nascita futura di Roma."
+          }
+        ],
+        "takeawayIt": "Coraggio, ingegno e memoria familiare collegano l’epica greca e latina in un grande racconto condiviso.",
+        "takeawayZh": "串联三条航线：特洛伊智取 → 伊塔卡守家 → 拉齐奥奠基罗马，靠的全是勇气与智慧！"
+      },
+      "termGlossary": [
+        {
+          "it": "assedio",
+          "zh": "长期围城战",
+          "simpleIt": "Un lungo blocco militare intorno alle mura di una città nemica, come quello di Troia durato dieci anni."
+        },
+        {
+          "it": "patria",
+          "zh": "祖国 / 心灵归属的家园",
+          "simpleIt": "La terra amata da cui si viene o la nuova casa che un popolo costruisce insieme."
+        },
+        {
+          "it": "ingegno",
+          "zh": "机智谋略 / 巧思",
+          "simpleIt": "L’intelligenza creativa che trova una via d’uscita dove la sola forza fallisce."
+        }
+      ],
+      "storyCardsIt": [
+        "Per dieci lunghi anni le mura di Troia avevano resistito a ogni assalto: a spezzare l’assedio non fu soltanto la spada, ma l’ingegno di Ulisse che ideò l’enorme cavallo di legno.",
+        "Caduta Troia, due grandi rotte si divisero sul Mediterraneo: Ulisse impiegò altri dieci anni tra scogli e tempeste prima di rivedere Itaca, l’isola della sua patria fedele.",
+        "Intanto Enea partì dalle rovine portando sulle spalle il padre Anchise e per mano il piccolo Ascanio: dopo viaggi difficili raggiunse il Lazio, dove sarebbe nata la storia futura di Roma."
+      ],
+      "inlineGloss": {
+        "ideò": "构思设计了",
+        "scogli": "暗礁",
+        "rovine": "废墟"
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "questionIt": "Che cosa riuscì finalmente a risolvere l’assedio decennale di Troia nella prima carta?",
+          "evidenceCardIndex": 0,
+          "evidenceQuoteIt": "a spezzare l’assedio non fu soltanto la spada, ma l’ingegno di Ulisse",
+          "options": [
+            {
+              "id": "a",
+              "textIt": "Un terremoto improvviso che abbatté tutte le navi greche sulla spiaggia.",
+              "gentleNudgeIt": "Nessun terremoto nella prima carta! Guarda cosa viene nominato insieme al cavallo di legno.",
+              "isCorrect": false
+            },
+            {
+              "id": "b",
+              "textIt": "La decisione dei due eserciti di costruire un tempio in cima all’Olimpo.",
+              "gentleNudgeIt": "Rileggi la seconda parte della prima carta dopo i due punti (:).",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "textIt": "L’ingegno di Ulisse che progettò lo stratagemma del grande cavallo di legno.",
+              "gentleNudgeIt": "",
+              "isCorrect": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "questionIt": "Con chi lasciò Troia Enea prima di raggiungere il Lazio nella terza carta?",
+          "evidenceCardIndex": 2,
+          "evidenceQuoteIt": "portando sulle spalle il padre Anchise e per mano il piccolo Ascanio",
+          "options": [
+            {
+              "id": "a",
+              "textIt": "Con il padre Anchise sulle spalle e il figlio Ascanio per mano, salvando la propria famiglia.",
+              "gentleNudgeIt": "",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "textIt": "In compagnia di Achille su una piccola zattera diretta a Itaca.",
+              "gentleNudgeIt": "Chi va verso Itaca è Ulisse nella carta 2; controlla i due nomi familiari nella carta 3!",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "textIt": "Da solo, lasciando indietro tutti gli abitanti e ogni ricordo di Troia.",
+              "gentleNudgeIt": "Guarda esattamente chi porta sulle spalle e chi tiene per mano nella terza carta.",
+              "isCorrect": false
+            }
+          ]
+        }
+      ],
+      "celebrationIt": "Navigatrice suprema dell’Epica! Da Troia a Itaca e al Lazio hai tracciato l’intera rotta senza esitazioni!",
+      "hint": {
+        "zhSummary": "第 1 题在第 1 张卡冒号后找破局关键（不是单靠剑，而是奥德修斯的巧思 l’ingegno di Ulisse）；第 2 题在第 3 张卡找埃涅阿斯带走的家人（肩上的父亲 Anchise 与手中的小儿子 Ascanio）。",
+        "keyWords": [
+          {
+            "it": "ingegno di Ulisse",
+            "zh": "奥德修斯的谋略"
+          },
+          {
+            "it": "sulle spalle / per mano",
+            "zh": "背在肩上 / 牵在手里"
+          }
+        ],
+        "clueIt": "Carta 1 = cosa spezza l’assedio; Carta 3 = chi accompagna Enea."
+      }
+    },
+    {
+      "id": "s7_school_imp_2",
+      "module": "fumetti",
+      "kind": "implicit_meaning",
+      "subSkill": "implicit_meaning",
+      "level": "L3",
+      "titleIt": "Respiro calmo e mappa pronta prima dell’orale",
+      "titleZh": "最后一场口试前夜：为什么老师鼓励“放下厚书，只看小卡片”？（心理调适）",
+      "sceneId": "scene_treehole_lantern",
+      "ruleIt": "Quando un’insegnante consiglia «Stasera chiudi il libro pesante, rileggi solo le parole-chiave della tua mappa e dormi bene», ti ricorda che la mente serena ricorda molto meglio della fretta ansiosa.",
+      "ruleZh": "考前最后一步，其实最重要的是心理沉着！当你已经扎实复习过四科主干后，老师笑着说“今晚别啃厚本子啦，只看看思维导图上的三个标题然后早点休息”，背后的心意是肯定你平时积累很稳，保持清醒和从容才是口试发挥出彩的秘诀！",
+      "exampleNoteIt": "Poche parole-chiave ordinate + mente riposata = voce sicura davanti alla classe.",
+      "storySetupIt": "È la vigilia dell’ultima prova orale di fine anno. Yumo tiene sul banco tutte le mappe riassuntive e sente un piccolo nodo allo stomaco, quando la professoressa passa vicino e le sorride.",
+      "dialogueOrPhraseIt": "«Yumo, hai già lavorato bene tutto l’anno! Stasera guarda solo i tre titoli della tua mappa, chiudi i quaderni alle nove e fai un bel respiro.»",
+      "questionIt": "Qual è il senso profondo e rassicurante delle parole della professoressa?",
+      "options": [
+        {
+          "id": "a",
+          "textIt": "Che domani all’interrogazione non farà nessuna domanda sugli argomenti dell’anno.",
+          "gentleNudgeIt": "Domani la prova c’è! Però la prof sa che Yumo è già pronta: rileggi cosa le suggerisce di fare alle nove.",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "textIt": "Che Yumo ha già solide basi e che riposarsi con schemi essenziali l’aiuterà a parlare con calma e lucidità.",
+          "gentleNudgeIt": "",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "textIt": "Che bisogna copiare l’intero libro di Storia su tre pagine nuove prima di dormire.",
+          "gentleNudgeIt": "Al contrario! Dice di chiudere i quaderni alle nove e guardare solo tre titoli essenziali.",
+          "isCorrect": false
+        }
+      ],
+      "celebrationIt": "Cuore calmo e mente luminosa! Sai ascoltare anche il lato umano e incoraggiante di chi tifa per te!",
+      "hint": {
+        "zhSummary": "老师说「你一整年已经学得很棒了，今晚只看导图里的三个标题，九点合上本子深呼吸」，是在帮你减压：你的底子已经很扎实，休息好保持头脑清醒比熬夜死背更有效！",
+        "keyWords": [
+          {
+            "it": "hai già lavorato bene",
+            "zh": "你已经积累得很棒了"
+          },
+          {
+            "it": "bel respiro",
+            "zh": "深呼吸放松"
+          }
+        ],
+        "clueIt": "Unisce fiducia nel lavoro già fatto e bisogno di calma e riposo."
+      }
+    },
+    {
+      "id": "s7_school_voce_3",
+      "module": "voce",
+      "kind": "oral_expression",
+      "subSkill": "oral_expression",
+      "level": "L3",
+      "titleIt": "Gran Finale 1ª Media: il mio discorso d’onore",
+      "titleZh": "【全岛第 20 关荣耀大结局】初一毕业加冕演讲：我是纸折星语岛的毕业探险家！",
+      "sceneId": "scene_lighthouse_bay",
+      "ruleIt": "Sei arrivata alla ventesima e ultima tappa del Gran Finale! In questo discorso d’onore puoi celebrare con orgoglio tutto ciò che hai conquistato tra Antologia, Epica, Storia, Scienze e lingua italiana.",
+      "ruleZh": "恭喜你站上第 7 季第 20 关《初一毕业荣耀峰》最高领奖台！从刚踏上纸折星语岛面对长句时的谨慎，到现在能独自读懂精读短文、找出原文证据、解开双面镜隐喻、串联公元 476–1492 历史与细胞星空，你已经成长为独当一面的 1ª Media 毕业探险家！这里没有打分压力，大方挑两句毕业感言送给自己和岛上的伙伴吧！",
+      "exampleNoteIt": "«Quest’anno ho imparato a cercare le prove nei testi, a usare le mappe visive e a parlare con il sorriso!»",
+      "promptIt": "Benvenuta sul palco del Gran Finale 1ª Media! Racconta con orgoglio e serenità due conquiste di cui sei felice tra Antologia, Epica, Storia, Scienze e il tuo italiano di tutti i giorni.",
+      "oralPrepKeywordsIt": [
+        {
+          "termIt": "prove nei testi (Antologia)",
+          "cueZh": "语文读懂结构并找原文依据"
+        },
+        {
+          "termIt": "viaggi ed eroi (Epica)",
+          "cueZh": "三大史诗的智慧与责任"
+        },
+        {
+          "termIt": "linea 476–1492 (Storia)",
+          "cueZh": "千年历史大坐标"
+        },
+        {
+          "termIt": "cellula e metodo (Scienze)",
+          "cueZh": "细胞生态与科学实验法"
+        }
+      ],
+      "starterChipsIt": [
+        "Oggi mi diplomo sull’Isola di Carta: quest’anno ho scoperto che con le mappe lampo capisco tutto molto più in fretta…",
+        "Tra Antologia, Epica, Storia e Scienze, la conquista di cui vado più fiera è…",
+        "Porto con me in seconda media la curiosità scientifica, l’ingegno di Ulisse e tanta fiducia nella mia voce!"
+      ],
+      "modelAnswerIt": "Oggi celebro la fine della mia Prima Media sull’Isola di Carta! Ho imparato a leggere con calma cercando le prove nel testo, a collegare i viaggi di Ulisse ed Enea, la linea storica dal 476 al 1492 e il metodo scientifico dalla cellula al Sistema Solare. Vado in Seconda Media con tanta curiosità e fiducia!",
+      "stickerFallbackOptionsIt": [
+        "Dalla cellula al Sistema Solare, da Ulisse a Colombo: ora ogni materia parla una lingua che capisco!",
+        "Il mio superpotere di quest’anno è fermarmi a cercare la prova nel testo e spiegare le idee con calma.",
+        "Grazie Isola di Carta! Sono pronta per la Seconda Media con la mia bussola di parole, mappe e coraggio!"
+      ],
+      "celebrationIt": "EVVIVA YUMO!! Hai completato tutte le 20 tappe del Gran Finale 1ª Media! Sei ufficialmente Diplomata d’Onore dell’Isola di Carta!",
+      "hint": {
+        "zhSummary": "这是属于你的毕业高光时刻！随便挑一两门最自信的学科或学习方法，说说自己这一年最骄傲的成长——或者直接送出一张毕业心声卡，开启光彩熠熠的初二新篇章！",
+        "keyWords": [
+          {
+            "it": "vado fiera",
+            "zh": "我感到骄傲的是"
+          },
+          {
+            "it": "pronta per la Seconda Media",
+            "zh": "准备好迈向初二啦"
+          }
+        ],
+        "clueIt": "Festeggia due scoperte di quest’anno e guarda con gioia verso la Seconda Media!"
+      }
+    }
+  ]
+}

@@ -48,7 +48,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
   onOpenRule,
   onCompanionTalk,
 }) => {
-  const startTimeRef = useRef<number>(Date.now());
+  const startTimeRef = useRef<number>(0);
   const firstActionRef = useRef<number | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -72,23 +72,12 @@ export const VoceGame: React.FC<VoceGameProps> = ({
   useEffect(() => {
     startTimeRef.current = Date.now();
     firstActionRef.current = null;
-    setShowHint(false);
-    setUsedHint(false);
-    setTtsReplays(0);
-    setActiveGlossary(null);
-    setRecording(false);
-    setRecordSeconds(0);
-    setAudioUrl(null);
-    setAudioBlob(null);
-    setMicNote('');
-    setUseStickerMode(false);
-    setSelectedSticker(null);
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
       streamRef.current?.getTracks().forEach((t) => t.stop());
       audioEngine.setRecordingMute(false);
     };
-  }, [quest]);
+  }, [quest.id]);
 
   const markFirstAction = () => {
     if (firstActionRef.current === null) {

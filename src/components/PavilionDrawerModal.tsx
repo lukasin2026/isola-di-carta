@@ -60,6 +60,7 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
   const [filterMode, setFilterMode] = useState<'all' | 'todo'>('all');
   const [subjectFilter, setSubjectFilter] = useState<'all' | SchoolSubject>('all');
   const [scuolaViewMode, setScuolaViewMode] = useState<'quests' | 'mappa'>('quests');
+  const [scuolaScope, setScuolaScope] = useState<'season' | 'all'>('season');
   const [galleryGlossary, setGalleryGlossary] = useState<TermGlossaryEntry | null>(null);
 
   const isScuolaMedia = mode === 'pavilion' && pavilionId === 'scuola_media';
@@ -97,16 +98,28 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
     [pavilionId]
   );
 
+  const seasonAcademicCount = useMemo(
+    () => seasonQuests.filter((q) => Boolean(q.schoolSubject)).length,
+    [seasonQuests]
+  );
+  const allAcademicCount = useMemo(
+    () => allQuests.filter((q) => Boolean(q.schoolSubject)).length,
+    [allQuests]
+  );
+  const hasSeasonAcademic = seasonAcademicCount > 0;
+  const effectiveScuolaScope: 'season' | 'all' = hasSeasonAcademic ? scuolaScope : 'all';
+
   const pavilionEntries = useMemo(() => {
     if (mode !== 'pavilion' || !pavilion?.matchesQuest) return [];
     const matcher = pavilion.matchesQuest;
-    const pool = isScuolaMedia ? allQuests : seasonQuests;
+    const pool =
+      isScuolaMedia && effectiveScuolaScope === 'all' ? allQuests : seasonQuests;
     const matched = pool.filter(matcher);
     return matched.map((q) => ({
       quest: q,
       stageEntry: stageByQuestId.get(q.id),
     }));
-  }, [mode, pavilion, isScuolaMedia, allQuests, seasonQuests, stageByQuestId]);
+  }, [mode, pavilion, isScuolaMedia, effectiveScuolaScope, allQuests, seasonQuests, stageByQuestId]);
 
   const filteredScuolaEntries = useMemo(() => {
     if (!isScuolaMedia) return pavilionEntries;
@@ -330,6 +343,32 @@ export const PavilionDrawerModal: React.FC<PavilionDrawerModalProps> = ({
                   }}
                 >
                   🗺️ 考前导图速览
+                </button>
+              </div>
+            )}
+            {isScuolaMedia && hasSeasonAcademic && (
+              <div className="drawer-mode-switch" role="group" aria-label="初一范围切换">
+                <button
+                  type="button"
+                  data-scuola-scope="season"
+                  className={`drawer-pill ${effectiveScuolaScope === 'season' ? 'drawer-pill--active' : ''}`}
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setScuolaScope('season');
+                  }}
+                >
+                  📌 本季 ({seasonAcademicCount})
+                </button>
+                <button
+                  type="button"
+                  data-scuola-scope="all"
+                  className={`drawer-pill ${effectiveScuolaScope === 'all' ? 'drawer-pill--active' : ''}`}
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setScuolaScope('all');
+                  }}
+                >
+                  📚 全初一 ({allAcademicCount})
                 </button>
               </div>
             )}

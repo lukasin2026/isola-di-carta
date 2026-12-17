@@ -165,20 +165,20 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
               }}
             >
               {seasonDone >= totalStages
-                ? `👑 第一季全通关！重温第 1 关 →`
+                ? `👑 本季全通关！重温第 1 关 →`
                 : `🦊 继续第 ${nextStage.stageNumber} 关 · ${nextStage.quest.titleIt} →`}
             </button>
           )}
         </div>
 
-        {/* 60-stage visual bar with 6 world milestones + 80% marker */}
+        {/* Season progress bar with world milestones + 80% marker */}
         <div className="season-bar-wrap">
           <div className="season-bar" aria-label={`总进度 ${seasonDone} / ${totalStages}`}>
             <div className="season-bar__fill" style={{ width: `${seasonPct}%` }} />
             <div
               className="season-bar__marker80"
               style={{ left: '80%' }}
-              title="80%（48 关）：达到后触发第二季新课研发提醒"
+              title={`80%（${Math.ceil(totalStages * 0.8)} 关）：达到后触发下一季新课自动更新`}
             />
           </div>
           <div className="season-bar__ticks">
@@ -208,12 +208,12 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
 
         {seasonDone >= Math.ceil(totalStages * 0.8) && seasonDone < totalStages && (
           <div className="season-ready-banner">
-            ✨ 已完成超过 80%（{seasonDone}/{totalStages} 关）！通关第 60 关后，系统会根据全部学习数据为你定制第二季新岛屿（61–120 关）。
+            ✨ 已完成超过 80%（{seasonDone}/{totalStages} 关）！通关全部 {totalStages} 关后，系统将根据学习数据自动开启下一季新岛屿。
           </div>
         )}
         {seasonDone >= totalStages && totalStages > 0 && (
           <div className="season-ready-banner season-ready-banner--gold">
-            👑 太了不起了！羽墨已点亮第一季全部 {totalStages} 关并集齐 6 枚章节大勋章！现在可以随时回放任意关卡，或由家长在后台导出数据研发第二季新关卡。
+            👑 太了不起了！羽墨已点亮本季全部 {totalStages} 关并集齐 {ADVENTURE_WORLDS.length} 枚章节大勋章！现在可以随时回放任意关卡，或进入下一季新课程。
           </div>
         )}
       </section>
@@ -272,7 +272,7 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
                 setViewMode('map');
               }}
             >
-              🗺️ 路径地图（本章 10 关）
+              🗺️ 路径地图（本章 {activeWorldStages.length} 关）
             </button>
             <button
               type="button"
@@ -284,7 +284,7 @@ export const WorldMapView: React.FC<WorldMapViewProps> = ({
                 setViewMode('overview');
               }}
             >
-              📋 60 关全景进度表
+              📋 {totalStages} 关全景进度表
             </button>
           </div>
 

@@ -4,13 +4,15 @@
  *
  *   node scripts/season-tools.mjs manifest                 # JSON of every season (built-in + generated)
  *   node scripts/season-tools.mjs validate <pack.json>     # strict schema + pedagogy checks, exit 1 on error
+ *   node scripts/season-tools.mjs validate-all             # validate all generated seasons + cross-season checks
+ *   node scripts/season-tools.mjs sync-gas                 # update BUILTIN_QUEST_CATALOG in Code.template.gs
  *   node scripts/season-tools.mjs merge <out.json> <meta.json> <parts...>
  *                                                         # merge quest arrays + seasonMeta into one pack
  *
  * The manifest loads the real TypeScript data modules through Vite's SSR loader,
  * so it always reflects exactly what the app bundles.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -347,28 +349,31 @@ function validateQuest(q, errs, warns, positions) {
   }
 }
 
-async function cmdValidate(file) {
-  const pack = JSON.parse(readFileSync(resolve(file), 'utf8'));
-  const errs = [];
-  const warns = [];
+function validatePackObject(pack, allQuests, seasons, errs, warns) {
   for (const f of ['packId', 'packName', 'createdAt']) if (!isNonEmptyString(pack[f])) errs.push(`pack.${f} empty`);
   const meta = pack.seasonMeta;
   if (!meta) errs.push('pack.seasonMeta missing');
+  const isCapstone = Boolean(meta?.isCapstone);
   const quests = Array.isArray(pack.quests) ? pack.quests : [];
-  if (quests.length !== 60) errs.push(`pack must have exactly 60 quests (found ${quests.length})`);
+  const expectedCount = isCapstone ? 20 : 60;
+  if (quests.length !== expectedCount) {
+    errs.push(`pack must have exactly ${expectedCount} quests (found ${quests.length})`);
+  }
 
-  // Uniqueness against everything already in the app (excluding this same season's file)
-  const { allQuests, seasons } = await loadAppData();
   const existingIds = new Set(
     allQuests.filter((q) => !(meta && q.id.startsWith(`s${meta.seasonNumber}_`))).map((q) => q.id)
   );
   const seen = new Set();
+  const seenTitles = new Set();
   const positions = [];
   for (const q of quests) {
     if (seen.has(q.id)) errs.push(`duplicate quest id ${q.id}`);
     seen.add(q.id);
     if (existingIds.has(q.id)) errs.push(`quest id ${q.id} already exists in the app`);
     if (meta && !String(q.id).startsWith(`s${meta.seasonNumber}_`)) errs.push(`quest id ${q.id} must start with s${meta.seasonNumber}_`);
+    const titleKey = String(q.titleIt ?? '').trim().toLowerCase();
+    if (titleKey && seenTitles.has(titleKey)) errs.push(`duplicate titleIt «${q.titleIt}»`);
+    if (titleKey) seenTitles.add(titleKey);
     validateQuest(q, errs, warns, positions);
   }
 
@@ -381,17 +386,23 @@ async function cmdValidate(file) {
     for (const f of ['titleIt', 'titleZh', 'subtitleZh', 'badgeIcon']) if (!isNonEmptyString(meta[f])) errs.push(`seasonMeta.${f} empty`);
     if (!HEX.test(meta.themeAccentHex ?? '')) errs.push('seasonMeta.themeAccentHex must be #RRGGBB');
     const worlds = meta.worlds ?? [];
-    if (worlds.length !== 6) errs.push('seasonMeta.worlds must have 6 worlds');
+    const expectedWorlds = isCapstone ? 3 : 6;
+    if (worlds.length !== expectedWorlds) errs.push(`seasonMeta.worlds must have ${expectedWorlds} worlds`);
     const assigned = [];
     worlds.forEach((w, i) => {
       const where = `world ${w.id}`;
       if (w.worldNumber !== i + 1) errs.push(`${where}: worldNumber must be ${i + 1}`);
       for (const f of ['id', 'titleIt', 'titleZh', 'subtitleZh', 'icon']) if (!isNonEmptyString(w[f])) errs.push(`${where}: ${f} empty`);
       if (!HEX.test(w.tintHex ?? '')) errs.push(`${where}: tintHex must be #RRGGBB`);
-      if (!Array.isArray(w.questIds) || w.questIds.length !== 10) errs.push(`${where}: needs exactly 10 questIds`);
+      if (isCapstone) {
+        if (!Array.isArray(w.questIds) || w.questIds.length < 5) errs.push(`${where}: capstone world needs >=5 questIds`);
+      } else if (!Array.isArray(w.questIds) || w.questIds.length !== 10) {
+        errs.push(`${where}: needs exactly 10 questIds`);
+      }
       assigned.push(...(w.questIds ?? []));
-      const last = quests.find((q) => q.id === w.questIds?.[9]);
-      if (last && last.kind !== 'oral_expression') warns.push(`${where}: milestone (10th) quest is ${last.kind}; oral_expression is the usual calm finale`);
+      const lastId = w.questIds?.[w.questIds.length - 1];
+      const last = quests.find((q) => q.id === lastId);
+      if (last && last.kind !== 'oral_expression') warns.push(`${where}: milestone (final) quest is ${last.kind}; oral_expression is the usual calm finale`);
     });
     const assignedSet = new Set(assigned);
     if (assigned.length !== assignedSet.size) errs.push('a quest is assigned to more than one world');
@@ -400,7 +411,6 @@ async function cmdValidate(file) {
     if (meta.tiers && meta.tiers.length !== 3) errs.push('seasonMeta.tiers must have 3 entries when present');
   }
 
-  // Correct-answer position bias
   const valid = positions.filter((p) => typeof p === 'number' && p >= 0);
   if (valid.length >= 10) {
     const counts = {};
@@ -411,11 +421,158 @@ async function cmdValidate(file) {
 
   const kinds = {};
   for (const q of quests) kinds[q.kind] = (kinds[q.kind] ?? 0) + 1;
-  console.log(JSON.stringify({ file, quests: quests.length, kinds, errors: errs.length, warnings: warns.length }, null, 2));
+  return { quests: quests.length, kinds };
+}
+
+async function cmdValidate(file) {
+  const pack = JSON.parse(readFileSync(resolve(file), 'utf8'));
+  const errs = [];
+  const warns = [];
+  const { allQuests, seasons } = await loadAppData();
+  const { quests, kinds } = validatePackObject(pack, allQuests, seasons, errs, warns);
+  console.log(JSON.stringify({ file, quests, kinds, errors: errs.length, warnings: warns.length }, null, 2));
   for (const w of warns) console.log('WARN  ' + w);
   for (const e of errs) console.log('ERROR ' + e);
   if (errs.length) process.exit(1);
   console.log('OK — pack is valid');
+}
+
+async function cmdValidateAll() {
+  const genDir = resolve(ROOT, 'src/data/generatedSeasons');
+  const genFiles = readdirSync(genDir)
+    .filter((f) => /^season_\d+\.json$/.test(f))
+    .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+
+  const { allQuests, seasons } = await loadAppData();
+  let totalErrors = 0;
+  let totalWarnings = 0;
+  const globalTitles = new Map();
+  const packSummaries = [];
+
+  for (const fileName of genFiles) {
+    const fullPath = resolve(genDir, fileName);
+    const pack = JSON.parse(readFileSync(fullPath, 'utf8'));
+    const errs = [];
+    const warns = [];
+    const { quests, kinds } = validatePackObject(pack, allQuests, seasons, errs, warns);
+    for (const q of pack.quests ?? []) {
+      const titleKey = String(q.titleIt ?? '').trim().toLowerCase();
+      if (titleKey) {
+        if (globalTitles.has(titleKey)) {
+          errs.push(`cross-season duplicate titleIt «${q.titleIt}» (already in ${globalTitles.get(titleKey)})`);
+        } else {
+          globalTitles.set(titleKey, `${fileName}:${q.id}`);
+        }
+      }
+    }
+    totalErrors += errs.length;
+    totalWarnings += warns.length;
+    packSummaries.push({ file: fileName, quests, kinds, errors: errs.length, warnings: warns.length });
+    for (const w of warns) console.log(`WARN  [${fileName}] ${w}`);
+    for (const e of errs) console.log(`ERROR [${fileName}] ${e}`);
+  }
+
+  // Global checks across all bundled + generated seasons
+  const idCounts = new Set();
+  for (const q of allQuests) {
+    if (idCounts.has(q.id)) {
+      console.log(`ERROR [global] duplicate quest id ${q.id}`);
+      totalErrors += 1;
+    }
+    idCounts.add(q.id);
+  }
+  const byId = new Map(allQuests.map((q) => [q.id, q]));
+  for (const s of seasons) {
+    for (const id of s.questIds) {
+      if (!byId.has(id)) {
+        console.log(`ERROR [global] season ${s.id} references missing quest ${id}`);
+        totalErrors += 1;
+      }
+    }
+  }
+
+  console.log(
+    JSON.stringify(
+      {
+        totalBundledQuests: allQuests.length,
+        totalSeasons: seasons.length,
+        seasons: seasons.map((s) => ({ id: s.id, seasonNumber: s.seasonNumber, count: s.questIds.length })),
+        generatedPacks: packSummaries,
+        totalErrors,
+        totalWarnings,
+      },
+      null,
+      2
+    )
+  );
+  if (totalErrors > 0) process.exit(1);
+  console.log('OK — all seasons valid');
+}
+
+async function cmdSyncGas() {
+  const { allQuests, seasons } = await loadAppData();
+  const byId = new Map(allQuests.map((q) => [q.id, q]));
+  const catalog = [];
+  const seen = new Set();
+
+  for (const s of seasons) {
+    let stageNum = 1;
+    for (const w of s.worlds) {
+      for (const qid of w.questIds) {
+        const q = byId.get(qid);
+        if (!q || seen.has(q.id)) continue;
+        seen.add(q.id);
+        const entry = {
+          seasonNumber: s.seasonNumber,
+          stageNumber: stageNum,
+          worldId: w.id,
+          id: q.id,
+          module: q.module,
+          subSkill: q.subSkill,
+          level: q.level,
+        };
+        if (q.schoolSubject) entry.schoolSubject = q.schoolSubject;
+        entry.titleIt = q.titleIt;
+        entry.titleZh = q.titleZh;
+        catalog.push(entry);
+        stageNum += 1;
+      }
+    }
+  }
+  for (const q of allQuests) {
+    if (seen.has(q.id)) continue;
+    const entry = {
+      seasonNumber: seasons[seasons.length - 1]?.seasonNumber ?? 1,
+      stageNumber: catalog.length + 1,
+      worldId: 'bonus',
+      id: q.id,
+      module: q.module,
+      subSkill: q.subSkill,
+      level: q.level,
+    };
+    if (q.schoolSubject) entry.schoolSubject = q.schoolSubject;
+    entry.titleIt = q.titleIt;
+    entry.titleZh = q.titleZh;
+    catalog.push(entry);
+  }
+
+  const gasPath = resolve(ROOT, 'google-apps-script/Code.template.gs');
+  const gasSrc = readFileSync(gasPath, 'utf8');
+  const startMarker = 'const BUILTIN_QUEST_CATALOG = ';
+  const startIdx = gasSrc.indexOf(startMarker);
+  if (startIdx < 0) throw new Error('Could not find BUILTIN_QUEST_CATALOG in Code.template.gs');
+  const endMarker = '];\n';
+  const endIdx = gasSrc.indexOf(endMarker, startIdx);
+  if (endIdx < 0) throw new Error('Could not find end of BUILTIN_QUEST_CATALOG in Code.template.gs');
+
+  const updated =
+    gasSrc.slice(0, startIdx) +
+    startMarker +
+    JSON.stringify(catalog, null, 2) +
+    ';\n' +
+    gasSrc.slice(endIdx + endMarker.length);
+  writeFileSync(gasPath, updated, 'utf8');
+  console.log(`Synced BUILTIN_QUEST_CATALOG in Code.template.gs with ${catalog.length} quests across ${seasons.length} seasons.`);
 }
 
 function cmdMerge(out, metaFile, parts) {
@@ -436,8 +593,10 @@ function cmdMerge(out, metaFile, parts) {
 const [cmd, ...args] = process.argv.slice(2);
 if (cmd === 'manifest') await cmdManifest();
 else if (cmd === 'validate' && args[0]) await cmdValidate(args[0]);
+else if (cmd === 'validate-all') await cmdValidateAll();
+else if (cmd === 'sync-gas') await cmdSyncGas();
 else if (cmd === 'merge' && args.length >= 3) cmdMerge(args[0], args[1], args.slice(2));
 else {
-  console.error('usage: season-tools.mjs manifest | validate <pack.json> | merge <out.json> <meta.json> <parts...>');
+  console.error('usage: season-tools.mjs manifest | validate <pack.json> | validate-all | sync-gas | merge <out.json> <meta.json> <parts...>');
   process.exit(2);
 }

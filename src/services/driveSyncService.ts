@@ -140,9 +140,11 @@ export const driveSyncService = {
     }
 
     try {
+      const batchQuestIds = new Set(attempts.map((a) => a.questId));
+      const filteredCatalog = catalog?.filter((item) => batchQuestIds.has(item.id));
       const payload: Record<string, unknown> = { attempts, sessions, voices };
-      if (catalog && catalog.length > 0) {
-        payload.catalog = catalog;
+      if (filteredCatalog && filteredCatalog.length > 0) {
+        payload.catalog = filteredCatalog;
       }
       const res = await postToAppsScript<{ ok: boolean; error?: string; written?: number }>(
         settings.appsScriptUrl,
@@ -261,9 +263,7 @@ export const driveSyncService = {
         totalQuests?: number;
         progressPct?: number;
         over80Pct?: boolean;
-      }>(settings.appsScriptUrl, settings.syncToken, 'send_report_now', {
-        catalog: catalog && catalog.length > 0 ? catalog : undefined,
-      });
+      }>(settings.appsScriptUrl, settings.syncToken, 'send_report_now', {});
       if (!res.ok) {
         return { ok: false, message: res.error || '邮件生成失败，请确认已部署新版 Apps Script' };
       }

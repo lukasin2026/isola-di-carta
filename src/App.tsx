@@ -53,18 +53,18 @@ type Screen =
   | { view: 'parent' };
 
 const DEFAULT_HUB_COMPANION_MSG: { it: string; zh?: string; mood: CompanionMood } = {
-  it: 'Ciao Yumo! Scegli una tappa sulla mappa dei 60 livelli.',
+  it: 'Ciao Yumo! Scegli una tappa sulla mappa del regno.',
   zh: '羽墨你好！挑一个喜欢的章节或关卡，按自己的节奏慢慢玩吧。',
   mood: 'idle',
 };
 
 export function App() {
-  const sessionIdRef = useRef(`sess_${Date.now()}`);
-  const sessionStartRef = useRef(Date.now());
+  const [sessionId] = useState(() => `sess_${Date.now()}`);
+  const sessionStartRef = useRef<number>(0);
   const questOwlClicksRef = useRef(0);
   const lastWorldViewRef = useRef<'roadmap' | 'plaza'>('roadmap');
   const playStartedAtRef = useRef<string | null>(null);
-  const lastPlayActivityAtRef = useRef<number>(Date.now());
+  const lastPlayActivityAtRef = useRef<number>(0);
   const sessionQuestsCountRef = useRef<number>(0);
   const hasNotifiedSessionEndRef = useRef<boolean>(false);
   const hasNotifiedSessionStartRef = useRef<boolean>(false);
@@ -176,137 +176,150 @@ export function App() {
     catalogRef.current = questCatalog;
   }, [questCatalog]);
 
-  const loadAllState = useCallback(async () => {
-    const [p, st, stud, att, sess, vc, packs, q, seen, bgmMigrated] = await Promise.all([
-      storageService.getProfile(),
-      storageService.getSettings(),
-      storageService.getStudioState(),
-      storageService.getAttempts(),
-      storageService.getSessions(),
-      storageService.getVoiceClips(),
-      storageService.getCustomPacks(),
-      storageService.getSyncQueue(),
-      storageService.getSeenRuleKinds(),
-      storageService.getBgmAutoEnabledV4(),
-    ]);
+  useEffect(() => {
+    let cancelled = false;
+    const initTs = Date.now();
+    sessionStartRef.current = initTs;
+    lastPlayActivityAtRef.current = initTs;
 
-    const pairedSettings = driveSyncService.applyPairingHashIfPresent(st);
-    let activeSettings = pairedSettings ?? st;
-    if (!bgmMigrated) {
-      activeSettings = {
-        ...activeSettings,
-        bgmEnabled: true,
-        bgmVolume: activeSettings.bgmVolume ?? 'soft',
-      };
-      await storageService.saveSettings(activeSettings);
-      await storageService.setBgmAutoEnabledV4(true);
-    } else if (pairedSettings) {
-      await storageService.saveSettings(activeSettings);
-    }
+    async function loadInitialState() {
+      const [p, st, stud, att, sess, vc, packs, q, seen, bgmMigrated] = await Promise.all([
+        storageService.getProfile(),
+        storageService.getSettings(),
+        storageService.getStudioState(),
+        storageService.getAttempts(),
+        storageService.getSessions(),
+        storageService.getVoiceClips(),
+        storageService.getCustomPacks(),
+        storageService.getSyncQueue(),
+        storageService.getSeenRuleKinds(),
+        storageService.getBgmAutoEnabledV4(),
+      ]);
+      if (cancelled) return;
 
-    ttsService.init();
-    ttsService.configure(activeSettings);
-    audioEngine.setBgmVolume(activeSettings.bgmVolume ?? 'soft');
-
-    let latestCompletedIds = p.completedQuestIds;
-    const merged = mergeQuests(packs);
-
-    setProfile(p);
-    setSettings(activeSettings);
-    setStudioState(stud);
-    setAttempts(att);
-    setSessions(sess);
-    setVoiceClips(vc);
-    setCustomPacks(packs);
-    setPendingSyncCount(q.length);
-    setSeenRuleKinds(seen);
-    setReady(true);
-
-    const startupCatalog: QuestCatalogItem[] = merged.map((item) => ({
-      id: item.id,
-      module: item.module,
-      subSkill: item.subSkill,
-      level: item.level,
-      titleIt: item.titleIt,
-      titleZh: item.titleZh,
-    }));
-
-    // Sync pending queue, custom packs, and cloud completion progress silently
-    if (activeSettings.appsScriptUrl && activeSettings.syncToken) {
-      void driveSyncService.flushQueue(activeSettings, startupCatalog).then(async () => {
-        const nextQueue = await storageService.getSyncQueue();
-        setPendingSyncCount(nextQueue.length);
-      });
-      void driveSyncService.pullCustomPacks(activeSettings).then(async (res) => {
-        if ((res.packsLoaded ?? 0) > 0) {
-          setCustomPacks(await storageService.getCustomPacks());
-        }
-      });
-      void driveSyncService.pullCloudProgress(activeSettings).then(async (cloud) => {
-        if (!cloud.ok || cloud.completedQuestIds.length === 0) return;
-        const localSet = new Set(latestCompletedIds);
-        const hasNewFromCloud = cloud.completedQuestIds.some((id) => !localSet.has(id));
-        if (!hasNewFromCloud) return;
-
-        const currentProfile = await storageService.getProfile();
-        const unioned = Array.from(
-          new Set([...currentProfile.completedQuestIds, ...cloud.completedQuestIds])
-        );
-        latestCompletedIds = unioned;
-        const updatedProfile: UserProfile = {
-          ...currentProfile,
-          completedQuestIds: unioned,
-          totalQuestsCompleted: Math.max(currentProfile.totalQuestsCompleted, unioned.length),
+      const pairedSettings = driveSyncService.applyPairingHashIfPresent(st);
+      let activeSettings = pairedSettings ?? st;
+      if (!bgmMigrated) {
+        activeSettings = {
+          ...activeSettings,
+          bgmEnabled: true,
+          bgmVolume: activeSettings.bgmVolume ?? 'soft',
         };
-        await storageService.saveProfile(updatedProfile);
-        setProfile(updatedProfile);
-      });
+        await storageService.saveSettings(activeSettings);
+        await storageService.setBgmAutoEnabledV4(true);
+      } else if (pairedSettings) {
+        await storageService.saveSettings(activeSettings);
+      }
+      if (cancelled) return;
+
+      ttsService.init();
+      ttsService.configure(activeSettings);
+      audioEngine.setBgmVolume(activeSettings.bgmVolume ?? 'soft');
+
+      let latestCompletedIds = p.completedQuestIds;
+      const merged = mergeQuests(packs);
+
+      setProfile(p);
+      setSettings(activeSettings);
+      setStudioState(stud);
+      setAttempts(att);
+      setSessions(sess);
+      setVoiceClips(vc);
+      setCustomPacks(packs);
+      setPendingSyncCount(q.length);
+      setSeenRuleKinds(seen);
+      setReady(true);
+
+      const startupCatalog: QuestCatalogItem[] = merged.map((item) => ({
+        id: item.id,
+        module: item.module,
+        subSkill: item.subSkill,
+        level: item.level,
+        schoolSubject: item.schoolSubject,
+        titleIt: item.titleIt,
+        titleZh: item.titleZh,
+      }));
+
+      // Sync pending queue, custom packs, and cloud completion progress silently
+      if (activeSettings.appsScriptUrl && activeSettings.syncToken) {
+        void driveSyncService.flushQueue(activeSettings, startupCatalog).then(async () => {
+          const nextQueue = await storageService.getSyncQueue();
+          if (!cancelled) setPendingSyncCount(nextQueue.length);
+        });
+        void driveSyncService.pullCustomPacks(activeSettings).then(async (res) => {
+          if ((res.packsLoaded ?? 0) > 0 && !cancelled) {
+            setCustomPacks(await storageService.getCustomPacks());
+          }
+        });
+        void driveSyncService.pullCloudProgress(activeSettings).then(async (cloud) => {
+          if (cancelled || !cloud.ok || cloud.completedQuestIds.length === 0) return;
+          const localSet = new Set(latestCompletedIds);
+          const hasNewFromCloud = cloud.completedQuestIds.some((id) => !localSet.has(id));
+          if (!hasNewFromCloud) return;
+
+          const currentProfile = await storageService.getProfile();
+          const unioned = Array.from(
+            new Set([...currentProfile.completedQuestIds, ...cloud.completedQuestIds])
+          );
+          latestCompletedIds = unioned;
+          const updatedProfile: UserProfile = {
+            ...currentProfile,
+            completedQuestIds: unioned,
+            totalQuestsCompleted: Math.max(currentProfile.totalQuestsCompleted, unioned.length),
+          };
+          await storageService.saveProfile(updatedProfile);
+          if (!cancelled) setProfile(updatedProfile);
+        });
+      }
     }
+
+    void loadInitialState();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  useEffect(() => {
-    void loadAllState();
-  }, [loadAllState]);
-
-  const recordPlayActivity = useCallback((markStart = false) => {
-    const nowIso = new Date().toISOString();
-    lastPlayActivityAtRef.current = Date.now();
-    if (markStart && !playStartedAtRef.current) {
-      playStartedAtRef.current = nowIso;
-    }
-    setPlayMonitor((prev) => ({
-      ...prev,
-      startedAt: playStartedAtRef.current ?? prev.startedAt,
-      lastActivityAt: nowIso,
-      questsInSession: sessionQuestsCountRef.current,
-    }));
-
-    if (
-      markStart &&
-      !hasNotifiedSessionStartRef.current &&
-      settingsRef.current.appsScriptUrl &&
-      settingsRef.current.syncToken
-    ) {
-      hasNotifiedSessionStartRef.current = true;
-      const startedIso = playStartedAtRef.current ?? nowIso;
+  const recordPlayActivity = useCallback(
+    (markStart = false) => {
+      const nowIso = new Date().toISOString();
+      lastPlayActivityAtRef.current = Date.now();
+      if (markStart && !playStartedAtRef.current) {
+        playStartedAtRef.current = nowIso;
+      }
       setPlayMonitor((prev) => ({
         ...prev,
-        startedAt: startedIso,
-        lastActivityAt: nowIso,
-        lastSignalEvent: 'session_started',
-        lastSignalAt: nowIso,
-      }));
-      void driveSyncService.sendPlayEvent(settingsRef.current, {
-        event: 'session_started',
-        reason: 'quest_opened',
-        sessionId: sessionIdRef.current,
-        startedAt: startedIso,
+        startedAt: playStartedAtRef.current ?? prev.startedAt,
         lastActivityAt: nowIso,
         questsInSession: sessionQuestsCountRef.current,
-        catalog: catalogRef.current,
-      });
-    }
-  }, []);
+      }));
+
+      if (
+        markStart &&
+        !hasNotifiedSessionStartRef.current &&
+        settingsRef.current.appsScriptUrl &&
+        settingsRef.current.syncToken
+      ) {
+        hasNotifiedSessionStartRef.current = true;
+        const startedIso = playStartedAtRef.current ?? nowIso;
+        setPlayMonitor((prev) => ({
+          ...prev,
+          startedAt: startedIso,
+          lastActivityAt: nowIso,
+          lastSignalEvent: 'session_started',
+          lastSignalAt: nowIso,
+        }));
+        void driveSyncService.sendPlayEvent(settingsRef.current, {
+          event: 'session_started',
+          reason: 'quest_opened',
+          sessionId,
+          startedAt: startedIso,
+          lastActivityAt: nowIso,
+          questsInSession: sessionQuestsCountRef.current,
+        });
+      }
+    },
+    [sessionId]
+  );
 
   // Unlock Web Audio on first iPad tap (and auto-start Animal Crossing BGM if enabled)
   useEffect(() => {
@@ -356,13 +369,12 @@ export function App() {
       driveSyncService.sendSessionBeacon(activeSettings, {
         event: 'session_paused',
         reason,
-        sessionId: sessionIdRef.current,
+        sessionId,
         startedAt: startedIso,
         lastActivityAt: new Date(lastPlayActivityAtRef.current).toISOString(),
         endedAt: nowIso,
         questsInSession: sessionQuestsCountRef.current,
         triggerEmailNow: false,
-        catalog: catalogRef.current,
       });
       setPlayMonitor((prev) => ({
         ...prev,
@@ -387,12 +399,11 @@ export function App() {
             void driveSyncService.sendPlayEvent(activeSettings, {
               event: 'session_resumed',
               reason: 'visibility_visible',
-              sessionId: sessionIdRef.current,
+              sessionId,
               startedAt:
                 playStartedAtRef.current ?? new Date(sessionStartRef.current).toISOString(),
               lastActivityAt: nowIso,
               questsInSession: sessionQuestsCountRef.current,
-              catalog: catalogRef.current,
             });
           }
         }
@@ -422,13 +433,12 @@ export function App() {
         await driveSyncService.sendPlayEvent(activeSettings, {
           event: 'session_ended',
           reason: 'idle_timeout',
-          sessionId: sessionIdRef.current,
+          sessionId,
           startedAt: startedIso,
           lastActivityAt: new Date(lastPlayActivityAtRef.current).toISOString(),
           endedAt: nowIso,
           questsInSession: sessionQuestsCountRef.current,
           triggerEmailNow: true,
-          catalog: catalogRef.current,
         });
         setPlayMonitor((prev) => ({
           ...prev,
@@ -445,7 +455,7 @@ export function App() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
     };
-  }, []);
+  }, [sessionId]);
 
   const returnToRoadmap = (explicitStage?: number) => {
     ttsService.stop();
@@ -556,15 +566,15 @@ export function App() {
 
     // Save/update session summary record
     const sessionRecord: SessionRecord = {
-      id: sessionIdRef.current,
+      id: sessionId,
       startedAt: new Date(sessionStartRef.current).toISOString(),
       endedAt: new Date().toISOString(),
       moodBefore: profile.lastMood,
-      questsCompleted: updatedAttempts.filter((a) => a.sessionId === sessionIdRef.current).length,
+      questsCompleted: updatedAttempts.filter((a) => a.sessionId === sessionId).length,
       modulesVisited: Array.from(
         new Set(
           updatedAttempts
-            .filter((a) => a.sessionId === sessionIdRef.current)
+            .filter((a) => a.sessionId === sessionId)
             .map((a) => a.module)
         )
       ),
@@ -715,7 +725,7 @@ export function App() {
   const displayedAttempts = demoMode ? [...attempts, ...DEMO_ATTEMPTS] : attempts;
   const displayedSessions = demoMode ? [...sessions, ...DEMO_SESSIONS] : sessions;
 
-  const todayIsoDate = new Date().toISOString().slice(0, 10);
+  const [todayIsoDate] = useState(() => new Date().toISOString().slice(0, 10));
   const todayCompletedCount = useMemo(
     () =>
       new Set(
@@ -858,7 +868,7 @@ export function App() {
             <FumettiGame
               key={screen.quest.id}
               quest={screen.quest}
-              sessionId={sessionIdRef.current}
+              sessionId={sessionId}
               onComplete={(att) => void handleCompleteAttempt(att)}
               onOpenRule={() => setShowRuleModal(true)}
               onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
@@ -868,7 +878,7 @@ export function App() {
             <ParoleGame
               key={screen.quest.id}
               quest={screen.quest}
-              sessionId={sessionIdRef.current}
+              sessionId={sessionId}
               onComplete={(att) => void handleCompleteAttempt(att)}
               onOpenRule={() => setShowRuleModal(true)}
               onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
@@ -878,7 +888,7 @@ export function App() {
             <FaroGame
               key={screen.quest.id}
               quest={screen.quest}
-              sessionId={sessionIdRef.current}
+              sessionId={sessionId}
               onComplete={(att) => void handleCompleteAttempt(att)}
               onOpenRule={() => setShowRuleModal(true)}
               onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
@@ -888,7 +898,7 @@ export function App() {
             <VoceGame
               key={screen.quest.id}
               quest={screen.quest}
-              sessionId={sessionIdRef.current}
+              sessionId={sessionId}
               onComplete={(att, vc) => void handleCompleteAttempt(att, vc)}
               onOpenRule={() => setShowRuleModal(true)}
               onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
@@ -930,7 +940,28 @@ export function App() {
             setBgmPlaying(next.bgmEnabled);
             await storageService.saveSettings(next);
           }}
-          onRefreshData={loadAllState}
+          onRefreshData={async () => {
+            const [p, st, stud, att, sess, vc, packs, q, seen] = await Promise.all([
+              storageService.getProfile(),
+              storageService.getSettings(),
+              storageService.getStudioState(),
+              storageService.getAttempts(),
+              storageService.getSessions(),
+              storageService.getVoiceClips(),
+              storageService.getCustomPacks(),
+              storageService.getSyncQueue(),
+              storageService.getSeenRuleKinds(),
+            ]);
+            setProfile(p);
+            setSettings(st);
+            setStudioState(stud);
+            setAttempts(att);
+            setSessions(sess);
+            setVoiceClips(vc);
+            setCustomPacks(packs);
+            setPendingSyncCount(q.length);
+            setSeenRuleKinds(seen);
+          }}
           onBack={returnFromUtility}
         />
       )}

@@ -23,7 +23,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
   onOpenRule,
   onCompanionTalk,
 }) => {
-  const startTimeRef = useRef<number>(Date.now());
+  const startTimeRef = useRef<number>(0);
   const firstActionRef = useRef<number | null>(null);
 
   const [showHint, setShowHint] = useState(false);
@@ -35,25 +35,14 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
   const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
 
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
-  const [slots, setSlots] = useState<Array<string | null>>([]);
+  const [slots, setSlots] = useState<Array<string | null>>(() =>
+    quest.kind === 'narrative_order' ? new Array(quest.correctOrder.length).fill(null) : []
+  );
 
   useEffect(() => {
     startTimeRef.current = Date.now();
     firstActionRef.current = null;
-    setShowHint(false);
-    setUsedHint(false);
-    setTtsReplays(0);
-    setAttemptCount(0);
-    setNudgeMessage('');
-    setSolved(false);
-    setActiveGlossary(null);
-    setSelectedChoiceId(null);
-    if (quest.kind === 'narrative_order') {
-      setSlots(new Array(quest.correctOrder.length).fill(null));
-    } else {
-      setSlots([]);
-    }
-  }, [quest]);
+  }, [quest.id]);
 
   const markFirstAction = () => {
     if (firstActionRef.current === null) {
@@ -265,6 +254,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
 
       {quest.kind === 'concept_match' ? (
         <ConceptMatchBoard
+          key={quest.id}
           quest={quest}
           solved={solved}
           onSelectTerm={handleSelectTerm}

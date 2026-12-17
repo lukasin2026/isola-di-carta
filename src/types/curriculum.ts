@@ -369,6 +369,7 @@ export interface CustomQuestPack {
   seasonMeta?: {
     seasonId: string;
     seasonNumber: number;
+    isCapstone?: boolean;
     titleIt: string;
     titleZh: string;
     subtitleZh: string;
