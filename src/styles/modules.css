@@ -2138,7 +2138,7 @@
 /* Parent Dashboard 4-Subject Cards */
 .parent-subject-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -2156,9 +2156,16 @@
 
 .parent-subject-card__head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+}
+
+.parent-subject-card__head > span {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 0.84rem;
+  font-weight: 800;
 }
 
 .parent-subject-card__title {
@@ -2188,6 +2195,9 @@
   }
   .mappa-node__arrow {
     display: none;
+  }
+  .parent-subject-grid {
+    grid-template-columns: 1fr;
   }
 }
 
