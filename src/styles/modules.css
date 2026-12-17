@@ -2081,10 +2081,10 @@
 
 .oral-prep-box__head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-right: 16px;
 }
 
 .oral-prep-box__head strong {
