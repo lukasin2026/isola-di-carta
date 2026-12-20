@@ -719,7 +719,7 @@ export const DIZIONARIO_BASE: DizionarioEntry[] = [
     zh: '遭受 / 经历（不利事情）',
     simpleIt: 'Riceve un danno, un attacco o una prova difficile senza volerlo.',
     category: 'storia',
-    forms: ['subiscono', 'subire', 'subito'],
+    forms: ['subiscono', 'subire'],
   },
   {
     it: 'antichi',
@@ -1350,11 +1350,11 @@ export const DIZIONARIO_BASE: DizionarioEntry[] = [
     category: 'generale',
   },
   {
-    it: 'entrambo',
+    it: 'entrambi',
     zh: '两者都',
     simpleIt: 'Tutti e due insieme.',
     category: 'generale',
-    forms: ['entrambi', 'entrambe'],
+    forms: ['entrambe'],
   },
   {
     it: 'ciascun',

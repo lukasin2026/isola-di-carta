@@ -122,7 +122,8 @@ export const DizionarioModal: React.FC<DizionarioModalProps> = ({
         <div className="diz-search-row">
           <span className="diz-search-row__ico" aria-hidden="true">🔍</span>
           <input
-            type="search"
+            type="text"
+            inputMode="search"
             className="diz-search-input"
             value={query}
             onChange={(e) => {
