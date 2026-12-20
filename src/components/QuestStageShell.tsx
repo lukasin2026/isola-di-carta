@@ -8,8 +8,11 @@ import type {
   TermGlossaryEntry,
 } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
+import { DizionarioModal } from './DizionarioModal';
 import { GlossaryPopover } from './GlossaryText';
+import type { GlossaryMatchEntry } from './GlossaryText';
 import { MappaFlipDeckModal } from './MappaFlipDeckModal';
+import type { DizionarioEntry } from '../utils/dizionario';
 
 export type DockMode = 'idle' | 'ready' | 'correct' | 'nudge' | 'custom';
 
@@ -30,11 +33,14 @@ export interface QuestStageShellProps {
   onToggleBgm?: () => void;
   onBack?: () => void;
   onSpeak?: () => void;
+  onSpeakText?: (text: string) => void;
   hint?: BilingualHint;
   usedHint?: boolean;
   onHintToggle?: (open: boolean) => void;
   mappaLampo?: MappaLampo;
-  glossary?: TermGlossaryEntry[];
+  glossary?: GlossaryMatchEntry[];
+  dizionarioEntries?: DizionarioEntry[];
+  allDizionarioEntries?: DizionarioEntry[];
   onSelectTerm?: (entry: TermGlossaryEntry) => void;
   activeGlossary?: TermGlossaryEntry | null;
   onCloseGlossary?: () => void;
@@ -82,10 +88,13 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
   onToggleBgm,
   onBack,
   onSpeak,
+  onSpeakText,
   hint,
   onHintToggle,
   mappaLampo,
   glossary,
+  dizionarioEntries,
+  allDizionarioEntries,
   onSelectTerm,
   activeGlossary,
   onCloseGlossary,
@@ -107,6 +116,7 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
   const [hintOpen, setHintOpen] = useState(false);
   const [mappaOpen, setMappaOpen] = useState(false);
   const [mappaSeen, setMappaSeen] = useState(false);
+  const [dizOpen, setDizOpen] = useState(false);
 
   const clampedPct = Math.max(8, Math.min(100, Math.round(progressPct)));
   const backdropUrl = getZoneBackdrop(module, schoolSubject);
@@ -201,6 +211,25 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
             >
               <span>🗺️</span>
               <span className="quest-tool-pill__txt">导图</span>
+            </button>
+          )}
+          {dizionarioEntries && (
+            <button
+              type="button"
+              className={`quest-tool-pill quest-tool-pill--dict ${dizOpen ? 'quest-tool-pill--active' : ''}`}
+              onClick={() => {
+                audioEngine.playTap();
+                onCloseGlossary?.();
+                setDizOpen(true);
+              }}
+              aria-label="打开双语词典 Dizionario"
+              title="📖 Dizionario · 双语词典"
+            >
+              <span>📖</span>
+              <span className="quest-tool-pill__txt">Dizionario</span>
+              {dizionarioEntries.length > 0 && (
+                <span className="quest-tool-pill__count">{dizionarioEntries.length}</span>
+              )}
             </button>
           )}
           {hint && (
@@ -304,7 +333,16 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
         <div className="quest-glossary-float no-print">
           <GlossaryPopover
             entry={activeGlossary}
-            onSpeak={onSpeak}
+            onSpeak={onSpeakText ?? onSpeak}
+            onOpenDizionario={
+              dizionarioEntries
+                ? () => {
+                    audioEngine.playTap();
+                    onCloseGlossary();
+                    setDizOpen(true);
+                  }
+                : undefined
+            }
             onClose={onCloseGlossary}
           />
         </div>
@@ -396,7 +434,18 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
           mappa={mappaLampo}
           glossary={glossary}
           onSelectTerm={onSelectTerm}
+          onSpeak={onSpeakText ?? onSpeak}
           onClose={() => setMappaOpen(false)}
+        />
+      )}
+
+      {dizOpen && dizionarioEntries && (
+        <DizionarioModal
+          questEntries={dizionarioEntries}
+          allEntries={allDizionarioEntries ?? dizionarioEntries}
+          schoolSubject={schoolSubject}
+          onSpeak={onSpeakText ?? onSpeak}
+          onClose={() => setDizOpen(false)}
         />
       )}
     </div>

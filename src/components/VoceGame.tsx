@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { AttemptRecord, TermGlossaryEntry, VoceQuest, VoiceClipRecord } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
+import { buildQuestDictionary } from '../utils/dizionario';
 import { QuestEmblemBadge } from './ComicIllustration';
 import { getSubjectMeta } from '../utils/subjectEmblems';
 import { GlossaryText } from './GlossaryText';
@@ -78,6 +79,11 @@ export const VoceGame: React.FC<VoceGameProps> = ({
   const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
   const [litKeywords, setLitKeywords] = useState<string[]>([]);
 
+  const { questEntries, inlineEntries, allEntries } = useMemo(
+    () => buildQuestDictionary(quest),
+    [quest]
+  );
+
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -110,7 +116,6 @@ export const VoceGame: React.FC<VoceGameProps> = ({
 
   const handleSelectTerm = (entry: TermGlossaryEntry) => {
     audioEngine.playHint();
-    setUsedHint(true);
     setActiveGlossary(entry);
   };
 
@@ -268,7 +273,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
         <span>
           <GlossaryText
             text={quest.promptIt}
-            glossary={quest.termGlossary}
+            glossary={inlineEntries}
             onSelectTerm={handleSelectTerm}
           />
         </span>
@@ -421,10 +426,13 @@ export const VoceGame: React.FC<VoceGameProps> = ({
         if (open) setUsedHint(true);
       }}
       mappaLampo={quest.mappaLampo}
-      glossary={quest.termGlossary}
+      glossary={inlineEntries}
       onSelectTerm={handleSelectTerm}
       activeGlossary={activeGlossary}
       onCloseGlossary={() => setActiveGlossary(null)}
+      dizionarioEntries={questEntries}
+      allDizionarioEntries={allEntries}
+      onSpeakText={speak}
       onOpenRule={onOpenRule}
       onOpenOwlGuide={onOpenOwlGuide}
       dockMode={dockMode}

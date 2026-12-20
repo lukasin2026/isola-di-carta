@@ -2,9 +2,11 @@ import React from 'react';
 import type { TermGlossaryEntry } from '../types/curriculum';
 import { ttsService } from '../services/ttsService';
 
+export type GlossaryMatchEntry = TermGlossaryEntry & { forms?: string[] };
+
 interface GlossaryTextProps {
   text: string;
-  glossary?: TermGlossaryEntry[];
+  glossary?: GlossaryMatchEntry[];
   onSelectTerm?: (entry: TermGlossaryEntry) => void;
 }
 
@@ -21,9 +23,15 @@ export const GlossaryText: React.FC<GlossaryTextProps> = ({
 
   const uniqueByLower = new Map<string, TermGlossaryEntry>();
   for (const g of glossary) {
-    const k = g.it.trim().toLowerCase();
-    if (k && !uniqueByLower.has(k)) {
-      uniqueByLower.set(k, g);
+    const baseKey = g.it.trim().toLowerCase();
+    if (baseKey && !uniqueByLower.has(baseKey)) {
+      uniqueByLower.set(baseKey, g);
+    }
+    for (const form of g.forms ?? []) {
+      const fk = form.trim().toLowerCase();
+      if (fk && !uniqueByLower.has(fk)) {
+        uniqueByLower.set(fk, g);
+      }
     }
   }
   const entries = Array.from(uniqueByLower.entries()).sort(
@@ -59,7 +67,11 @@ export const GlossaryText: React.FC<GlossaryTextProps> = ({
     if (!entry) continue;
 
     if (start > lastIndex) {
-      nodes.push(<React.Fragment key={`t-${keyCounter++}`}>{text.slice(lastIndex, start)}</React.Fragment>);
+      nodes.push(
+        <React.Fragment key={`t-${keyCounter++}`}>
+          {text.slice(lastIndex, start)}
+        </React.Fragment>
+      );
     }
 
     nodes.push(
@@ -80,7 +92,11 @@ export const GlossaryText: React.FC<GlossaryTextProps> = ({
   }
 
   if (lastIndex < text.length) {
-    nodes.push(<React.Fragment key={`t-${keyCounter++}`}>{text.slice(lastIndex)}</React.Fragment>);
+    nodes.push(
+      <React.Fragment key={`t-${keyCounter++}`}>
+        {text.slice(lastIndex)}
+      </React.Fragment>
+    );
   }
 
   return <>{nodes.length > 0 ? nodes : text}</>;
@@ -89,12 +105,14 @@ export const GlossaryText: React.FC<GlossaryTextProps> = ({
 interface GlossaryPopoverProps {
   entry: TermGlossaryEntry;
   onSpeak?: (text: string) => void;
+  onOpenDizionario?: () => void;
   onClose: () => void;
 }
 
 export const GlossaryPopover: React.FC<GlossaryPopoverProps> = ({
   entry,
   onSpeak,
+  onOpenDizionario,
   onClose,
 }) => {
   const speakTerm = () => {
@@ -114,10 +132,19 @@ export const GlossaryPopover: React.FC<GlossaryPopoverProps> = ({
           <strong>{entry.it}</strong>
           <span className="glossary-card__zh-pill">{entry.zh}</span>
         </div>
-        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn--tts btn--sm" onClick={speakTerm}>
             🔊 Ascolta
           </button>
+          {onOpenDizionario && (
+            <button
+              type="button"
+              className="btn btn--scaffold btn--sm"
+              onClick={onOpenDizionario}
+            >
+              📖 词典
+            </button>
+          )}
           <button
             type="button"
             className="btn btn--soft btn--sm"

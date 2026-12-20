@@ -7,9 +7,11 @@ import type {
 } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
 import { GlossaryText } from './GlossaryText';
+import type { GlossaryMatchEntry } from './GlossaryText';
 
 interface ConceptMatchBoardProps {
   quest: ParoleConceptMatchQuest;
+  glossary?: GlossaryMatchEntry[];
   solved: boolean;
   onSelectTerm?: (entry: TermGlossaryEntry) => void;
   onSpeak: (text: string) => void;
@@ -20,6 +22,7 @@ interface ConceptMatchBoardProps {
 
 export const ConceptMatchBoard: React.FC<ConceptMatchBoardProps> = ({
   quest,
+  glossary,
   solved,
   onSelectTerm,
   onSpeak,
@@ -27,6 +30,7 @@ export const ConceptMatchBoard: React.FC<ConceptMatchBoardProps> = ({
   onProgressChange,
   onSolved,
 }) => {
+  const resolvedGlossary = glossary ?? quest.termGlossary;
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [placedByItemId, setPlacedByItemId] = useState<Record<string, string>>({});
   const [wrongTries, setWrongTries] = useState(0);
@@ -125,7 +129,7 @@ export const ConceptMatchBoard: React.FC<ConceptMatchBoardProps> = ({
                 <span className="duo-match-tile__txt">
                   <GlossaryText
                     text={item.leftIt}
-                    glossary={quest.termGlossary}
+                    glossary={resolvedGlossary}
                     onSelectTerm={onSelectTerm}
                   />
                 </span>
@@ -201,7 +205,7 @@ export const ConceptMatchBoard: React.FC<ConceptMatchBoardProps> = ({
                       <strong>
                         <GlossaryText
                           text={target.labelIt}
-                          glossary={quest.termGlossary}
+                          glossary={resolvedGlossary}
                           onSelectTerm={onSelectTerm}
                         />
                       </strong>

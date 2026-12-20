@@ -4,10 +4,11 @@ import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
 import { getSubjectMeta } from '../utils/subjectEmblems';
 import { GlossaryText } from './GlossaryText';
+import type { GlossaryMatchEntry } from './GlossaryText';
 
 interface MappaFlipDeckModalProps {
   mappa: MappaLampo;
-  glossary?: TermGlossaryEntry[];
+  glossary?: GlossaryMatchEntry[];
   onSelectTerm?: (entry: TermGlossaryEntry) => void;
   onSpeak?: (text: string) => void;
   onClose: () => void;

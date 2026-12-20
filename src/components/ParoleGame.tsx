@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { ParoleQuest } from '../data/quests/paroleQuests';
 import type { AttemptRecord, NarrativeStep, TermGlossaryEntry } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
+import { buildQuestDictionary } from '../utils/dizionario';
 import { QuestEmblemBadge } from './ComicIllustration';
 import { getSubjectMeta } from '../utils/subjectEmblems';
 import { ConceptMatchBoard } from './ConceptMatchBoard';
@@ -52,6 +53,11 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
   const [nudgeMessage, setNudgeMessage] = useState('');
   const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
 
+  const { questEntries, inlineEntries, allEntries } = useMemo(
+    () => buildQuestDictionary(quest),
+    [quest]
+  );
+
   // Word choice / Narrative order / Match states
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [checkState, setCheckState] = useState<'none' | 'correct' | 'nudge'>('none');
@@ -83,7 +89,6 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
 
   const handleSelectTerm = (entry: TermGlossaryEntry) => {
     audioEngine.playHint();
-    setUsedHint(true);
     setActiveGlossary(entry);
   };
 
@@ -157,10 +162,13 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
           if (open) setUsedHint(true);
         }}
         mappaLampo={quest.mappaLampo}
-        glossary={quest.termGlossary}
+        glossary={inlineEntries}
         onSelectTerm={handleSelectTerm}
         activeGlossary={activeGlossary}
         onCloseGlossary={() => setActiveGlossary(null)}
+        dizionarioEntries={questEntries}
+        allDizionarioEntries={allEntries}
+        onSpeakText={speak}
         onOpenRule={onOpenRule}
         onOpenOwlGuide={onOpenOwlGuide}
         dockMode={dockMode}
@@ -189,7 +197,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
             <h2 className="duo-wide-header__title">
               <GlossaryText
                 text={quest.instructionIt}
-                glossary={quest.termGlossary}
+                glossary={inlineEntries}
                 onSelectTerm={handleSelectTerm}
               />
             </h2>
@@ -207,6 +215,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
         <ConceptMatchBoard
           key={quest.id}
           quest={quest}
+          glossary={inlineEntries}
           solved={isAllMatched}
           onSelectTerm={handleSelectTerm}
           onSpeak={speak}
@@ -341,10 +350,13 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
           if (open) setUsedHint(true);
         }}
         mappaLampo={quest.mappaLampo}
-        glossary={quest.termGlossary}
+        glossary={inlineEntries}
         onSelectTerm={handleSelectTerm}
         activeGlossary={activeGlossary}
         onCloseGlossary={() => setActiveGlossary(null)}
+        dizionarioEntries={questEntries}
+        allDizionarioEntries={allEntries}
+        onSpeakText={speak}
         onOpenRule={onOpenRule}
         onOpenOwlGuide={onOpenOwlGuide}
         dockMode={dockMode}
@@ -368,7 +380,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
             <h2 className="duo-wide-header__title">
               <GlossaryText
                 text={quest.instructionIt}
-                glossary={quest.termGlossary}
+                glossary={inlineEntries}
                 onSelectTerm={handleSelectTerm}
               />
             </h2>
@@ -534,7 +546,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
       >
         <GlossaryText
           text={frameBefore}
-          glossary={quest.termGlossary}
+          glossary={inlineEntries}
           onSelectTerm={handleSelectTerm}
         />
         <span
@@ -551,7 +563,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
         </span>
         <GlossaryText
           text={frameAfter}
-          glossary={quest.termGlossary}
+          glossary={inlineEntries}
           onSelectTerm={handleSelectTerm}
         />
       </div>
@@ -569,7 +581,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
         <h2 className="quest-question-heading">
           <GlossaryText
             text={quest.promptIt}
-            glossary={quest.termGlossary}
+            glossary={inlineEntries}
             onSelectTerm={handleSelectTerm}
           />
         </h2>
@@ -650,10 +662,13 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
         if (open) setUsedHint(true);
       }}
       mappaLampo={quest.mappaLampo}
-      glossary={quest.termGlossary}
+      glossary={inlineEntries}
       onSelectTerm={handleSelectTerm}
       activeGlossary={activeGlossary}
       onCloseGlossary={() => setActiveGlossary(null)}
+        dizionarioEntries={questEntries}
+        allDizionarioEntries={allEntries}
+        onSpeakText={speak}
       onOpenRule={onOpenRule}
       onOpenOwlGuide={onOpenOwlGuide}
       dockMode={dockMode}

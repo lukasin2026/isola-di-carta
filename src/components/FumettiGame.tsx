@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { FumettiQuest } from '../data/quests/fumettiQuests';
 import type { AttemptRecord, ComicPanelItem, TermGlossaryEntry } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
+import { buildQuestDictionary } from '../utils/dizionario';
 import { QuestEmblemBadge } from './ComicIllustration';
 import { getSubjectMeta } from '../utils/subjectEmblems';
 import { GlossaryText } from './GlossaryText';
@@ -52,6 +53,11 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
   const [highlightCue, setHighlightCue] = useState(false);
   const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
 
+  const { questEntries, inlineEntries, allEntries } = useMemo(
+    () => buildQuestDictionary(quest),
+    [quest]
+  );
+
   // Sequence state
   const [slots, setSlots] = useState<Array<string | null>>(() =>
     quest.kind === 'comic_sequence' ? new Array(quest.correctOrder.length).fill(null) : []
@@ -79,7 +85,6 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
 
   const handleSelectTerm = (entry: TermGlossaryEntry) => {
     audioEngine.playHint();
-    setUsedHint(true);
     setActiveGlossary(entry);
   };
 
@@ -217,10 +222,13 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
           }
         }}
         mappaLampo={quest.mappaLampo}
-        glossary={quest.termGlossary}
+        glossary={inlineEntries}
         onSelectTerm={handleSelectTerm}
         activeGlossary={activeGlossary}
         onCloseGlossary={() => setActiveGlossary(null)}
+        dizionarioEntries={questEntries}
+        allDizionarioEntries={allEntries}
+        onSpeakText={speak}
         onOpenRule={onOpenRule}
         onOpenOwlGuide={onOpenOwlGuide}
         dockMode={dockMode}
@@ -243,7 +251,7 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
             <h2 className="duo-wide-header__title">
               <GlossaryText
                 text={quest.instructionIt}
-                glossary={quest.termGlossary}
+                glossary={inlineEntries}
                 onSelectTerm={handleSelectTerm}
               />
             </h2>
@@ -397,7 +405,7 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
       <p className="duo-setup-text">
         <GlossaryText
           text={quest.storySetupIt}
-          glossary={quest.termGlossary}
+          glossary={inlineEntries}
           onSelectTerm={handleSelectTerm}
         />
       </p>
@@ -406,7 +414,7 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
         <span>
           <GlossaryText
             text={quest.dialogueOrPhraseIt}
-            glossary={quest.termGlossary}
+            glossary={inlineEntries}
             onSelectTerm={handleSelectTerm}
           />
         </span>
@@ -486,7 +494,7 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
         <h2 className="quest-question-heading">
           <GlossaryText
             text={quest.questionIt}
-            glossary={quest.termGlossary}
+            glossary={inlineEntries}
             onSelectTerm={handleSelectTerm}
           />
         </h2>
@@ -572,10 +580,13 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
         }
       }}
       mappaLampo={quest.mappaLampo}
-      glossary={quest.termGlossary}
+      glossary={inlineEntries}
       onSelectTerm={handleSelectTerm}
       activeGlossary={activeGlossary}
       onCloseGlossary={() => setActiveGlossary(null)}
+        dizionarioEntries={questEntries}
+        allDizionarioEntries={allEntries}
+        onSpeakText={speak}
       onOpenRule={onOpenRule}
       onOpenOwlGuide={onOpenOwlGuide}
       dockMode={dockMode}

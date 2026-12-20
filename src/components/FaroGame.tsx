@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { FaroQuest } from '../data/quests/faroQuests';
 import type { AttemptRecord, TermGlossaryEntry } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
+import { buildQuestDictionary } from '../utils/dizionario';
 import { QuestEmblemBadge } from './ComicIllustration';
 import { getSubjectMeta } from '../utils/subjectEmblems';
 import { GlossaryText } from './GlossaryText';
@@ -52,6 +53,11 @@ export const FaroGame: React.FC<FaroGameProps> = ({
   const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
   const [activeGloss, setActiveGloss] = useState<{ word: string; zh: string } | null>(null);
 
+  const { questEntries, inlineEntries, allEntries } = useMemo(
+    () => buildQuestDictionary(quest),
+    [quest]
+  );
+
   // Reading state
   const [questionIdx, setQuestionIdx] = useState(0);
   const [clueHuntMode, setClueHuntMode] = useState(false);
@@ -84,7 +90,6 @@ export const FaroGame: React.FC<FaroGameProps> = ({
 
   const handleSelectTerm = (entry: TermGlossaryEntry) => {
     audioEngine.playHint();
-    setUsedHint(true);
     setActiveGloss(null);
     setActiveGlossary(entry);
   };
@@ -114,54 +119,32 @@ export const FaroGame: React.FC<FaroGameProps> = ({
   };
 
   const renderGlossSlice = (text: string, gloss: Record<string, string>, keyPrefix: string) => {
-    const termByLower = new Map<string, TermGlossaryEntry>();
-    for (const tg of quest.termGlossary ?? []) {
-      termByLower.set(tg.it.trim().toLowerCase(), tg);
+    // Combine inlineEntries (which includes termGlossary + inlineGloss + auto-matched hard words)
+    // and fall back gracefully for any inlineGloss token.
+    const mergedMap = new Map<string, TermGlossaryEntry & { forms?: string[] }>();
+    for (const entry of inlineEntries) {
+      const k = entry.it.trim().toLowerCase();
+      if (k && !mergedMap.has(k)) mergedMap.set(k, entry);
     }
-    const mergedMap = new Map<string, { zh: string; term?: TermGlossaryEntry }>();
     for (const [k, zh] of Object.entries(gloss)) {
       const kLow = k.trim().toLowerCase();
-      mergedMap.set(kLow, { zh, term: termByLower.get(kLow) });
-    }
-    for (const [kLow, tg] of termByLower.entries()) {
-      if (!mergedMap.has(kLow)) {
-        mergedMap.set(kLow, { zh: tg.zh, term: tg });
+      if (kLow && !mergedMap.has(kLow)) {
+        mergedMap.set(kLow, {
+          it: k,
+          zh,
+          simpleIt: `Espressione utile in questo racconto (${zh}).`,
+        });
       }
     }
-
-    const entries = Array.from(mergedMap.entries());
-    if (entries.length === 0) return text;
-    const escaped = entries
-      .map(([k]) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-      .sort((a, b) => b.length - a.length);
-    const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
-    const parts = text.split(regex);
-
-    return parts.map((part, idx) => {
-      const matchEntry = mergedMap.get(part.toLowerCase());
-      if (!matchEntry) return <React.Fragment key={`${keyPrefix}-${idx}`}>{part}</React.Fragment>;
-      return (
-        <button
-          key={`${keyPrefix}-${idx}`}
-          type="button"
-          className="gloss-word"
-          onClick={(e) => {
-            e.stopPropagation();
-            audioEngine.playHint();
-            setUsedHint(true);
-            if (matchEntry.term) {
-              setActiveGloss(null);
-              setActiveGlossary(matchEntry.term);
-            } else {
-              setActiveGlossary(null);
-              setActiveGloss({ word: part, zh: matchEntry.zh });
-            }
-          }}
-        >
-          {part}
-        </button>
-      );
-    });
+    return (
+      <React.Fragment key={keyPrefix}>
+        <GlossaryText
+          text={text}
+          glossary={Array.from(mergedMap.values())}
+          onSelectTerm={handleSelectTerm}
+        />
+      </React.Fragment>
+    );
   };
 
   const renderCardText = (
@@ -396,7 +379,7 @@ export const FaroGame: React.FC<FaroGameProps> = ({
               2️⃣{' '}
               <GlossaryText
                 text={quest.questionIt}
-                glossary={quest.termGlossary}
+                glossary={inlineEntries}
                 onSelectTerm={handleSelectTerm}
               />
             </h2>
@@ -509,10 +492,13 @@ export const FaroGame: React.FC<FaroGameProps> = ({
           if (open) setUsedHint(true);
         }}
         mappaLampo={quest.mappaLampo}
-        glossary={quest.termGlossary}
+        glossary={inlineEntries}
         onSelectTerm={handleSelectTerm}
         activeGlossary={activeGlossary}
         onCloseGlossary={() => setActiveGlossary(null)}
+        dizionarioEntries={questEntries}
+        allDizionarioEntries={allEntries}
+        onSpeakText={speak}
         onOpenRule={onOpenRule}
         onOpenOwlGuide={onOpenOwlGuide}
         dockMode={dockMode}
@@ -723,7 +709,7 @@ export const FaroGame: React.FC<FaroGameProps> = ({
         <h2 className="quest-question-heading">
           <GlossaryText
             text={currentQ.questionIt}
-            glossary={quest.termGlossary}
+            glossary={inlineEntries}
             onSelectTerm={handleSelectTerm}
           />
         </h2>
@@ -807,10 +793,13 @@ export const FaroGame: React.FC<FaroGameProps> = ({
         if (open) setUsedHint(true);
       }}
       mappaLampo={quest.mappaLampo}
-      glossary={quest.termGlossary}
+      glossary={inlineEntries}
       onSelectTerm={handleSelectTerm}
       activeGlossary={activeGlossary}
       onCloseGlossary={() => setActiveGlossary(null)}
+        dizionarioEntries={questEntries}
+        allDizionarioEntries={allEntries}
+        onSpeakText={speak}
       onOpenRule={onOpenRule}
       onOpenOwlGuide={onOpenOwlGuide}
       dockMode={dockMode}
