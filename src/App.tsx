@@ -111,6 +111,8 @@ export function App() {
   } | null>(null);
   const [showParentGate, setShowParentGate] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
+  const [sessionCombo, setSessionCombo] = useState(0);
+  const [questOwlOpen, setQuestOwlOpen] = useState(false);
 
   const allQuests = useMemo(() => mergeQuests(customPacks), [customPacks]);
   const seasons = useMemo(
@@ -470,6 +472,7 @@ export function App() {
   const returnToRoadmap = (explicitStage?: number) => {
     ttsService.stop();
     setRewardState(null);
+    setQuestOwlOpen(false);
     const fallbackStage =
       screen.view === 'quest'
         ? stageMap.stageByQuestId.get(screen.quest.id)?.stageNumber
@@ -504,6 +507,7 @@ export function App() {
 
   const openQuest = async (quest: Quest) => {
     questOwlClicksRef.current = 0;
+    setQuestOwlOpen(false);
     recordPlayActivity(true);
     setActiveDrawer(null);
     setRewardState(null);
@@ -530,6 +534,7 @@ export function App() {
       ...attempt,
       owlHelpClicks: questOwlClicksRef.current,
     };
+    setSessionCombo((prev) => (enrichedAttempt.firstTrySuccess ? prev + 1 : 0));
     await storageService.saveAttempt(enrichedAttempt);
     await storageService.enqueueSync({
       id: `sync_${enrichedAttempt.id}`,
@@ -757,10 +762,11 @@ export function App() {
   }
 
   const isWorld3d = screen.view === 'roadmap' || screen.view === 'plaza';
+  const isQuestStage = screen.view === 'quest';
 
   return (
-    <main className={isWorld3d ? 'world3d-shell' : 'app-shell'}>
-      {!isWorld3d && (
+    <main className={isWorld3d ? 'world3d-shell' : isQuestStage ? 'quest-world-shell' : 'app-shell'}>
+      {!isWorld3d && !isQuestStage && (
         <div className="sky-ambient no-print" aria-hidden="true">
           <span className="sky-cloud sky-cloud--a" />
           <span className="sky-cloud sky-cloud--b" />
@@ -769,7 +775,7 @@ export function App() {
           <span className="sky-sparkle sky-sparkle--3">✦</span>
         </div>
       )}
-      {!isWorld3d && screen.view !== 'parent' && (
+      {!isWorld3d && !isQuestStage && screen.view !== 'parent' && (
         <CompanionBar
           showBack
           onBack={screen.view === 'studio' ? returnFromUtility : () => returnToRoadmap()}
@@ -872,50 +878,68 @@ export function App() {
         />
       )}
 
-      {screen.view === 'quest' && (
-        <>
-          {screen.quest.module === 'fumetti' && (
-            <FumettiGame
-              key={screen.quest.id}
-              quest={screen.quest}
-              sessionId={sessionId}
-              onComplete={(att) => void handleCompleteAttempt(att)}
-              onOpenRule={() => setShowRuleModal(true)}
-              onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
-            />
-          )}
-          {screen.quest.module === 'parole' && (
-            <ParoleGame
-              key={screen.quest.id}
-              quest={screen.quest}
-              sessionId={sessionId}
-              onComplete={(att) => void handleCompleteAttempt(att)}
-              onOpenRule={() => setShowRuleModal(true)}
-              onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
-            />
-          )}
-          {screen.quest.module === 'faro' && (
-            <FaroGame
-              key={screen.quest.id}
-              quest={screen.quest}
-              sessionId={sessionId}
-              onComplete={(att) => void handleCompleteAttempt(att)}
-              onOpenRule={() => setShowRuleModal(true)}
-              onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
-            />
-          )}
-          {screen.quest.module === 'voce' && (
-            <VoceGame
-              key={screen.quest.id}
-              quest={screen.quest}
-              sessionId={sessionId}
-              onComplete={(att, vc) => void handleCompleteAttempt(att, vc)}
-              onOpenRule={() => setShowRuleModal(true)}
-              onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
-            />
-          )}
-        </>
-      )}
+      {screen.view === 'quest' && (() => {
+        const entry = stageMap.stageByQuestId.get(screen.quest.id);
+        const stageLabel = entry ? `第 ${entry.stageNumber}/${stageMap.stages.length} 关` : undefined;
+        const openQuestOwl = () => {
+          recordPlayActivity(false);
+          questOwlClicksRef.current += 1;
+          setQuestOwlOpen(true);
+        };
+        const commonProps = {
+          stageLabel,
+          sessionCombo,
+          bgmPlaying,
+          onToggleBgm: toggleBgm,
+          onBack: () => returnToRoadmap(),
+          onOpenRule: () => setShowRuleModal(true),
+          onOpenOwlGuide: openQuestOwl,
+        };
+        return (
+          <>
+            {screen.quest.module === 'fumetti' && (
+              <FumettiGame
+                key={screen.quest.id}
+                quest={screen.quest}
+                sessionId={sessionId}
+                onComplete={(att) => void handleCompleteAttempt(att)}
+                onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
+                {...commonProps}
+              />
+            )}
+            {screen.quest.module === 'parole' && (
+              <ParoleGame
+                key={screen.quest.id}
+                quest={screen.quest}
+                sessionId={sessionId}
+                onComplete={(att) => void handleCompleteAttempt(att)}
+                onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
+                {...commonProps}
+              />
+            )}
+            {screen.quest.module === 'faro' && (
+              <FaroGame
+                key={screen.quest.id}
+                quest={screen.quest}
+                sessionId={sessionId}
+                onComplete={(att) => void handleCompleteAttempt(att)}
+                onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
+                {...commonProps}
+              />
+            )}
+            {screen.quest.module === 'voce' && (
+              <VoceGame
+                key={screen.quest.id}
+                quest={screen.quest}
+                sessionId={sessionId}
+                onComplete={(att, vc) => void handleCompleteAttempt(att, vc)}
+                onCompanionTalk={(it, zh, mood) => setCompanionMsg({ it, zh, mood })}
+                {...commonProps}
+              />
+            )}
+          </>
+        );
+      })()}
 
       {screen.view === 'studio' && (
         <OrigamiStudio
@@ -1061,6 +1085,9 @@ export function App() {
           key={screen.view === 'quest' ? screen.quest.id : screen.view}
           variant="world3d"
           quest={screen.view === 'quest' ? screen.quest : undefined}
+          hideFab={screen.view === 'quest'}
+          externalOpen={screen.view === 'quest' ? questOwlOpen : undefined}
+          onExternalClose={screen.view === 'quest' ? () => setQuestOwlOpen(false) : undefined}
           onOwlOpen={() => {
             recordPlayActivity(false);
             if (screen.view === 'quest') {

@@ -2,16 +2,28 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { AttemptRecord, TermGlossaryEntry, VoceQuest, VoiceClipRecord } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
-import { ComicIllustration } from './ComicIllustration';
-import { GlossaryPopover, GlossaryText } from './GlossaryText';
-import { MappaLampoCard } from './MappaLampoCard';
+import { QuestEmblemBadge } from './ComicIllustration';
+import { getSubjectMeta } from '../utils/subjectEmblems';
+import { GlossaryText } from './GlossaryText';
+import { QuestStageShell } from './QuestStageShell';
+import type { DockMode } from './QuestStageShell';
 
 interface VoceGameProps {
   quest: VoceQuest;
   sessionId: string;
+  stageLabel?: string;
+  sessionCombo?: number;
+  bgmPlaying?: boolean;
+  onToggleBgm?: () => void;
+  onBack?: () => void;
   onComplete: (attempt: AttemptRecord, voiceClip?: VoiceClipRecord) => void;
   onOpenRule: () => void;
-  onCompanionTalk: (it: string, zh: string, mood: 'idle' | 'happy' | 'thinking' | 'encouraging' | 'listening') => void;
+  onOpenOwlGuide?: () => void;
+  onCompanionTalk: (
+    it: string,
+    zh: string,
+    mood: 'idle' | 'happy' | 'thinking' | 'encouraging' | 'listening'
+  ) => void;
 }
 
 function pickSupportedMimeType(): string {
@@ -44,8 +56,14 @@ function blobToBase64(blob: Blob): Promise<string> {
 export const VoceGame: React.FC<VoceGameProps> = ({
   quest,
   sessionId,
+  stageLabel,
+  sessionCombo = 0,
+  bgmPlaying = false,
+  onToggleBgm,
+  onBack,
   onComplete,
   onOpenRule,
+  onOpenOwlGuide,
   onCompanionTalk,
 }) => {
   const startTimeRef = useRef<number>(0);
@@ -55,10 +73,10 @@ export const VoceGame: React.FC<VoceGameProps> = ({
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
 
-  const [showHint, setShowHint] = useState(false);
   const [usedHint, setUsedHint] = useState(false);
   const [ttsReplays, setTtsReplays] = useState(0);
   const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
+  const [litKeywords, setLitKeywords] = useState<string[]>([]);
 
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
@@ -96,11 +114,27 @@ export const VoceGame: React.FC<VoceGameProps> = ({
     setActiveGlossary(entry);
   };
 
+  const lightKeyword = (termIt: string) => {
+    markFirstAction();
+    speak(termIt);
+    if (!litKeywords.includes(termIt)) {
+      const next = [...litKeywords, termIt];
+      setLitKeywords(next);
+      audioEngine.playComboChime(next.length);
+    } else {
+      audioEngine.playTap();
+    }
+  };
+
   const startRecording = async () => {
     markFirstAction();
     setMicNote('');
-    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      setMicNote('Il microfono non è disponibile qui: usa pure le carte-frase qui sotto!');
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === 'undefined'
+    ) {
+      setMicNote('Il microfono non è disponibile qui: scegli una carta-frase qui sotto!');
       setUseStickerMode(true);
       return;
     }
@@ -109,7 +143,9 @@ export const VoceGame: React.FC<VoceGameProps> = ({
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       const supported = pickSupportedMimeType();
-      const rec = supported ? new MediaRecorder(stream, { mimeType: supported }) : new MediaRecorder(stream);
+      const rec = supported
+        ? new MediaRecorder(stream, { mimeType: supported })
+        : new MediaRecorder(stream);
       recorderRef.current = rec;
       setMimeType(rec.mimeType || supported || 'audio/webm');
       chunksRef.current = [];
@@ -134,7 +170,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
       }, 1000);
     } catch {
       audioEngine.setRecordingMute(false);
-      setMicNote('Permesso microfono non attivo: puoi rispondere scegliendo una carta-frase qui sotto!');
+      setMicNote('Permesso microfono non attivo: puoi scegliere una carta-frase qui sotto!');
       setUseStickerMode(true);
     }
   };
@@ -152,7 +188,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
     setRecording(false);
   };
 
-  const finishVoiceQuest = async () => {
+  const finishVoiceQuest = async (skipOverride?: string) => {
     const now = Date.now();
     let clip: VoiceClipRecord | undefined;
 
@@ -169,7 +205,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
         audioBase64: b64,
         synced: false,
       };
-    } else if (selectedSticker) {
+    } else if (skipOverride || selectedSticker) {
       clip = {
         id: `voice_${now}_${Math.random().toString(36).slice(2, 6)}`,
         questId: quest.id,
@@ -177,7 +213,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
         createdAt: new Date().toISOString(),
         durationSec: 0,
         mode: 'sticker',
-        selectedText: selectedSticker,
+        selectedText: skipOverride ?? selectedSticker ?? undefined,
         synced: false,
       };
     }
@@ -207,213 +243,199 @@ export const VoceGame: React.FC<VoceGameProps> = ({
     );
   };
 
-  return (
-    <section className="paper-card game-stage">
-      <div className="game-stage__head">
-        <div className="game-stage__title-wrap">
-          <span
-            className="game-stage__medallion"
-            style={{ background: 'linear-gradient(145deg, #7ED957 0%, #408C45 100%)' }}
-            aria-hidden="true"
-          >
-            🌳
-          </span>
-          <div>
-            <div className="game-stage__eyebrow">
-              Albero dei Sussurri · {quest.unitTagZh ? `${quest.unitTagZh} · ` : ''}
-              {quest.level} · {quest.titleZh}
-            </div>
-            <h2 className="game-stage__title">{quest.titleIt}</h2>
-          </div>
-        </div>
+  const meta = getSubjectMeta(quest.schoolSubject, quest.sceneId);
+  const kwTotal = quest.oralPrepKeywordsIt?.length ?? 0;
+  const kwPct = kwTotal > 0 ? Math.round((litKeywords.length / kwTotal) * 60) : 0;
+  const readyToSave = Boolean(audioBlob || selectedSticker);
+  const progressPct = readyToSave ? 100 : Math.min(80, 20 + kwPct);
 
-        <div className="game-stage__tools">
-          <button type="button" className="btn btn--tts btn--sm" onClick={() => speak(quest.promptIt)}>
-            🔊 Domanda
-          </button>
-          <button
-            type="button"
-            className="btn btn--tts btn--sm"
-            onClick={() => speak(quest.modelAnswerIt)}
-          >
-            💡 Esempio di Pieghetta
-          </button>
-          <button
-            type="button"
-            className="btn btn--scaffold btn--sm"
-            onClick={() => {
-              audioEngine.playHint();
-              setShowHint((s) => !s);
-              setUsedHint(true);
-            }}
-          >
-            🐼 {showHint ? '收起中文提示' : '中文提示'}
-          </button>
-          <button type="button" className="btn btn--soft btn--sm" onClick={onOpenRule}>
-            ? Regola
-          </button>
-        </div>
-      </div>
+  const dockMode: DockMode = readyToSave ? 'ready' : 'idle';
+  const dockMessageIt = recording
+    ? `Sto ascoltando con gioia… (${recordSeconds}s)`
+    : readyToSave
+    ? 'Fantastica! Premi CONSERVA ★ per salvare nell’albero.'
+    : 'Nessun voto! Tocca le parole d’oro e parla o scegli una carta.';
 
-      <ComicIllustration sceneId={quest.sceneId} />
-
-      {quest.mappaLampo && (
-        <MappaLampoCard
-          mappa={quest.mappaLampo}
-          glossary={quest.termGlossary}
-          onSelectTerm={handleSelectTerm}
-          onSpeak={speak}
-        />
-      )}
-
-      {activeGlossary && (
-        <GlossaryPopover
-          entry={activeGlossary}
-          onSpeak={speak}
-          onClose={() => setActiveGlossary(null)}
-        />
-      )}
-
-      {showHint && (
-        <div className="scaffold-box">
-          <div className="scaffold-box__title">🐼 中文脚手架</div>
-          <p>{quest.hint.zhSummary}</p>
-        </div>
-      )}
-
-      <div className="instruction-strip">
+  const leftPane = (
+    <div className="quest-story-card">
+      <QuestEmblemBadge
+        sceneId={quest.sceneId}
+        schoolSubject={quest.schoolSubject}
+        variant="floating"
+        highlightCue={readyToSave}
+      />
+      <div className="duo-dialogue-bubble">
         <span>
-          🌙{' '}
           <GlossaryText
             text={quest.promptIt}
             glossary={quest.termGlossary}
             onSelectTerm={handleSelectTerm}
           />
         </span>
+        <button
+          type="button"
+          className="quest-mini-audio"
+          onClick={() => speak(quest.promptIt)}
+          aria-label="Ascolta domanda"
+        >
+          🔊
+        </button>
       </div>
 
-      {quest.oralPrepKeywordsIt && quest.oralPrepKeywordsIt.length > 0 && (
-        <div className="oral-prep-box">
-          <div className="oral-prep-box__head">
-            <strong>🎤 Prova Orale Serena · 课堂口试小抄卡</strong>
-            <span>Puoi usare sinonimi e fare pause: conta la tua idea, nessun voto!</span>
+      {kwTotal > 0 && (
+        <div className="duo-oral-prep">
+          <div className="duo-oral-prep__head">
+            <strong>✨ 点亮关键词 ({litKeywords.length}/{kwTotal})</strong>
+            <button
+              type="button"
+              className="duo-mini-pill-btn"
+              onClick={() => speak(quest.modelAnswerIt)}
+            >
+              💡 听示范
+            </button>
           </div>
-          <div className="oral-prep-chips">
-            {quest.oralPrepKeywordsIt.map((kw) => (
-              <button
-                key={kw.termIt}
-                type="button"
-                className="oral-prep-chip"
-                onClick={() => speak(kw.termIt)}
-              >
-                <strong>🔊 {kw.termIt}</strong>
-                <span>{kw.cueZh}</span>
-              </button>
-            ))}
+          <div className="duo-oral-chips">
+            {quest.oralPrepKeywordsIt?.map((kw) => {
+              const lit = litKeywords.includes(kw.termIt);
+              return (
+                <button
+                  key={kw.termIt}
+                  type="button"
+                  className={`duo-kw-chip ${lit ? 'duo-kw-chip--lit' : ''}`}
+                  onClick={() => lightKeyword(kw.termIt)}
+                >
+                  <strong>
+                    {lit ? '★ ' : '🔊 '}
+                    {kw.termIt}
+                  </strong>
+                  <span>{kw.cueZh}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      <div>
-        <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--ink-soft)', marginBottom: '8px' }}>
-          Mattoncini di partenza (tocca per ascoltare):
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          {quest.starterChipsIt.map((chip) => (
-            <button
-              key={chip}
-              type="button"
-              className="btn btn--soft btn--sm"
-              onClick={() => speak(chip)}
-            >
-              🔊 {chip}
-            </button>
-          ))}
-        </div>
+      <div className="duo-starter-row">
+        {quest.starterChipsIt.map((chip) => (
+          <button
+            key={chip}
+            type="button"
+            className="duo-mini-tag duo-mini-tag--btn"
+            onClick={() => speak(chip)}
+          >
+            🔊 {chip}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  const rightPane = (
+    <div className="quest-choice-pane">
+      <div className="quest-choice-pane__top">
+        <span className="duo-subject-pill" style={{ background: meta.pillBg }}>
+          🌳 Albero dei Sussurri · {meta.labelIt}
+        </span>
+        <button
+          type="button"
+          className="duo-mini-pill-btn"
+          onClick={() => setUseStickerMode((m) => !m)}
+        >
+          {useStickerMode ? '🎙️ 切换录音' : '🎴 用贴纸回应'}
+        </button>
       </div>
 
-      <div className="voce-recorder">
-        {!useStickerMode ? (
-          <>
-            <button
-              type="button"
-              className={`record-orb ${recording ? 'record-orb--active' : ''}`}
-              onClick={() => (recording ? stopRecording() : void startRecording())}
-            >
-              {recording ? 'Stop ■' : audioUrl ? 'Rifà 🎙️' : 'Parla 🎙️'}
-            </button>
-            <div style={{ fontWeight: 700 }}>
-              {recording
-                ? `Sto ascoltando… (${recordSeconds}s)`
-                : audioUrl
-                ? 'Voce salvata nell’albero! Riascoltala o inviala.'
-                : 'Tocca il cerchio quando sei pronta (nessun voto, nessuna fretta)'}
-            </div>
-            {audioUrl && <audio controls src={audioUrl} style={{ maxWidth: '100%' }} />}
-
-            {micNote && <p style={{ color: 'var(--coral-dark)', fontWeight: 600 }}>{micNote}</p>}
-
-            <button
-              type="button"
-              className="btn btn--soft btn--sm"
-              onClick={() => setUseStickerMode(true)}
-            >
-              🎴 Preferisco scegliere una carta-frase oggi (用贴纸卡片回应)
-            </button>
-          </>
-        ) : (
-          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '10px', textAlign: 'left' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-              <strong>Scegli la frase che ti rappresenta oggi:</strong>
+      {!useStickerMode ? (
+        <div className="duo-voce-orb-box">
+          <button
+            type="button"
+            className={`duo-record-orb ${recording ? 'duo-record-orb--active' : ''}`}
+            onClick={() => (recording ? stopRecording() : void startRecording())}
+          >
+            <span className="duo-record-orb__ico">{recording ? '■' : '🎙️'}</span>
+            <span className="duo-record-orb__lbl">
+              {recording ? `Stop (${recordSeconds}s)` : audioUrl ? 'Rifà' : 'Parla'}
+            </span>
+          </button>
+          <p className="duo-voce-orb-box__hint">
+            {recording
+              ? 'Ti ascolto con calma…'
+              : audioUrl
+              ? 'Voce salvata! Riascoltala o premi CONSERVA ★'
+              : 'Tocca il microfono quando sei pronta (nessun voto)'}
+          </p>
+          {audioUrl && <audio controls src={audioUrl} className="duo-audio-player" />}
+          {micNote && <div className="quest-inline-nudge">💛 {micNote}</div>}
+        </div>
+      ) : (
+        <div className="duo-tile-list">
+          {quest.stickerFallbackOptionsIt.map((st, idx) => {
+            const isPicked = selectedSticker === st;
+            return (
               <button
+                key={st}
                 type="button"
-                className="btn btn--soft btn--sm"
-                onClick={() => setUseStickerMode(false)}
+                className={`duo-tile duo-tile--choice ${isPicked ? 'duo-tile--correct' : ''}`}
+                onClick={() => {
+                  markFirstAction();
+                  audioEngine.playTap();
+                  setSelectedSticker(st);
+                  speak(st);
+                }}
               >
-                🎙️ Torna al microfono
+                <span className="duo-tile__letter">{idx + 1}</span>
+                <span className="duo-tile__text">{st}</span>
+                <span className="duo-tile__status" aria-hidden="true">
+                  {isPicked ? '✓' : ''}
+                </span>
               </button>
-            </div>
-            <div className="choice-grid">
-              {quest.stickerFallbackOptionsIt.map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  className={`choice-card ${selectedSticker === st ? 'choice-card--correct' : ''}`}
-                  onClick={() => {
-                    markFirstAction();
-                    audioEngine.playTap();
-                    setSelectedSticker(st);
-                    speak(st);
-                  }}
-                >
-                  <span>{st}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          className="btn btn--primary"
-          disabled={!audioBlob && !selectedSticker}
-          onClick={() => void finishVoiceQuest()}
-        >
-          Custodisci nell’Albero dei Sussurri →
-        </button>
-        <button
-          type="button"
-          className="btn btn--soft"
-          onClick={() => {
-            setSelectedSticker('(Saltato serenamente oggi)');
-            void finishVoiceQuest();
-          }}
-        >
-          Salta per oggi con serenità
-        </button>
-      </div>
-    </section>
+  return (
+    <QuestStageShell
+      sceneId={quest.sceneId}
+      schoolSubject={quest.schoolSubject}
+      module="voce"
+      titleIt={quest.titleIt}
+      titleZh={quest.titleZh}
+      unitTagZh={quest.unitTagZh}
+      stageLabel={stageLabel}
+      level={quest.level}
+      progressPct={progressPct}
+      progressLabel={kwTotal > 0 ? `${litKeywords.length}/${kwTotal}` : undefined}
+      sessionCombo={sessionCombo}
+      layout="split"
+      bgmPlaying={bgmPlaying}
+      onToggleBgm={onToggleBgm}
+      onBack={onBack}
+      onSpeak={() => speak(quest.promptIt)}
+      hint={quest.hint}
+      usedHint={usedHint}
+      onHintToggle={(open) => {
+        if (open) setUsedHint(true);
+      }}
+      mappaLampo={quest.mappaLampo}
+      glossary={quest.termGlossary}
+      onSelectTerm={handleSelectTerm}
+      activeGlossary={activeGlossary}
+      onCloseGlossary={() => setActiveGlossary(null)}
+      onOpenRule={onOpenRule}
+      onOpenOwlGuide={onOpenOwlGuide}
+      dockMode={dockMode}
+      dockMessageIt={dockMessageIt}
+      dockSecondaryLabel="Salta per oggi"
+      onDockSecondary={() => void finishVoiceQuest('(Saltato serenamente oggi)')}
+      dockPrimaryLabel="CONSERVA ★"
+      dockPrimaryDisabled={!readyToSave}
+      onDockPrimary={() => void finishVoiceQuest()}
+      leftPane={leftPane}
+      rightPane={rightPane}
+    />
   );
 };

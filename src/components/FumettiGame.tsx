@@ -3,34 +3,52 @@ import type { FumettiQuest } from '../data/quests/fumettiQuests';
 import type { AttemptRecord, ComicPanelItem, TermGlossaryEntry } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
-import { ComicIllustration } from './ComicIllustration';
-import { GlossaryPopover, GlossaryText } from './GlossaryText';
-import { MappaLampoCard } from './MappaLampoCard';
+import { QuestEmblemBadge } from './ComicIllustration';
+import { getSubjectMeta } from '../utils/subjectEmblems';
+import { GlossaryText } from './GlossaryText';
+import { QuestStageShell } from './QuestStageShell';
+import type { DockMode } from './QuestStageShell';
 
 interface FumettiGameProps {
   quest: FumettiQuest;
   sessionId: string;
+  stageLabel?: string;
+  sessionCombo?: number;
+  bgmPlaying?: boolean;
+  onToggleBgm?: () => void;
+  onBack?: () => void;
   onComplete: (attempt: AttemptRecord) => void;
   onOpenRule: () => void;
-  onCompanionTalk: (it: string, zh: string, mood: 'idle' | 'happy' | 'thinking' | 'encouraging') => void;
+  onOpenOwlGuide?: () => void;
+  onCompanionTalk: (
+    it: string,
+    zh: string,
+    mood: 'idle' | 'happy' | 'thinking' | 'encouraging'
+  ) => void;
 }
+
+const CHOICE_LETTERS = ['A', 'B', 'C', 'D'];
 
 export const FumettiGame: React.FC<FumettiGameProps> = ({
   quest,
   sessionId,
+  stageLabel,
+  sessionCombo = 0,
+  bgmPlaying = false,
+  onToggleBgm,
+  onBack,
   onComplete,
   onOpenRule,
+  onOpenOwlGuide,
   onCompanionTalk,
 }) => {
   const startTimeRef = useRef<number>(0);
   const firstActionRef = useRef<number | null>(null);
 
-  const [showHint, setShowHint] = useState(false);
   const [usedHint, setUsedHint] = useState(false);
   const [ttsReplays, setTtsReplays] = useState(0);
   const [attemptCount, setAttemptCount] = useState(0);
-  const [nudgeMessage, setNudgeMessage] = useState<string>('');
-  const [solved, setSolved] = useState(false);
+  const [nudgeMessage, setNudgeMessage] = useState('');
   const [highlightCue, setHighlightCue] = useState(false);
   const [activeGlossary, setActiveGlossary] = useState<TermGlossaryEntry | null>(null);
 
@@ -38,9 +56,10 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
   const [slots, setSlots] = useState<Array<string | null>>(() =>
     quest.kind === 'comic_sequence' ? new Array(quest.correctOrder.length).fill(null) : []
   );
-  // Choice state
+  // Choice / Mirror states
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
-  const [showLiteralMirror, setShowLiteralMirror] = useState(false);
+  const [checkState, setCheckState] = useState<'none' | 'correct' | 'nudge'>('none');
+  const [mirrorFlipped, setMirrorFlipped] = useState(false);
 
   useEffect(() => {
     startTimeRef.current = Date.now();
@@ -64,18 +83,9 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
     setActiveGlossary(entry);
   };
 
-  const toggleHint = () => {
-    audioEngine.playHint();
-    setShowHint((prev) => !prev);
-    setUsedHint(true);
-    setHighlightCue(true);
-  };
-
-  const finishQuest = (totalTries: number, errorNotes?: string) => {
-    setSolved(true);
-    audioEngine.playSuccess();
-    onCompanionTalk(quest.celebrationIt, '太棒了！思路越来越清晰了。', 'happy');
+  const commitComplete = (totalTries: number, errorNotes?: string) => {
     const now = Date.now();
+    onCompanionTalk(quest.celebrationIt, '太棒了！思路越来越清晰了。', 'happy');
     onComplete({
       id: `att_${now}_${Math.random().toString(36).slice(2, 7)}`,
       sessionId,
@@ -86,8 +96,8 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
       questTitleIt: quest.titleIt,
       level: quest.level,
       schoolSubject: quest.schoolSubject,
-      firstTrySuccess: totalTries === 1,
-      attemptCount: totalTries,
+      firstTrySuccess: totalTries <= 1,
+      attemptCount: Math.max(1, totalTries),
       usedChineseHint: usedHint,
       ttsReplays,
       thinkingTimeMs: firstActionRef.current ?? now - startTimeRef.current,
@@ -97,366 +107,484 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
     });
   };
 
-  // Comic sequence handlers (iPad tap-to-place & tap-to-remove)
-  const placePanel = (panelId: string) => {
-    if (solved) return;
-    markFirstAction();
-    audioEngine.playTap();
-    setNudgeMessage('');
-    const idx = slots.findIndex((s) => s === null);
-    if (idx === -1) return;
-    const next = [...slots];
-    next[idx] = panelId;
-    setSlots(next);
-  };
+  const meta = getSubjectMeta(quest.schoolSubject, quest.sceneId);
 
-  const removeSlot = (slotIdx: number) => {
-    if (solved) return;
-    audioEngine.playTap();
-    setNudgeMessage('');
-    const next = [...slots];
-    next[slotIdx] = null;
-    setSlots(next);
-  };
+  // ===== 1. Comic Sequence Connected Track =====
+  if (quest.kind === 'comic_sequence') {
+    const panelById = (id: string | null): ComicPanelItem | undefined =>
+      id ? quest.panels.find((p) => p.id === id) : undefined;
 
-  const verifySequence = () => {
-    if (quest.kind !== 'comic_sequence' || solved) return;
-    markFirstAction();
-    const nextTries = attemptCount + 1;
-    setAttemptCount(nextTries);
+    const placedCount = slots.filter(Boolean).length;
+    const allFilled = placedCount === slots.length;
+    const progressPct =
+      checkState === 'correct'
+        ? 100
+        : Math.max(15, Math.round((placedCount / Math.max(1, slots.length)) * 85));
 
-    const isMatch = slots.every((id, i) => id === quest.correctOrder[i]);
-    if (isMatch) {
-      finishQuest(nextTries);
-    } else {
-      audioEngine.playGentleNudge();
-      setHighlightCue(true);
-      setNudgeMessage(
-        'Ci sei quasi! Osserva chi fa la prima domanda e tocca una vignetta inserita per scambiarla con calma.'
-      );
-      onCompanionTalk(
-        'Prendiamoci un attimo: guarda gli occhi e i punti di domanda!',
-        '不着急，看看谁先发问、谁在回答。',
-        'encouraging'
-      );
+    const placePanel = (panelId: string) => {
+      if (checkState === 'correct') return;
+      if (checkState === 'nudge') {
+        setCheckState('none');
+        setNudgeMessage('');
+      }
+      markFirstAction();
+      audioEngine.playTap();
+      const idx = slots.findIndex((s) => s === null);
+      if (idx === -1) return;
+      const next = [...slots];
+      next[idx] = panelId;
+      setSlots(next);
+    };
+
+    const removeSlot = (slotIdx: number) => {
+      if (checkState === 'correct') return;
+      if (checkState === 'nudge') {
+        setCheckState('none');
+        setNudgeMessage('');
+      }
+      audioEngine.playTap();
+      const next = [...slots];
+      next[slotIdx] = null;
+      setSlots(next);
+    };
+
+    let dockMode: DockMode = 'idle';
+    let dockPrimaryLabel = 'VERIFICA';
+    let dockPrimaryDisabled = !allFilled;
+    let dockMessageIt = 'Metti le vignette in ordine dal 1° al 3°!';
+    let onDockPrimary: (() => void) | undefined;
+
+    if (checkState === 'correct') {
+      dockMode = 'correct';
+      dockPrimaryLabel = 'COMPLETA ★';
+      dockPrimaryDisabled = false;
+      dockMessageIt = quest.celebrationIt;
+      onDockPrimary = () => commitComplete(Math.max(1, attemptCount));
+    } else if (checkState === 'nudge') {
+      dockMode = 'nudge';
+      dockPrimaryLabel = 'RIPROVA ↻';
+      dockPrimaryDisabled = false;
+      dockMessageIt =
+        nudgeMessage || 'Guarda chi fa la domanda per primo e chi risponde!';
+      onDockPrimary = () => {
+        audioEngine.playTap();
+        setCheckState('none');
+        setNudgeMessage('');
+      };
+    } else if (allFilled) {
+      dockMode = 'ready';
+      dockMessageIt = 'Fumetto completo! Controlliamo insieme.';
+      onDockPrimary = () => {
+        markFirstAction();
+        setAttemptCount((t) => t + 1);
+        if (slots.every((id, i) => id === quest.correctOrder[i])) {
+          audioEngine.playSuccess();
+          setCheckState('correct');
+          setNudgeMessage('');
+        } else {
+          audioEngine.playGentleNudge();
+          setHighlightCue(true);
+          setCheckState('nudge');
+          setNudgeMessage('Ci sei quasi! Tocca una vignetta inserita per scambiarla.');
+        }
+      };
     }
-  };
 
-  const handleChoice = (optionId: string) => {
-    if (quest.kind === 'comic_sequence' || solved) return;
-    markFirstAction();
-    const opt = quest.options.find((o) => o.id === optionId);
-    if (!opt) return;
-
-    const nextTries = attemptCount + 1;
-    setAttemptCount(nextTries);
-    setSelectedChoiceId(optionId);
-
-    if (opt.isCorrect) {
-      setNudgeMessage('');
-      finishQuest(nextTries);
-    } else {
-      audioEngine.playGentleNudge();
-      setHighlightCue(true);
-      setNudgeMessage(opt.gentleNudgeIt);
-      onCompanionTalk(
-        'Buona osservazione, guardiamo insieme un indizio nella scena!',
-        '这个想法很接近，看看画面里的小线索吧！',
-        'encouraging'
-      );
-    }
-  };
-
-  const panelById = (id: string | null): ComicPanelItem | undefined => {
-    if (!id || quest.kind !== 'comic_sequence') return undefined;
-    return quest.panels.find((p) => p.id === id);
-  };
-
-  return (
-    <section className="paper-card game-stage">
-      <div className="game-stage__head">
-        <div className="game-stage__title-wrap">
-          <span
-            className="game-stage__medallion"
-            style={{ background: 'linear-gradient(145deg, #FF9E7D 0%, #DF6A4B 100%)' }}
-            aria-hidden="true"
-          >
-            🎭
-          </span>
-          <div>
-            <div className="game-stage__eyebrow">
-              Piazza dei Fumetti · {quest.unitTagZh ? `${quest.unitTagZh} · ` : ''}
-              {quest.level} · {quest.titleZh}
-            </div>
-            <h2 className="game-stage__title">{quest.titleIt}</h2>
-          </div>
-        </div>
-
-        <div className="game-stage__tools">
-          <button
-            type="button"
-            className="btn btn--tts btn--sm"
-            onClick={() =>
-              speak(
-                quest.kind === 'comic_sequence'
-                  ? quest.instructionIt
-                  : `${quest.storySetupIt} ${quest.dialogueOrPhraseIt} ${quest.questionIt}`
-              )
-            }
-          >
-            🔊 Ascolta tutto
-          </button>
-          <button type="button" className="btn btn--scaffold btn--sm" onClick={toggleHint}>
-            🐼 {showHint ? '收起中文提示' : '中文提示'}
-          </button>
-          <button type="button" className="btn btn--soft btn--sm" onClick={onOpenRule}>
-            ? Regola
-          </button>
-        </div>
-      </div>
-
-      <ComicIllustration sceneId={quest.sceneId} highlightCue={highlightCue} />
-
-      {quest.mappaLampo && (
-        <MappaLampoCard
-          mappa={quest.mappaLampo}
-          glossary={quest.termGlossary}
-          onSelectTerm={handleSelectTerm}
-          onSpeak={speak}
-        />
-      )}
-
-      {activeGlossary && (
-        <GlossaryPopover
-          entry={activeGlossary}
-          onSpeak={speak}
-          onClose={() => setActiveGlossary(null)}
-        />
-      )}
-
-      {showHint && (
-        <div className="scaffold-box">
-          <div className="scaffold-box__title">🐼 中文脚手架 · 词义与语境线索</div>
-          <p>{quest.hint.zhSummary}</p>
-          <div className="scaffold-chips">
-            {quest.hint.keyWords.map((kw) => (
-              <span key={kw.it} className="scaffold-chip">
-                <strong>{kw.it}</strong> = {kw.zh}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {quest.kind === 'comic_sequence' ? (
-        <>
-          <div className="instruction-strip">
-            <span>
+    return (
+      <QuestStageShell
+        sceneId={quest.sceneId}
+        schoolSubject={quest.schoolSubject}
+        module="fumetti"
+        titleIt={quest.titleIt}
+        titleZh={quest.titleZh}
+        unitTagZh={quest.unitTagZh}
+        stageLabel={stageLabel}
+        level={quest.level}
+        progressPct={progressPct}
+        progressLabel={`${placedCount}/${slots.length}`}
+        sessionCombo={sessionCombo}
+        layout="wide"
+        bgmPlaying={bgmPlaying}
+        onToggleBgm={onToggleBgm}
+        onBack={onBack}
+        onSpeak={() => speak(quest.instructionIt)}
+        hint={quest.hint}
+        usedHint={usedHint}
+        onHintToggle={(open) => {
+          if (open) {
+            setUsedHint(true);
+            setHighlightCue(true);
+          }
+        }}
+        mappaLampo={quest.mappaLampo}
+        glossary={quest.termGlossary}
+        onSelectTerm={handleSelectTerm}
+        activeGlossary={activeGlossary}
+        onCloseGlossary={() => setActiveGlossary(null)}
+        onOpenRule={onOpenRule}
+        onOpenOwlGuide={onOpenOwlGuide}
+        dockMode={dockMode}
+        dockMessageIt={dockMessageIt}
+        dockPrimaryLabel={dockPrimaryLabel}
+        dockPrimaryDisabled={dockPrimaryDisabled}
+        onDockPrimary={onDockPrimary}
+      >
+        <div className="duo-wide-header">
+          <QuestEmblemBadge
+            sceneId={quest.sceneId}
+            schoolSubject={quest.schoolSubject}
+            variant="compact"
+            highlightCue={highlightCue}
+          />
+          <div className="duo-wide-header__info">
+            <span className="duo-subject-pill" style={{ background: meta.pillBg }}>
+              {meta.icon} {meta.labelIt}
+            </span>
+            <h2 className="duo-wide-header__title">
               <GlossaryText
                 text={quest.instructionIt}
                 glossary={quest.termGlossary}
                 onSelectTerm={handleSelectTerm}
               />
-            </span>
-            <button
-              type="button"
-              className="btn btn--tts btn--sm"
-              onClick={() => speak(quest.instructionIt)}
-            >
-              🔊
-            </button>
+            </h2>
           </div>
+          <button
+            type="button"
+            className="quest-mini-audio quest-mini-audio--lg"
+            onClick={() => speak(quest.instructionIt)}
+            aria-label="Ascolta istruzione"
+          >
+            🔊
+          </button>
+        </div>
 
-          <div className="comic-slots" aria-label="Ordine del fumetto">
-            {slots.map((placedId, idx) => {
-              const p = panelById(placedId);
-              return (
+        <div className="duo-track">
+          {slots.map((placedId, idx) => {
+            const p = panelById(placedId);
+            return (
+              <React.Fragment key={idx}>
                 <button
-                  key={idx}
                   type="button"
-                  className={`comic-slot ${p ? 'comic-slot--filled' : ''}`}
+                  className={[
+                    'duo-track-slot',
+                    p ? 'duo-track-slot--filled' : '',
+                    checkState === 'correct' ? 'duo-track-slot--correct' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                   onClick={() => (p ? removeSlot(idx) : undefined)}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span className="comic-slot__num">{idx + 1}°</span>
-                    {p && (
-                      <span style={{ fontSize: '0.82rem', color: 'var(--teal-dark)', fontWeight: 700 }}>
-                        {p.speaker} · tocca per togliere
-                      </span>
-                    )}
+                  <div className="duo-track-slot__top">
+                    <span className="duo-track-slot__num">{idx + 1}°</span>
+                    {p && <span className="duo-connector-pill">{p.speaker}</span>}
                   </div>
                   {p ? (
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '1rem' }}>«{p.textIt}»</div>
-                      <div style={{ fontSize: '0.82rem', color: 'var(--ink-soft)', marginTop: '4px' }}>
-                        👀 {p.poseCueIt}
-                      </div>
-                    </div>
+                    <>
+                      <p className="duo-track-slot__text">«{p.textIt}»</p>
+                      <small className="duo-track-slot__cue">👀 {p.poseCueIt}</small>
+                    </>
                   ) : (
-                    <div style={{ color: 'var(--ink-muted)', fontSize: '0.92rem' }}>
-                      Tocca una vignetta qui sotto per metterla al {idx + 1}° posto
-                    </div>
+                    <p className="duo-track-slot__empty">Vignetta {idx + 1}°</p>
                   )}
                 </button>
-              );
-            })}
-          </div>
+                {idx < slots.length - 1 && (
+                  <span className="duo-track-arrow" aria-hidden="true">→</span>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
 
-          <div className="comic-tray">
-            {quest.panels
-              .filter((p) => !slots.includes(p.id))
-              .map((panel) => (
-                <div key={panel.id} className="comic-bubble-card">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <strong style={{ color: 'var(--coral-dark)' }}>{panel.speaker}</strong>
-                    <button
-                      type="button"
-                      className="icon-pill"
-                      style={{ height: '34px', minWidth: '34px', padding: '0 10px' }}
-                      onClick={() => speak(`${panel.speaker} dice: ${panel.textIt}`)}
-                      aria-label={`Ascolta ${panel.speaker}`}
-                    >
-                      🔊
-                    </button>
-                  </div>
-                  <p style={{ fontWeight: 600, fontSize: '0.98rem' }}>«{panel.textIt}»</p>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--ink-soft)' }}>👀 {panel.poseCueIt}</p>
-                  <button
-                    type="button"
-                    className="btn btn--soft btn--sm"
-                    style={{ marginTop: '6px' }}
-                    onClick={() => placePanel(panel.id)}
-                  >
-                    + Metti nella storia
-                  </button>
-                </div>
-              ))}
-          </div>
-
-          {slots.every((s) => s !== null) && !solved && (
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <button type="button" className="btn btn--primary" onClick={verifySequence}>
-                Controlla la storia insieme →
-              </button>
-            </div>
-          )}
-        </>
-      ) : (
-        <>
-          <div className="paper-card paper-card--warm" style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <p style={{ fontSize: '1.02rem' }}>
-              <GlossaryText
-                text={quest.storySetupIt}
-                glossary={quest.termGlossary}
-                onSelectTerm={handleSelectTerm}
-              />
-            </p>
-            <div
-              style={{
-                background: '#ffffff',
-                border: '2px solid rgba(28, 114, 184, 0.16)',
-                borderRadius: '16px',
-                padding: '12px 16px',
-                fontWeight: 700,
-                fontSize: '1.08rem',
-                color: 'var(--teal-dark)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '10px',
-              }}
-            >
-              <span>
-                <GlossaryText
-                  text={quest.dialogueOrPhraseIt}
-                  glossary={quest.termGlossary}
-                  onSelectTerm={handleSelectTerm}
-                />
-              </span>
-              <button
-                type="button"
-                className="btn btn--tts btn--sm"
-                onClick={() => speak(quest.dialogueOrPhraseIt)}
-              >
-                🔊
-              </button>
-            </div>
-          </div>
-
-          {quest.kind === 'metaphor' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <button
-                type="button"
-                className="btn btn--soft btn--sm"
-                style={{ alignSelf: 'flex-start' }}
-                onClick={() => {
-                  audioEngine.playTap();
-                  setShowLiteralMirror((m) => !m);
+        <div className="duo-tray-grid">
+          {quest.panels
+            .filter((p) => !slots.includes(p.id))
+            .map((panel) => (
+              <div
+                key={panel.id}
+                role="button"
+                tabIndex={0}
+                className="duo-tile duo-tile--bank"
+                onClick={() => placePanel(panel.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    placePanel(panel.id);
+                  }
                 }}
               >
-                🪞 {showLiteralMirror ? 'Nascondi' : 'Apri'} Specchio: Immagine buffa vs Senso vero
-              </button>
-
-              {showLiteralMirror && (
-                <div className="metaphor-mirror">
-                  <div className="mirror-pane mirror-pane--literal">
-                    <strong>🎭 Specchio letterale (scherzo)</strong>
-                    <span>{quest.literalVisualLabelIt}</span>
-                  </div>
-                  <div className="mirror-pane mirror-pane--real">
-                    <strong>💡 Senso reale nella vita</strong>
-                    <span>{quest.realMeaningLabelIt ?? 'Usa il contesto per capirlo!'}</span>
-                  </div>
+                <div className="duo-tile__bank-head">
+                  <strong className="duo-speaker-tag">{panel.speaker}</strong>
+                  <button
+                    type="button"
+                    className="quest-mini-audio"
+                    aria-label={`Ascolta ${panel.speaker}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      speak(`${panel.speaker} dice: ${panel.textIt}`);
+                    }}
+                  >
+                    🔊
+                  </button>
                 </div>
-              )}
+                <p className="duo-tile__bank-txt">«{panel.textIt}»</p>
+                <small className="duo-track-slot__cue">👀 {panel.poseCueIt}</small>
+              </div>
+            ))}
+        </div>
+      </QuestStageShell>
+    );
+  }
+
+  // ===== 2. Metaphor / Implicit Meaning / Social Situation (Split Stage) =====
+  const selectedOpt = quest.options.find((o) => o.id === selectedChoiceId);
+  const progressPct = checkState === 'correct' ? 100 : selectedChoiceId ? 65 : 30;
+
+  let dockMode: DockMode = 'idle';
+  let dockPrimaryLabel = 'VERIFICA';
+  let dockPrimaryDisabled = true;
+  let dockMessageIt =
+    quest.kind === 'metaphor'
+      ? 'Prova a girare lo Specchio Magico, poi scegli la risposta!'
+      : 'Leggi la scena e scegli la risposta più adatta!';
+  let onDockPrimary: (() => void) | undefined;
+
+  if (checkState === 'correct') {
+    dockMode = 'correct';
+    dockPrimaryLabel = 'COMPLETA ★';
+    dockPrimaryDisabled = false;
+    dockMessageIt = quest.celebrationIt;
+    onDockPrimary = () => commitComplete(Math.max(1, attemptCount));
+  } else if (checkState === 'nudge') {
+    dockMode = 'nudge';
+    dockPrimaryLabel = 'RIPROVA ↻';
+    dockPrimaryDisabled = false;
+    dockMessageIt = nudgeMessage || 'Guardiamo insieme un indizio nella scena!';
+    onDockPrimary = () => {
+      audioEngine.playTap();
+      setCheckState('none');
+      setSelectedChoiceId(null);
+      setNudgeMessage('');
+    };
+  } else if (selectedOpt) {
+    dockMode = 'ready';
+    dockPrimaryDisabled = false;
+    dockMessageIt = 'Pronta? Verifichiamo la tua risposta!';
+    onDockPrimary = () => {
+      markFirstAction();
+      setAttemptCount((t) => t + 1);
+      if (selectedOpt.isCorrect) {
+        audioEngine.playSuccess();
+        setCheckState('correct');
+        setNudgeMessage('');
+      } else {
+        audioEngine.playGentleNudge();
+        setHighlightCue(true);
+        setCheckState('nudge');
+        setNudgeMessage(selectedOpt.gentleNudgeIt);
+      }
+    };
+  }
+
+  const leftPane = (
+    <div className="quest-story-card">
+      <QuestEmblemBadge
+        sceneId={quest.sceneId}
+        schoolSubject={quest.schoolSubject}
+        variant="floating"
+        highlightCue={highlightCue || checkState === 'correct'}
+      />
+
+      <p className="duo-setup-text">
+        <GlossaryText
+          text={quest.storySetupIt}
+          glossary={quest.termGlossary}
+          onSelectTerm={handleSelectTerm}
+        />
+      </p>
+
+      <div className="duo-dialogue-bubble">
+        <span>
+          <GlossaryText
+            text={quest.dialogueOrPhraseIt}
+            glossary={quest.termGlossary}
+            onSelectTerm={handleSelectTerm}
+          />
+        </span>
+        <button
+          type="button"
+          className="quest-mini-audio"
+          onClick={() => speak(quest.dialogueOrPhraseIt)}
+          aria-label="Ascolta frase"
+        >
+          🔊
+        </button>
+      </div>
+
+      {quest.kind === 'metaphor' ? (
+        <div
+          className={`mirror-flip-wrap ${mirrorFlipped ? 'mirror-flip-wrap--flipped' : ''}`}
+          role="button"
+          tabIndex={0}
+          aria-pressed={mirrorFlipped}
+          onClick={() => {
+            markFirstAction();
+            audioEngine.playFlipCard();
+            setMirrorFlipped((f) => !f);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              markFirstAction();
+              audioEngine.playFlipCard();
+              setMirrorFlipped((f) => !f);
+            }
+          }}
+        >
+          <div className="mirror-flip-inner">
+            <div className="mirror-flip-face mirror-flip-face--literal">
+              <div className="mirror-flip-tag">🎭 Specchio Letterale · 字面搞笑</div>
+              <p>{quest.literalVisualLabelIt || quest.dialogueOrPhraseIt}</p>
+              <span className="mirror-flip-cta">🪞 点我翻转看真实含义</span>
+            </div>
+            <div className="mirror-flip-face mirror-flip-face--real">
+              <div className="mirror-flip-tag">💡 Senso Reale · 真实含义</div>
+              <p>{quest.realMeaningLabelIt || 'Usa il contesto per capirlo!'}</p>
+              <span className="mirror-flip-cta">↻ 点我翻回字面画面</span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="duo-clue-toggle-area">
+          <button
+            type="button"
+            className={`clue-hunt-btn ${highlightCue ? 'clue-hunt-btn--active' : ''}`}
+            onClick={() => {
+              audioEngine.playHint();
+              setHighlightCue((h) => !h);
+            }}
+          >
+            🔍 {highlightCue ? '已点亮线索' : 'Illumina indizio · 点亮线索'}
+          </button>
+          {highlightCue && (
+            <div className="quest-inline-gloss" role="status">
+              <span>💡 {quest.hint.clueIt}</span>
             </div>
           )}
-
-          <div className="instruction-strip">
-            <span>
-              🔎{' '}
-              <GlossaryText
-                text={quest.questionIt}
-                glossary={quest.termGlossary}
-                onSelectTerm={handleSelectTerm}
-              />
-            </span>
-            <button type="button" className="btn btn--tts btn--sm" onClick={() => speak(quest.questionIt)}>
-              🔊
-            </button>
-          </div>
-
-          <div className="choice-grid">
-            {quest.options.map((opt) => {
-              const isSelected = selectedChoiceId === opt.id;
-              const cls =
-                isSelected && opt.isCorrect
-                  ? 'choice-card choice-card--correct'
-                  : isSelected && !opt.isCorrect
-                  ? 'choice-card choice-card--nudge'
-                  : 'choice-card';
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={cls}
-                  onClick={() => handleChoice(opt.id)}
-                >
-                  <span>{opt.textIt}</span>
-                  {isSelected && opt.isCorrect ? <span>✨</span> : null}
-                </button>
-              );
-            })}
-          </div>
-        </>
-      )}
-
-      {nudgeMessage && !solved && (
-        <div className="gentle-nudge" role="status">
-          <span>💛</span>
-          <span>{nudgeMessage}</span>
         </div>
       )}
-    </section>
+    </div>
+  );
+
+  const rightPane = (
+    <div className="quest-choice-pane">
+      <div className="quest-choice-pane__top">
+        <span className="duo-subject-pill" style={{ background: meta.pillBg }}>
+          {meta.icon} {meta.labelIt}
+        </span>
+      </div>
+      <div className="quest-question-row">
+        <h2 className="quest-question-heading">
+          <GlossaryText
+            text={quest.questionIt}
+            glossary={quest.termGlossary}
+            onSelectTerm={handleSelectTerm}
+          />
+        </h2>
+        <button
+          type="button"
+          className="quest-mini-audio quest-mini-audio--lg"
+          onClick={() => speak(quest.questionIt)}
+          aria-label="Ascolta domanda"
+        >
+          🔊
+        </button>
+      </div>
+      <div className="duo-tile-list">
+        {quest.options.map((opt, idx) => {
+          const isPicked = selectedChoiceId === opt.id;
+          const stateCls =
+            isPicked && checkState === 'correct'
+              ? 'duo-tile--correct'
+              : isPicked && checkState === 'nudge'
+              ? 'duo-tile--nudge'
+              : isPicked
+              ? 'duo-tile--selected'
+              : '';
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              className={`duo-tile duo-tile--choice ${stateCls}`}
+              onClick={() => {
+                if (checkState === 'correct') return;
+                if (checkState === 'nudge') {
+                  setCheckState('none');
+                  setNudgeMessage('');
+                }
+                markFirstAction();
+                audioEngine.playTap();
+                setSelectedChoiceId(opt.id);
+              }}
+            >
+              <span className="duo-tile__letter">{CHOICE_LETTERS[idx] ?? idx + 1}</span>
+              <span className="duo-tile__text">{opt.textIt}</span>
+              <span className="duo-tile__status" aria-hidden="true">
+                {isPicked && checkState === 'correct'
+                  ? '✓'
+                  : isPicked && checkState === 'nudge'
+                  ? '↻'
+                  : isPicked
+                  ? '●'
+                  : ''}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  return (
+    <QuestStageShell
+      sceneId={quest.sceneId}
+      schoolSubject={quest.schoolSubject}
+      module="fumetti"
+      titleIt={quest.titleIt}
+      titleZh={quest.titleZh}
+      unitTagZh={quest.unitTagZh}
+      stageLabel={stageLabel}
+      level={quest.level}
+      progressPct={progressPct}
+      sessionCombo={sessionCombo}
+      layout="split"
+      bgmPlaying={bgmPlaying}
+      onToggleBgm={onToggleBgm}
+      onBack={onBack}
+      onSpeak={() =>
+        speak(`${quest.storySetupIt} ${quest.dialogueOrPhraseIt} ${quest.questionIt}`)
+      }
+      hint={quest.hint}
+      usedHint={usedHint}
+      onHintToggle={(open) => {
+        if (open) {
+          setUsedHint(true);
+          setHighlightCue(true);
+        }
+      }}
+      mappaLampo={quest.mappaLampo}
+      glossary={quest.termGlossary}
+      onSelectTerm={handleSelectTerm}
+      activeGlossary={activeGlossary}
+      onCloseGlossary={() => setActiveGlossary(null)}
+      onOpenRule={onOpenRule}
+      onOpenOwlGuide={onOpenOwlGuide}
+      dockMode={dockMode}
+      dockMessageIt={dockMessageIt}
+      dockPrimaryLabel={dockPrimaryLabel}
+      dockPrimaryDisabled={dockPrimaryDisabled}
+      onDockPrimary={onDockPrimary}
+      leftPane={leftPane}
+      rightPane={rightPane}
+    />
   );
 };

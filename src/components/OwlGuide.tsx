@@ -6,6 +6,9 @@ import type { Quest } from '../types/curriculum';
 interface OwlGuideProps {
   quest?: Quest;
   variant?: 'world3d' | 'paper';
+  hideFab?: boolean;
+  externalOpen?: boolean;
+  onExternalClose?: () => void;
   onOwlOpen?: () => void;
 }
 
@@ -168,19 +171,33 @@ function getStepGuide(quest?: Quest): StepGuide {
 export const OwlGuide: React.FC<OwlGuideProps> = ({
   quest,
   variant = 'paper',
+  hideFab = false,
+  externalOpen,
+  onExternalClose,
   onOwlOpen,
 }) => {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = externalOpen !== undefined;
+  const open = isControlled ? externalOpen : internalOpen;
   const guide = getStepGuide(quest);
+
+  const closeGuide = () => {
+    if (isControlled) {
+      onExternalClose?.();
+    } else {
+      setInternalOpen(false);
+    }
+  };
 
   const handleToggle = () => {
     if (!open) {
       audioEngine.playHint();
       onOwlOpen?.();
+      if (!isControlled) setInternalOpen(true);
     } else {
       audioEngine.playTap();
+      closeGuide();
     }
-    setOpen((prev) => !prev);
   };
 
   const speakGuideIt = () => {
@@ -201,7 +218,7 @@ export const OwlGuide: React.FC<OwlGuideProps> = ({
 
   return (
     <>
-      {variant === 'world3d' ? (
+      {!hideFab && (variant === 'world3d' ? (
         <button
           type="button"
           className="owl-fab--world3d no-print"
@@ -261,7 +278,7 @@ export const OwlGuide: React.FC<OwlGuideProps> = ({
             <span>博士提示</span>
           </span>
         </button>
-      )}
+      ))}
 
       {open && (
         <div
@@ -270,7 +287,7 @@ export const OwlGuide: React.FC<OwlGuideProps> = ({
           aria-modal="true"
           aria-label="Gufo Saggio · 智慧小猫头鹰提示"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
+            if (e.target === e.currentTarget) closeGuide();
           }}
         >
           <div className="modal-panel owl-modal">
@@ -348,7 +365,7 @@ export const OwlGuide: React.FC<OwlGuideProps> = ({
                 className="btn btn--primary btn--sm"
                 onClick={() => {
                   audioEngine.playTap();
-                  setOpen(false);
+                  closeGuide();
                 }}
               >
                 Grazie Gufo, ci provo! →

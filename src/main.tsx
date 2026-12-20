@@ -4,6 +4,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/modules.css';
 import './styles/world3d.css';
+import './styles/quest-wonder.css';
 import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(

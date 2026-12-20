@@ -617,6 +617,21 @@ class AudioEngine {
     this.playSfxTone(587.33, 0.2, 'sine', 0.24, 0.08);
     this.playSfxTone(880.0, 0.4, 'sine', 0.26, 0.16);
   }
+
+  // Soft paper flip pop for 3D mirror & knowledge flip-cards
+  public playFlipCard(): void {
+    this.playSfxTone(480.0, 0.09, 'triangle', 0.2, 0);
+    this.playSfxTone(620.0, 0.12, 'sine', 0.18, 0.04);
+  }
+
+  // Ascending F-major pentatonic chime with warm fifth harmonic for streaks/matches
+  public playComboChime(step: number): void {
+    const scale = [349.23, 392.0, 440.0, 523.25, 587.33, 698.46];
+    const idx = Math.min(Math.max(0, Math.floor(step) - 1), scale.length - 1);
+    const root = scale[idx];
+    this.playSfxTone(root, 0.2, 'triangle', 0.24, 0);
+    this.playSfxTone(root * 1.498, 0.28, 'sine', 0.2, 0.06);
+  }
 }
 
 export const audioEngine = new AudioEngine();
