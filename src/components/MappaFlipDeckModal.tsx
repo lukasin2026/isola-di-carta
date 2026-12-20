@@ -120,7 +120,7 @@ export const MappaFlipDeckModal: React.FC<MappaFlipDeckModalProps> = ({
           </div>
         </div>
 
-        <div className="mappa-flip-grid">
+        <div className={`mappa-flip-grid ${total === 3 ? 'mappa-flip-grid--three' : ''}`}>
           {mappa.nodes.map((node, idx) => {
             const isFlipped = flippedIndices.includes(idx);
             return (

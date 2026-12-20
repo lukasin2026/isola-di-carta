@@ -27,10 +27,9 @@
 .quest-shell__backdrop {
   position: absolute;
   inset: -24px;
-  background-image: var(--quest-bg-img);
   background-size: cover;
   background-position: center;
-  filter: blur(5px) saturate(1.12);
+  filter: blur(3px) saturate(1.1);
   transform: scale(1.04);
   z-index: 0;
   pointer-events: none;
@@ -376,8 +375,8 @@
 }
 
 .quest-emblem--floating {
-  height: 118px;
-  margin: -50px auto 4px;
+  height: 126px;
+  margin: -56px auto 2px;
 }
 
 .quest-emblem--compact {
@@ -397,8 +396,7 @@
   width: auto;
   height: auto;
   object-fit: contain;
-  mix-blend-mode: multiply;
-  filter: drop-shadow(0 8px 14px rgba(18, 62, 102, 0.16));
+  filter: drop-shadow(0 8px 14px rgba(18, 62, 102, 0.18));
 }
 
 /* Left Story / Scenario Card */
@@ -610,6 +608,8 @@
 
 .duo-subject-pill {
   display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
   align-items: center;
   gap: 6px;
   padding: 5px 14px;
@@ -1161,8 +1161,9 @@
 
 .duo-match-tile__burst {
   position: absolute;
-  top: -12px;
-  right: 12px;
+  top: -15px;
+  right: 14px;
+  z-index: 2;
   padding: 2px 9px;
   border-radius: 999px;
   background: linear-gradient(180deg, #ffe566 0%, #f59e0b 100%);
@@ -1311,6 +1312,14 @@
   box-shadow: 0 2px 0 rgba(15, 23, 42, 0.12);
 }
 
+.duo-bucket .gloss-word,
+.duo-match-tile--selected .gloss-word,
+.duo-match-tile--matched .gloss-word {
+  color: #fffde7;
+  border-bottom-color: rgba(255, 253, 231, 0.9);
+  background: rgba(255, 255, 255, 0.14);
+}
+
 /* ===== Connected 3D Sequence Track (Narrative Order & Comic Sequence) ===== */
 .duo-track {
   display: flex;
@@ -1414,10 +1423,18 @@
 
 .duo-track-arrow {
   align-self: center;
-  font-size: 1.2rem;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  color: #0284c7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.95rem;
   font-weight: 900;
-  color: #ffffff;
-  text-shadow: 0 2px 4px rgba(14, 48, 82, 0.35);
+  box-shadow: 0 2px 6px rgba(14, 48, 82, 0.16);
 }
 
 .duo-tray-grid {
@@ -1829,7 +1846,7 @@
   width: 68px;
   height: 68px;
   object-fit: contain;
-  mix-blend-mode: multiply;
+  filter: drop-shadow(0 6px 10px rgba(18, 62, 102, 0.16));
 }
 
 .mappa-flip-head__badges {
@@ -1882,8 +1899,14 @@
 
 .mappa-flip-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
   gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .mappa-flip-grid--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .mappa-flip-card {
@@ -2158,7 +2181,7 @@
   }
 
   .quest-dock__inner {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 10px;
   }
 
@@ -2169,18 +2192,33 @@
   }
 
   .quest-dock__speech {
-    flex: 1 1 180px;
+    flex: 1 1 auto;
+    min-width: 0;
     padding: 7px 12px;
   }
 
   .quest-dock__actions {
-    width: 100%;
+    width: auto;
     justify-content: flex-end;
   }
 
   .duo-btn {
-    flex: 1;
-    min-width: 120px;
+    min-width: 132px;
+  }
+
+  @media (max-width: 560px) {
+    .quest-dock__inner {
+      flex-wrap: wrap;
+    }
+
+    .quest-dock__actions {
+      width: 100%;
+    }
+
+    .duo-btn {
+      flex: 1;
+      min-width: 120px;
+    }
   }
 }
 

@@ -137,11 +137,12 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
   const showCombo = sessionCombo >= 2;
 
   return (
-    <div
-      className="quest-shell"
-      style={{ '--quest-bg-img': `url('${backdropUrl}')` } as React.CSSProperties}
-    >
-      <div className="quest-shell__backdrop" aria-hidden="true" />
+    <div className="quest-shell">
+      <div
+        className="quest-shell__backdrop"
+        style={{ backgroundImage: `url('${backdropUrl}')` }}
+        aria-hidden="true"
+      />
       <div className="quest-shell__scrim" aria-hidden="true" />
 
       {/* Top HUD */}
@@ -156,7 +157,10 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
               onBack?.();
             }}
           >
-            ←
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+              <path d="M9 12h10" />
+            </svg>
           </button>
           <div className="quest-hud__stage-meta">
             <span className="quest-hud__stage-num">{stageLabel ?? level}</span>
@@ -366,18 +370,18 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
               </button>
             )}
             {dockRightSlot}
-            {!dockRightSlot && onDockPrimary && (
+            {!dockRightSlot && (
               <button
                 type="button"
                 className={`duo-btn ${
                   dockMode === 'nudge'
                     ? 'duo-btn--amber'
-                    : dockMode === 'idle' && dockPrimaryDisabled
+                    : dockPrimaryDisabled
                     ? 'duo-btn--disabled'
                     : 'duo-btn--green'
                 }`}
                 disabled={dockPrimaryDisabled}
-                onClick={onDockPrimary}
+                onClick={dockPrimaryDisabled ? undefined : onDockPrimary}
               >
                 {dockPrimaryLabel}
               </button>
