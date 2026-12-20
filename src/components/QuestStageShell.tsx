@@ -138,12 +138,13 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
 
   return (
     <div className="quest-shell">
-      <div
-        className="quest-shell__backdrop"
-        style={{ backgroundImage: `url('${backdropUrl}')` }}
-        aria-hidden="true"
-      />
-      <div className="quest-shell__scrim" aria-hidden="true" />
+      <div className="quest-shell__bg-layer" aria-hidden="true">
+        <div
+          className="quest-shell__backdrop"
+          style={{ backgroundImage: `url('${backdropUrl}')` }}
+        />
+        <div className="quest-shell__scrim" />
+      </div>
 
       {/* Top HUD */}
       <header className="quest-hud no-print">
