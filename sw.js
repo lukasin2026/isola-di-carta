@@ -1,4 +1,5 @@
-const CACHE_NAME = 'isola-di-carta-v23';
+const CACHE_NAME = 'isola-di-carta-v24';
+const PRESERVED_CACHES = new Set([CACHE_NAME, 'isola-audio-pack-v1']);
 const APP_SHELL = [
   './',
   './index.html',
@@ -35,7 +36,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => !PRESERVED_CACHES.has(k)).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
