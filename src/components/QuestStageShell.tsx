@@ -8,6 +8,7 @@ import type {
   TermGlossaryEntry,
 } from '../types/curriculum';
 import { audioEngine } from '../services/audioEngine';
+import { ttsService } from '../services/ttsService';
 import { DizionarioModal } from './DizionarioModal';
 import { GlossaryPopover } from './GlossaryText';
 import type { GlossaryMatchEntry } from './GlossaryText';
@@ -31,6 +32,8 @@ export interface QuestStageShellProps {
   layout?: 'split' | 'wide';
   bgmPlaying?: boolean;
   onToggleBgm?: () => void;
+  ttsRate?: 0.78 | 0.88;
+  onToggleTtsRate?: () => void;
   onBack?: () => void;
   onSpeak?: () => void;
   onSpeakText?: (text: string) => void;
@@ -86,6 +89,8 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
   layout = 'split',
   bgmPlaying = false,
   onToggleBgm,
+  ttsRate = 0.88,
+  onToggleTtsRate,
   onBack,
   onSpeak,
   onSpeakText,
@@ -255,6 +260,21 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
               <span>🔊</span>
             </button>
           )}
+          {onToggleTtsRate && (
+            <button
+              type="button"
+              className={`quest-tool-pill quest-tool-pill--speed ${ttsRate === 0.78 ? 'quest-tool-pill--active' : ''}`}
+              onClick={() => {
+                audioEngine.playTap();
+                onToggleTtsRate();
+              }}
+              aria-label={ttsRate === 0.78 ? '当前慢速，点击切回正常语速' : '点击切换慢速女老师朗读'}
+              title={ttsRate === 0.78 ? '慢速女老师 (0.85x) · 点此切回 1x' : '正常语速 (1.0x) · 点此切换慢速'}
+            >
+              <span>{ttsRate === 0.78 ? '🐢' : '🗣️'}</span>
+              <span className="quest-tool-pill__txt">{ttsRate === 0.78 ? '慢速' : '1x'}</span>
+            </button>
+          )}
           {onOpenRule && (
             <button
               type="button"
@@ -293,14 +313,26 @@ export const QuestStageShell: React.FC<QuestStageShellProps> = ({
           >
             <div className="quest-hint-popover__head">
               <strong>🐼 中文小提示</strong>
-              <button
-                type="button"
-                className="quest-mini-close"
-                aria-label="收起提示"
-                onClick={() => setHintOpen(false)}
-              >
-                ✕
-              </button>
+              <div className="quest-hint-popover__actions">
+                <button
+                  type="button"
+                  className="btn btn--scaffold btn--sm"
+                  onClick={() => {
+                    audioEngine.unlock();
+                    ttsService.speakChinese(hint.zhSummary, undefined, 'gentle');
+                  }}
+                >
+                  🔊 听女老师讲解
+                </button>
+                <button
+                  type="button"
+                  className="quest-mini-close"
+                  aria-label="收起提示"
+                  onClick={() => setHintOpen(false)}
+                >
+                  ✕
+                </button>
+              </div>
             </div>
             <p className="quest-hint-popover__text">{hint.zhSummary}</p>
             {hint.keyWords.length > 0 && (

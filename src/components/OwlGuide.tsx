@@ -201,19 +201,18 @@ export const OwlGuide: React.FC<OwlGuideProps> = ({
   };
 
   const speakGuideIt = () => {
+    audioEngine.unlock();
     const parts = [
       ...guide.howIt,
       quest?.hint.clueIt ? `Piccolo indizio: ${quest.hint.clueIt}` : '',
     ].filter(Boolean);
-    ttsService.speakItalian(parts.join(' '), undefined, 'gentle');
+    ttsService.speakItalianSequence(parts, undefined, 'gentle');
   };
 
   const speakGuideZh = () => {
-    const parts = [
-      ...guide.howZh,
-      quest?.hint.zhSummary ? `小提示：${quest.hint.zhSummary}` : '',
-    ].filter(Boolean);
-    ttsService.speakChinese(parts.join(' '), undefined, 'gentle');
+    audioEngine.unlock();
+    const parts = [...guide.howZh, quest?.hint.zhSummary ?? ''].filter(Boolean);
+    ttsService.speakChineseSequence(parts, undefined, 'gentle');
   };
 
   return (

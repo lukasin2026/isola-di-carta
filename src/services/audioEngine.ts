@@ -163,6 +163,8 @@ class AudioEngine {
 
   private currentVoiceSource: AudioBufferSourceNode | null = null;
   private currentVoiceOnEnd: (() => void) | null = null;
+  private voiceAudioEl: HTMLAudioElement | null = null;
+  private currentVoiceObjectUrl: string | null = null;
 
   private readonly eighthSec = 60 / 94 / 2; // ~0.319s at 94 BPM
 
@@ -232,6 +234,12 @@ class AudioEngine {
 
   public unlock(): void {
     this.ensureContext();
+    if (typeof window !== 'undefined' && !this.voiceAudioEl && typeof Audio !== 'undefined') {
+      const el = new Audio();
+      el.preload = 'auto';
+      (el as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
+      this.voiceAudioEl = el;
+    }
   }
 
   private computeTargetBgmGain(): number {
@@ -536,20 +544,121 @@ class AudioEngine {
     }
   }
 
+  // Play pre-generated MP3 via HTMLAudioElement with preservesPitch=true (lossless 0.85x/1.0x!)
+  public async playVoiceMedia(
+    blob: Blob,
+    playbackRate = 1.0,
+    onEnd?: () => void
+  ): Promise<void> {
+    this.stopVoiceBuffer();
+    this.setSpeechDucking(true);
+
+    if (typeof window === 'undefined' || typeof Audio === 'undefined') {
+      await this.playVoiceBuffer(await blob.arrayBuffer(), playbackRate, onEnd);
+      return;
+    }
+
+    const audio = this.voiceAudioEl ?? new Audio();
+    audio.preload = 'auto';
+    (audio as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
+    this.voiceAudioEl = audio;
+
+    const applyPitchSafeRate = () => {
+      audio.preservesPitch = true;
+      (audio as HTMLAudioElement & { webkitPreservesPitch?: boolean }).webkitPreservesPitch = true;
+      audio.playbackRate = playbackRate;
+    };
+
+    const objectUrl = URL.createObjectURL(blob);
+    this.currentVoiceObjectUrl = objectUrl;
+    this.currentVoiceOnEnd = onEnd ?? null;
+
+    let finished = false;
+    const cleanup = (notifyEnd: boolean) => {
+      if (finished) return;
+      finished = true;
+      audio.onended = null;
+      audio.onerror = null;
+      audio.onloadedmetadata = null;
+      if (this.currentVoiceObjectUrl === objectUrl) {
+        this.currentVoiceObjectUrl = null;
+        try {
+          URL.revokeObjectURL(objectUrl);
+        } catch {
+          // ignore
+        }
+      }
+      const cb = this.currentVoiceOnEnd;
+      this.currentVoiceOnEnd = null;
+      this.setSpeechDucking(false);
+      if (notifyEnd) cb?.();
+    };
+
+    audio.onloadedmetadata = applyPitchSafeRate;
+    audio.onended = () => cleanup(true);
+    audio.onerror = () => cleanup(true);
+
+    audio.src = objectUrl;
+    applyPitchSafeRate();
+
+    try {
+      await audio.play();
+      // Re-apply once playback starts (iPad Safari can reset playbackRate on src swap)
+      applyPitchSafeRate();
+    } catch {
+      cleanup(false);
+      await this.playVoiceBuffer(await blob.arrayBuffer(), playbackRate, onEnd);
+    }
+  }
+
+  public getActiveVoiceAudioState(): { playbackRate: number; preservesPitch: boolean } | null {
+    const audio = this.voiceAudioEl;
+    if (!audio || !audio.src) return null;
+    const webkitPreserves = (audio as HTMLAudioElement & { webkitPreservesPitch?: boolean })
+      .webkitPreservesPitch;
+    return {
+      playbackRate: audio.playbackRate,
+      preservesPitch: Boolean(audio.preservesPitch || webkitPreserves),
+    };
+  }
+
   public stopVoiceBuffer(): void {
+    const hadMedia = Boolean(this.voiceAudioEl || this.currentVoiceObjectUrl);
+    if (this.voiceAudioEl) {
+      const el = this.voiceAudioEl;
+      el.onended = null;
+      el.onerror = null;
+      el.onloadedmetadata = null;
+      try {
+        el.pause();
+        el.removeAttribute('src');
+        el.load();
+      } catch {
+        // ignore
+      }
+    }
+    if (this.currentVoiceObjectUrl) {
+      try {
+        URL.revokeObjectURL(this.currentVoiceObjectUrl);
+      } catch {
+        // ignore
+      }
+      this.currentVoiceObjectUrl = null;
+    }
+
     if (this.currentVoiceSource) {
       const src = this.currentVoiceSource;
-      const cb = this.currentVoiceOnEnd;
       this.currentVoiceSource = null;
-      this.currentVoiceOnEnd = null;
       try {
         src.onended = null;
         src.stop();
       } catch {
         // ignore if already stopped
       }
+    }
+    this.currentVoiceOnEnd = null;
+    if (hadMedia || this.isSpeechDucked) {
       this.setSpeechDucking(false);
-      cb?.();
     }
   }
 

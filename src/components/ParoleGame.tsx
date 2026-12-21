@@ -18,6 +18,8 @@ interface ParoleGameProps {
   sessionCombo?: number;
   bgmPlaying?: boolean;
   onToggleBgm?: () => void;
+  ttsRate?: 0.78 | 0.88;
+  onToggleTtsRate?: () => void;
   onBack?: () => void;
   onComplete: (attempt: AttemptRecord) => void;
   onOpenRule: () => void;
@@ -38,6 +40,8 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
   sessionCombo = 0,
   bgmPlaying = false,
   onToggleBgm,
+  ttsRate,
+  onToggleTtsRate,
   onBack,
   onComplete,
   onOpenRule,
@@ -83,6 +87,7 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
   };
 
   const speak = (text: string) => {
+    audioEngine.unlock();
     setTtsReplays((n) => n + 1);
     ttsService.speakItalian(text);
   };
@@ -154,6 +159,8 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
         layout="wide"
         bgmPlaying={bgmPlaying}
         onToggleBgm={onToggleBgm}
+        ttsRate={ttsRate}
+        onToggleTtsRate={onToggleTtsRate}
         onBack={onBack}
         onSpeak={() => speak(quest.instructionIt)}
         hint={quest.hint}
@@ -275,13 +282,14 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
     };
 
     const speakFullSequence = () => {
+      audioEngine.unlock();
+      setTtsReplays((n) => n + 1);
       const ids = checkState === 'correct' ? quest.correctOrder : slots.filter((x): x is string => Boolean(x));
-      const fullStory = (ids.length > 0 ? ids : quest.steps.map((s) => s.id))
+      const segments = (ids.length > 0 ? ids : quest.steps.map((s) => s.id))
         .map((id) => stepById(id))
         .filter((s): s is NarrativeStep => Boolean(s))
-        .map((s) => `${s.connectorIt}, ${s.textIt}`)
-        .join(' ');
-      speak(fullStory);
+        .map((s) => `${s.connectorIt}, ${s.textIt}`);
+      ttsService.speakItalianSequence(segments, undefined, 'warm');
     };
 
     let dockMode: DockMode = 'idle';
@@ -342,6 +350,8 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
         layout="wide"
         bgmPlaying={bgmPlaying}
         onToggleBgm={onToggleBgm}
+        ttsRate={ttsRate}
+        onToggleTtsRate={onToggleTtsRate}
         onBack={onBack}
         onSpeak={() => speak(quest.instructionIt)}
         hint={quest.hint}
@@ -654,6 +664,8 @@ export const ParoleGame: React.FC<ParoleGameProps> = ({
       layout="split"
       bgmPlaying={bgmPlaying}
       onToggleBgm={onToggleBgm}
+      ttsRate={ttsRate}
+      onToggleTtsRate={onToggleTtsRate}
       onBack={onBack}
       onSpeak={() => speak(`${quest.promptIt} ${quest.sentenceFrameIt.replace('________', '')}`)}
       hint={quest.hint}

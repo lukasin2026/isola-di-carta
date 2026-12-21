@@ -268,6 +268,12 @@
   background: linear-gradient(180deg, #fffbe6 0%, #ffeeb0 100%);
 }
 
+.quest-tool-pill--speed {
+  background: linear-gradient(180deg, #ecfeff 0%, #cffafe 100%);
+  color: #0e7490;
+  box-shadow: 0 4px 0 #06b6d4, 0 8px 14px rgba(14, 116, 144, 0.16);
+}
+
 .quest-tool-pill--active {
   background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
   box-shadow: 0 4px 0 #c68a00;
@@ -309,9 +315,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   font-family: var(--font-display);
   color: #1d4e7a;
   font-size: 1rem;
+}
+
+.quest-hint-popover__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .quest-hint-popover__text {
@@ -2532,6 +2545,24 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+}
+
+.diz-card__audio-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.quest-mini-audio--zh {
+  width: auto;
+  min-width: 48px;
+  padding: 0 9px;
+  font-size: 0.78rem;
+  background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+  color: #9a3412;
+  border-color: #ffffff;
+  box-shadow: 0 3px 0 #fb923c;
 }
 
 .diz-card__word-group {

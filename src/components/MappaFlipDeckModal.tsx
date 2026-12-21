@@ -57,12 +57,13 @@ export const MappaFlipDeckModal: React.FC<MappaFlipDeckModalProps> = ({
   };
 
   const speakAll = () => {
-    const joined = [
+    audioEngine.unlock();
+    const parts = [
       mappa.titleIt,
-      ...mappa.nodes.map((n) => `${n.labelIt}: ${n.detailIt}`),
+      ...mappa.nodes.map((n) => `${n.labelIt}. ${n.detailIt}`),
       mappa.takeawayIt,
-    ].join('. ');
-    speakText(joined);
+    ].filter(Boolean);
+    ttsService.speakItalianSequence(parts, undefined, 'gentle');
   };
 
   return (

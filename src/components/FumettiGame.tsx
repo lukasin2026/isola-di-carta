@@ -17,6 +17,8 @@ interface FumettiGameProps {
   sessionCombo?: number;
   bgmPlaying?: boolean;
   onToggleBgm?: () => void;
+  ttsRate?: 0.78 | 0.88;
+  onToggleTtsRate?: () => void;
   onBack?: () => void;
   onComplete: (attempt: AttemptRecord) => void;
   onOpenRule: () => void;
@@ -37,6 +39,8 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
   sessionCombo = 0,
   bgmPlaying = false,
   onToggleBgm,
+  ttsRate,
+  onToggleTtsRate,
   onBack,
   onComplete,
   onOpenRule,
@@ -79,6 +83,7 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
   };
 
   const speak = (text: string) => {
+    audioEngine.unlock();
     setTtsReplays((n) => n + 1);
     ttsService.speakItalian(text);
   };
@@ -211,6 +216,8 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
         layout="wide"
         bgmPlaying={bgmPlaying}
         onToggleBgm={onToggleBgm}
+        ttsRate={ttsRate}
+        onToggleTtsRate={onToggleTtsRate}
         onBack={onBack}
         onSpeak={() => speak(quest.instructionIt)}
         hint={quest.hint}
@@ -567,10 +574,18 @@ export const FumettiGame: React.FC<FumettiGameProps> = ({
       layout="split"
       bgmPlaying={bgmPlaying}
       onToggleBgm={onToggleBgm}
+      ttsRate={ttsRate}
+      onToggleTtsRate={onToggleTtsRate}
       onBack={onBack}
-      onSpeak={() =>
-        speak(`${quest.storySetupIt} ${quest.dialogueOrPhraseIt} ${quest.questionIt}`)
-      }
+      onSpeak={() => {
+        audioEngine.unlock();
+        setTtsReplays((n) => n + 1);
+        ttsService.speakItalianSequence(
+          [quest.storySetupIt, quest.dialogueOrPhraseIt, quest.questionIt].filter(Boolean),
+          undefined,
+          'warm'
+        );
+      }}
       hint={quest.hint}
       usedHint={usedHint}
       onHintToggle={(open) => {

@@ -1,6 +1,9 @@
 import React from 'react';
 import type { TermGlossaryEntry } from '../types/curriculum';
+import { audioEngine } from '../services/audioEngine';
 import { ttsService } from '../services/ttsService';
+
+const CJK_RE = /[\u4e00-\u9fff]/;
 
 export type GlossaryMatchEntry = TermGlossaryEntry & { forms?: string[] };
 
@@ -116,12 +119,27 @@ export const GlossaryPopover: React.FC<GlossaryPopoverProps> = ({
   onClose,
 }) => {
   const speakTerm = () => {
-    const spoken = `${entry.it}. ${entry.simpleIt}`;
-    if (onSpeak) {
-      onSpeak(spoken);
-    } else {
-      ttsService.speakItalian(spoken);
+    audioEngine.unlock();
+    const hasCleanSimple = Boolean(entry.simpleIt) && !CJK_RE.test(entry.simpleIt);
+    if (hasCleanSimple && ttsService.hasAudioClip('it', entry.simpleIt)) {
+      ttsService.speakItalianSequence([entry.it, entry.simpleIt], undefined, 'gentle');
+      return;
     }
+    if (ttsService.hasAudioClip('it', entry.it)) {
+      ttsService.speakItalian(entry.it, undefined, 'gentle');
+      return;
+    }
+    const fallbackText = hasCleanSimple ? `${entry.it}. ${entry.simpleIt}` : entry.it;
+    if (onSpeak) {
+      onSpeak(fallbackText);
+    } else {
+      ttsService.speakItalian(fallbackText, undefined, 'gentle');
+    }
+  };
+
+  const speakZh = () => {
+    audioEngine.unlock();
+    ttsService.speakChinese(entry.zh, undefined, 'gentle');
   };
 
   return (
@@ -135,6 +153,9 @@ export const GlossaryPopover: React.FC<GlossaryPopoverProps> = ({
         <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn--tts btn--sm" onClick={speakTerm}>
             🔊 Ascolta
+          </button>
+          <button type="button" className="btn btn--scaffold btn--sm" onClick={speakZh}>
+            🔊 中文
           </button>
           {onOpenDizionario && (
             <button

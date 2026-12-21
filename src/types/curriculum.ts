@@ -405,7 +405,7 @@ export interface UserProfile {
 }
 
 export type BgmVolumePreset = 'soft' | 'medium';
-export type VoiceEngineMode = 'browser' | 'openai_compatible';
+export type VoiceEngineMode = 'neural_pack' | 'browser' | 'openai_compatible';
 export type SpeakTone = 'warm' | 'cheerful' | 'gentle' | 'story';
 
 export interface ParentSettings {

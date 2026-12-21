@@ -15,7 +15,7 @@ import { audioEngine } from '../services/audioEngine';
 import { driveSyncService } from '../services/driveSyncService';
 import { storageService } from '../services/storageService';
 import { ttsService } from '../services/ttsService';
-import type { VoiceOptionInfo } from '../services/ttsService';
+import type { AudioPackMeta, VoiceOptionInfo } from '../services/ttsService';
 import type {
   AttemptRecord,
   BgmVolumePreset,
@@ -159,6 +159,8 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const [activeItVoice, setActiveItVoice] = useState<VoiceOptionInfo | null>(null);
   const [activeZhVoice, setActiveZhVoice] = useState<VoiceOptionInfo | null>(null);
   const [cachedAudioCount, setCachedAudioCount] = useState(0);
+  const [packCacheCount, setPackCacheCount] = useState(0);
+  const [packMeta, setPackMeta] = useState<AudioPackMeta>(() => ttsService.getAudioPackMeta());
 
   const [aiApiUrlInput, setAiApiUrlInput] = useState(
     settings.aiTtsApiUrl ?? 'https://api.openai.com/v1/audio/speech'
@@ -177,6 +179,8 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     };
     syncVoiceInfo();
     void storageService.getCachedTtsCount().then(setCachedAudioCount);
+    void storageService.getAudioPackCacheCount().then(setPackCacheCount);
+    void ttsService.preloadManifest().then(() => setPackMeta(ttsService.getAudioPackMeta()));
 
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.addEventListener('voiceschanged', syncVoiceInfo);
@@ -896,14 +900,14 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   className={`level-pill ${settings.ttsRate === 0.78 ? 'level-pill--active' : ''}`}
                   onClick={() => void onSaveSettings({ ...settings, ttsRate: 0.78 })}
                 >
-                  0.78x 慢速清晰
+                  🐢 慢速女老师（0.85x 无损不变调）
                 </button>
                 <button
                   type="button"
                   className={`level-pill ${settings.ttsRate === 0.88 ? 'level-pill--active' : ''}`}
                   onClick={() => void onSaveSettings({ ...settings, ttsRate: 0.88 })}
                 >
-                  0.88x 自然从容（推荐）
+                  🗣️ 正常课堂语速（1.0x 推荐）
                 </button>
               </div>
             </div>
@@ -1015,14 +1019,15 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               <div className="level-pills">
                 {(
                   [
-                    ['browser', '系统高清音色 + 情感断句（免费离线）'],
-                    ['openai_compatible', 'AI 真人语气语音（类豆包自然度）'],
+                    ['neural_pack', '✨ 女老师真人神经语音包（免费加速 + 离线缓存，推荐）'],
+                    ['browser', '系统高清女声（免费纯离线）'],
+                    ['openai_compatible', 'AI 真人语气语音（自定义 Key）'],
                   ] as Array<[VoiceEngineMode, string]>
                 ).map(([mode, label]) => (
                   <button
                     key={mode}
                     type="button"
-                    className={`level-pill ${(settings.voiceEngine ?? 'browser') === mode ? 'level-pill--active' : ''}`}
+                    className={`level-pill ${(settings.voiceEngine ?? 'neural_pack') === mode ? 'level-pill--active' : ''}`}
                     onClick={() => void onSaveSettings({ ...settings, voiceEngine: mode })}
                   >
                     {label}
@@ -1030,6 +1035,71 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 ))}
               </div>
             </div>
+
+            {(settings.voiceEngine ?? 'neural_pack') === 'neural_pack' && (
+              <div
+                style={{
+                  background: 'linear-gradient(135deg, #ecfeff 0%, #f0fdf4 100%)',
+                  padding: '14px',
+                  borderRadius: '14px',
+                  border: '1.5px solid #99f6e4',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                }}
+              >
+                <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#0f766e' }}>
+                  👩‍🏫 女老师神经语音包已启用（Cloudflare 全球免费加速）
+                </div>
+                <div style={{ fontSize: '0.84rem', color: 'var(--ink)', lineHeight: 1.55 }}>
+                  <div>
+                    意语女老师：<strong>Sara (Kokoro-82M)</strong> · 中文女老师：<strong>晓晓 (Kokoro v1.1-zh)</strong>
+                  </div>
+                  <div style={{ color: 'var(--ink-soft)', marginTop: '2px' }}>
+                    云端语音包：
+                    <strong>
+                      {packMeta.ready
+                        ? `意语 ${packMeta.itCount} 条 · 中文 ${packMeta.zhCount} 条`
+                        : '连接中（离线自动切系统女声）'}
+                    </strong>
+                    {' · '}已离线缓存 <strong>{packCacheCount}</strong> 条
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn--tts btn--sm"
+                    onClick={() => {
+                      audioEngine.unlock();
+                      ttsService.testVoice('it');
+                    }}
+                  >
+                    🔊 试听意大利语女老师
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--scaffold btn--sm"
+                    onClick={() => {
+                      audioEngine.unlock();
+                      ttsService.testVoice('zh');
+                    }}
+                  >
+                    🔊 试听中文女老师
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--soft btn--sm"
+                    onClick={async () => {
+                      await storageService.clearAudioPackCache();
+                      setPackCacheCount(0);
+                      setStatusMsg('已清空女老师离线音频缓存');
+                    }}
+                  >
+                    🧹 清空音频缓存
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div style={{ background: 'var(--bg-paper)', padding: '12px', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ fontSize: '0.86rem', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
@@ -1125,7 +1195,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               </div>
             )}
 
-            {(settings.voiceEngine ?? 'browser') === 'openai_compatible' && (
+            {(settings.voiceEngine ?? 'neural_pack') === 'openai_compatible' && (
               <div style={{ background: 'var(--bg-paper)', padding: '14px', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '10px', border: '1px solid var(--border-paper)' }}>
                 <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--teal-dark)' }}>
                   ✨ AI 超拟人语音配置（仅保存在本台 iPad 本地）

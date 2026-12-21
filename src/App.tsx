@@ -215,8 +215,18 @@ export function App() {
       }
       if (cancelled) return;
 
+      const voiceMigratedV24 = await storageService.getVoiceEngineMigratedV24();
+      if (!voiceMigratedV24) {
+        if ((activeSettings.voiceEngine ?? 'browser') === 'browser') {
+          activeSettings = { ...activeSettings, voiceEngine: 'neural_pack' };
+          await storageService.saveSettings(activeSettings);
+        }
+        await storageService.setVoiceEngineMigratedV24(true);
+      }
+
       ttsService.init();
       ttsService.configure(activeSettings);
+      void ttsService.preloadManifest();
       audioEngine.setBgmVolume(activeSettings.bgmVolume ?? 'soft');
 
       const activePacks = packs.filter((pack) => !isRetiredCustomPack(pack));
@@ -731,6 +741,16 @@ export function App() {
     void storageService.saveSettings(updated);
   };
 
+  const toggleTtsRate = () => {
+    audioEngine.unlock();
+    audioEngine.playTap();
+    const nextRate: 0.78 | 0.88 = settings.ttsRate === 0.78 ? 0.88 : 0.78;
+    ttsService.setRate(nextRate);
+    const updated: ParentSettings = { ...settings, ttsRate: nextRate };
+    setSettings(updated);
+    void storageService.saveSettings(updated);
+  };
+
   const syncState: 'ok' | 'pending' | 'unconfigured' = !settings.appsScriptUrl
     ? 'unconfigured'
     : pendingSyncCount > 0
@@ -891,6 +911,8 @@ export function App() {
           sessionCombo,
           bgmPlaying,
           onToggleBgm: toggleBgm,
+          ttsRate: settings.ttsRate,
+          onToggleTtsRate: toggleTtsRate,
           onBack: () => returnToRoadmap(),
           onOpenRule: () => setShowRuleModal(true),
           onOpenOwlGuide: openQuestOwl,

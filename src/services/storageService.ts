@@ -29,7 +29,7 @@ export const DEFAULT_SETTINGS: ParentSettings = {
   dailyGoal: 3,
   bgmEnabled: true,
   bgmVolume: 'soft',
-  voiceEngine: 'browser',
+  voiceEngine: 'neural_pack',
   aiTtsApiUrl: 'https://api.openai.com/v1/audio/speech',
   aiTtsModel: 'gpt-4o-mini-tts',
   aiTtsVoice: 'coral',
@@ -259,6 +259,29 @@ export const storageService = {
   },
 
   clearTtsCache: () => clearStore('ttsCache'),
+
+  getVoiceEngineMigratedV24: () => getKv<boolean>('voiceEngineMigratedV24', false),
+  setVoiceEngineMigratedV24: (done: boolean) => setKv('voiceEngineMigratedV24', done),
+
+  async getAudioPackCacheCount(): Promise<number> {
+    try {
+      if (typeof window === 'undefined' || !('caches' in window)) return 0;
+      const cache = await window.caches.open('isola-audio-pack-v1');
+      const keys = await cache.keys();
+      return keys.length;
+    } catch {
+      return 0;
+    }
+  },
+
+  async clearAudioPackCache(): Promise<void> {
+    try {
+      if (typeof window === 'undefined' || !('caches' in window)) return;
+      await window.caches.delete('isola-audio-pack-v1');
+    } catch {
+      // ignore storage errors gracefully
+    }
+  },
 
   async clearDemoRecords(): Promise<void> {
     const attempts = await this.getAttempts();

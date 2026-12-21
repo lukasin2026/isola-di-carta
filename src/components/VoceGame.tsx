@@ -16,6 +16,8 @@ interface VoceGameProps {
   sessionCombo?: number;
   bgmPlaying?: boolean;
   onToggleBgm?: () => void;
+  ttsRate?: 0.78 | 0.88;
+  onToggleTtsRate?: () => void;
   onBack?: () => void;
   onComplete: (attempt: AttemptRecord, voiceClip?: VoiceClipRecord) => void;
   onOpenRule: () => void;
@@ -61,6 +63,8 @@ export const VoceGame: React.FC<VoceGameProps> = ({
   sessionCombo = 0,
   bgmPlaying = false,
   onToggleBgm,
+  ttsRate,
+  onToggleTtsRate,
   onBack,
   onComplete,
   onOpenRule,
@@ -110,6 +114,7 @@ export const VoceGame: React.FC<VoceGameProps> = ({
   };
 
   const speak = (text: string) => {
+    audioEngine.unlock();
     setTtsReplays((n) => n + 1);
     ttsService.speakItalian(text);
   };
@@ -418,6 +423,8 @@ export const VoceGame: React.FC<VoceGameProps> = ({
       layout="split"
       bgmPlaying={bgmPlaying}
       onToggleBgm={onToggleBgm}
+      ttsRate={ttsRate}
+      onToggleTtsRate={onToggleTtsRate}
       onBack={onBack}
       onSpeak={() => speak(quest.promptIt)}
       hint={quest.hint}

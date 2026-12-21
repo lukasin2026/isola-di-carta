@@ -17,6 +17,8 @@ interface FaroGameProps {
   sessionCombo?: number;
   bgmPlaying?: boolean;
   onToggleBgm?: () => void;
+  ttsRate?: 0.78 | 0.88;
+  onToggleTtsRate?: () => void;
   onBack?: () => void;
   onComplete: (attempt: AttemptRecord) => void;
   onOpenRule: () => void;
@@ -37,6 +39,8 @@ export const FaroGame: React.FC<FaroGameProps> = ({
   sessionCombo = 0,
   bgmPlaying = false,
   onToggleBgm,
+  ttsRate,
+  onToggleTtsRate,
   onBack,
   onComplete,
   onOpenRule,
@@ -84,6 +88,7 @@ export const FaroGame: React.FC<FaroGameProps> = ({
   };
 
   const speak = (text: string) => {
+    audioEngine.unlock();
     setTtsReplays((n) => n + 1);
     ttsService.speakItalian(text);
   };
@@ -484,6 +489,8 @@ export const FaroGame: React.FC<FaroGameProps> = ({
         layout="split"
         bgmPlaying={bgmPlaying}
         onToggleBgm={onToggleBgm}
+        ttsRate={ttsRate}
+        onToggleTtsRate={onToggleTtsRate}
         onBack={onBack}
         onSpeak={() => speak(quest.fullProblemIt)}
         hint={quest.hint}
@@ -785,8 +792,14 @@ export const FaroGame: React.FC<FaroGameProps> = ({
       layout="split"
       bgmPlaying={bgmPlaying}
       onToggleBgm={onToggleBgm}
+      ttsRate={ttsRate}
+      onToggleTtsRate={onToggleTtsRate}
       onBack={onBack}
-      onSpeak={() => speak(quest.storyCardsIt.join(' '))}
+      onSpeak={() => {
+        audioEngine.unlock();
+        setTtsReplays((n) => n + 1);
+        ttsService.speakItalianSequence(quest.storyCardsIt, undefined, 'story');
+      }}
       hint={quest.hint}
       usedHint={usedHint}
       onHintToggle={(open) => {

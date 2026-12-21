@@ -26,3 +26,7 @@ dist-ssr
 # Private Google Drive IDs, Sync Token & local guide (backed up privately on Google Drive)
 google-apps-script/Code.gs
 README_部署与使用指南.md
+
+# Local TTS models & pre-generated MP3 audio pack cache (hosted on Cloudflare Workers Static Assets)
+.audio-cache/
+

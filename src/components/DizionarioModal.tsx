@@ -25,6 +25,7 @@ const FILTER_OPTIONS: Array<{ id: SubjectFilter; label: string }> = [
 ];
 
 const PAGE_SIZE = 40;
+const CJK_RE = /[\u4e00-\u9fff]/;
 
 export const DizionarioModal: React.FC<DizionarioModalProps> = ({
   questEntries,
@@ -67,13 +68,29 @@ export const DizionarioModal: React.FC<DizionarioModalProps> = ({
   const remaining = Math.max(0, displayedEntries.length - visibleEntries.length);
 
   const speakEntry = (entry: DizionarioEntry) => {
+    audioEngine.unlock();
     audioEngine.playTap();
-    const spoken = `${entry.it}. ${entry.simpleIt}`;
-    if (onSpeak) {
-      onSpeak(spoken);
-    } else {
-      ttsService.speakItalian(spoken, undefined, 'gentle');
+    const hasCleanSimple = Boolean(entry.simpleIt) && !CJK_RE.test(entry.simpleIt);
+    if (hasCleanSimple && ttsService.hasAudioClip('it', entry.simpleIt)) {
+      ttsService.speakItalianSequence([entry.it, entry.simpleIt], undefined, 'gentle');
+      return;
     }
+    if (ttsService.hasAudioClip('it', entry.it)) {
+      ttsService.speakItalian(entry.it, undefined, 'gentle');
+      return;
+    }
+    const fallbackText = hasCleanSimple ? `${entry.it}. ${entry.simpleIt}` : entry.it;
+    if (onSpeak) {
+      onSpeak(fallbackText);
+    } else {
+      ttsService.speakItalian(fallbackText, undefined, 'gentle');
+    }
+  };
+
+  const speakEntryZh = (entry: DizionarioEntry) => {
+    audioEngine.unlock();
+    audioEngine.playTap();
+    ttsService.speakChinese(entry.zh, undefined, 'gentle');
   };
 
   return (
@@ -230,14 +247,25 @@ export const DizionarioModal: React.FC<DizionarioModalProps> = ({
                         )}
                         <span className="diz-card__zh">{entry.zh}</span>
                       </div>
-                      <button
-                        type="button"
-                        className="quest-mini-audio"
-                        aria-label={`朗读 ${entry.it}`}
-                        onClick={() => speakEntry(entry)}
-                      >
-                        🔊
-                      </button>
+                      <div className="diz-card__audio-btns">
+                        <button
+                          type="button"
+                          className="quest-mini-audio"
+                          aria-label={`朗读 ${entry.it}`}
+                          onClick={() => speakEntry(entry)}
+                        >
+                          🔊
+                        </button>
+                        <button
+                          type="button"
+                          className="quest-mini-audio quest-mini-audio--zh"
+                          aria-label={`中文朗读 ${entry.zh}`}
+                          title="中文女老师朗读"
+                          onClick={() => speakEntryZh(entry)}
+                        >
+                          🔊 中
+                        </button>
+                      </div>
                     </div>
                     <p className="diz-card__simple">
                       💬 {entry.simpleIt}

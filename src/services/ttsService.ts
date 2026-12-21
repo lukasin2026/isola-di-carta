@@ -1,19 +1,45 @@
-// Expressive Bilingual Voice Service (Italian + Chinese)
-// - Smart voice ranking prioritizing iPadOS Neural Premium / Enhanced / Siri voices
-// - Doubao-style clause splitting, natural breathing pauses & emotional pitch/rate contours
-// - Automatic BGM ducking during speech + iPad Safari end-event watchdog
-// - Optional OpenAI-compatible AI Neural TTS (e.g. gpt-4o-mini-tts / Doubao-compatible proxy)
-//   with permanent IndexedDB audio caching and graceful offline fallback.
+// Expressive Bilingual Female Teacher Voice Service (Italian + Chinese)
+// Priority order:
+// 1. Pre-generated neural MP3 pack (Kokoro-82M IT if_sara + v1.1-zh ZH zf_001) hosted on
+//    Cloudflare Workers Static Assets, cached offline in Cache API ('isola-audio-pack-v1')
+//    with lossless preservesPitch playbackRate switching (0.85x slow / 1.0x normal).
+// 2. Optional user-supplied OpenAI-compatible AI Neural TTS with IndexedDB caching.
+// 3. Clean browser/iPadOS female-voice fallback (no comma chopping, pitch = 1.0, male/novelty penalized).
 
 import type { ParentSettings, SpeakTone, VoiceEngineMode } from '../types/curriculum';
+import { cleanSpokenText, ttsClipKey } from '../utils/ttsHash';
 import { audioEngine } from './audioEngine';
 import { storageService } from './storageService';
+
+export const DEFAULT_AUDIO_PACK_BASE_URL =
+  'https://isola-di-carta-audio.isola-di-carta.workers.dev';
+export const AUDIO_CACHE_NAME = 'isola-audio-pack-v1';
+const MANIFEST_LS_KEY = 'isola_audio_manifest_v24';
 
 export interface VoiceOptionInfo {
   name: string;
   lang: string;
   quality: 'premium' | 'enhanced' | 'standard';
   labelZh: string;
+}
+
+export interface AudioPackMeta {
+  ready: boolean;
+  version: string;
+  engine: string;
+  voiceIt: string;
+  voiceZh: string;
+  itCount: number;
+  zhCount: number;
+}
+
+interface ManifestPayload {
+  version?: string;
+  engine?: string;
+  voiceIt?: string;
+  voiceZh?: string;
+  counts?: { it?: number; zh?: number };
+  keys?: { it?: string[]; zh?: string[] };
 }
 
 interface TtsConfig {
@@ -26,6 +52,12 @@ interface TtsConfig {
   aiTtsModel: string;
   aiTtsVoice: string;
 }
+
+const FEMALE_IT_RE = /federica|isabella|alice|elsa|paola|silvia|giulia|chiara|emma|bianca|sara/;
+const FEMALE_ZH_RE =
+  /xiaoxiao|xiaoyi|tingting|ting-ting|yushu|meijia|lili|sinji|shanshan|yaoyao|huihui/;
+const MALE_OR_NOVELTY_RE =
+  /luca|paolo|cosimo|diego|giorgio|matteo|marco|riccardo|kangkang|yunxi|yunjian|yunyang|eddy|reed|rocko|grandpa|shelley|sandy|grandma|flo|albert|fred|junior|zarvox|whisper|bad|bells|boing|bubbles|cellos|deranged|hysterical|organ|superstar|trinoids|wobble|compact/;
 
 function classifyVoiceQuality(name: string): 'premium' | 'enhanced' | 'standard' {
   const n = name.toLowerCase();
@@ -44,98 +76,30 @@ function scoreVoice(v: SpeechSynthesisVoice, langPrefix: 'it' | 'zh'): number {
   else if (q === 'enhanced') score += 140;
   if (/google/.test(n)) score += 95;
   if (!v.localService) score += 15;
-  if (/compact|fred|albert|junior|bad|whisper|zarvox/.test(n)) score -= 90;
+  if (MALE_OR_NOVELTY_RE.test(n)) score -= 180;
 
   if (langPrefix === 'it') {
-    if (l === 'it-it' || l === 'it_it') score += 20;
-    if (/federica|isabella|emma/.test(n)) score += 60;
-    else if (/elsa|paola|silvia|alice|giulia|chiara/.test(n)) score += 40;
+    if (l === 'it-it' || l === 'it_it') score += 25;
+    if (FEMALE_IT_RE.test(n)) score += 70;
   } else {
     if (l.startsWith('zh-cn') || l.startsWith('zh_cn')) score += 30;
-    if (/xiaoxiao|yushu|tingting|ting-ting|lili|meijia|sinji/.test(n)) score += 55;
+    if (FEMALE_ZH_RE.test(n)) score += 70;
   }
 
   return score;
 }
 
-function cleanSpokenText(raw: string): string {
-  return raw
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
-    .replace(/_+/g, ', ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function splitSpokenClauses(text: string): string[] {
+// Keep full sentences intact; only split very long paragraphs (>180 chars) at sentence punctuation.
+function splitLongSentences(text: string): string[] {
   const cleaned = cleanSpokenText(text);
   if (!cleaned) return [];
+  if (cleaned.length <= 180) return [cleaned];
 
-  // Split gently at sentence endings and narrator colons ("dice:", "esempio:")
-  const rawParts = cleaned
-    .split(/(?<=[.!?…。！？；;])\s+|(?<=\bdice:|\besempio:)\s+/i)
+  const parts = cleaned
+    .split(/(?<=[.!?…。！？])\s+/)
     .map((s) => s.trim())
     .filter(Boolean);
-
-  // Split extra-long clauses (>48 chars) at commas so pacing breathes naturally
-  const result: string[] = [];
-  for (const part of rawParts) {
-    if (part.length > 48 && /[,，]/.test(part)) {
-      const subParts = part
-        .split(/(?<=[,，])\s*/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-      for (const sp of subParts) {
-        result.push(sp);
-      }
-    } else {
-      result.push(part);
-    }
-  }
-  return result.length > 0 ? result : [cleaned];
-}
-
-function computeClauseProsody(
-  clause: string,
-  baseRate: number,
-  tone: SpeakTone
-): { pitch: number; rate: number; pauseAfterMs: number } {
-  const trimmed = clause.trim();
-  const endsQuestion = /[?？]$/.test(trimmed);
-  const endsExclaim = /[!！]$/.test(trimmed);
-  const endsSoftPause = /[,，:：]$/.test(trimmed);
-
-  let pitch = 1.04;
-  let rateMul = 1.0;
-  let pauseAfterMs = 210;
-
-  if (tone === 'cheerful') {
-    pitch = 1.09;
-    rateMul = 1.04;
-    pauseAfterMs = 190;
-  } else if (tone === 'gentle') {
-    pitch = 1.02;
-    rateMul = 0.94;
-    pauseAfterMs = 230;
-  } else if (tone === 'story') {
-    pitch = 1.03;
-    rateMul = 0.97;
-    pauseAfterMs = 230;
-  }
-
-  if (endsQuestion) {
-    pitch = Math.min(1.13, pitch + 0.05);
-    rateMul *= 0.98;
-    pauseAfterMs = 240;
-  } else if (endsExclaim) {
-    pitch = Math.min(1.14, pitch + 0.05);
-    rateMul *= 1.03;
-    pauseAfterMs = 200;
-  } else if (endsSoftPause) {
-    pauseAfterMs = 135;
-  }
-
-  const rate = Math.min(1.06, Math.max(0.72, baseRate * rateMul));
-  return { pitch, rate, pauseAfterMs };
+  return parts.length > 0 ? parts : [cleaned];
 }
 
 function hashText(str: string): string {
@@ -175,9 +139,23 @@ class TtsService {
   private pauseTimer: number | null = null;
   private watchdogTimer: number | null = null;
 
+  private itKeys = new Set<string>();
+  private zhKeys = new Set<string>();
+  private manifestLoaded = false;
+  private manifestPromise: Promise<void> | null = null;
+  private packMeta: AudioPackMeta = {
+    ready: false,
+    version: '',
+    engine: 'kokoro-82m',
+    voiceIt: 'if_sara',
+    voiceZh: 'zf_001',
+    itCount: 0,
+    zhCount: 0,
+  };
+
   private config: TtsConfig = {
     rate: 0.88,
-    voiceEngine: 'browser',
+    voiceEngine: 'neural_pack',
     aiTtsApiUrl: 'https://api.openai.com/v1/audio/speech',
     aiTtsApiKey: '',
     aiTtsModel: 'gpt-4o-mini-tts',
@@ -185,10 +163,15 @@ class TtsService {
   };
 
   public init(): void {
-    if (this.initialized || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    if (this.initialized || typeof window === 'undefined') {
       return;
     }
     this.initialized = true;
+    this.hydrateManifestFromStorage();
+
+    if (!('speechSynthesis' in window)) {
+      return;
+    }
 
     const loadVoices = () => {
       const voices = window.speechSynthesis.getVoices();
@@ -200,6 +183,10 @@ class TtsService {
           .sort((a, b) => scoreVoice(b, prefix) - scoreVoice(a, prefix))
           .map((v) => {
             const quality = classifyVoiceQuality(v.name);
+            const isFemalePreferred =
+              prefix === 'it'
+                ? FEMALE_IT_RE.test(v.name.toLowerCase())
+                : FEMALE_ZH_RE.test(v.name.toLowerCase());
             const tag =
               quality === 'premium'
                 ? '✨ 超清拟人'
@@ -207,6 +194,8 @@ class TtsService {
                 ? '✨ 高清增强'
                 : /google/i.test(v.name)
                 ? '✨ 自然音色'
+                : isFemalePreferred
+                ? '女声'
                 : '基础音色';
             return {
               name: v.name,
@@ -224,14 +213,91 @@ class TtsService {
     window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
   }
 
+  private applyManifestPayload(data: ManifestPayload): void {
+    const itArr = Array.isArray(data.keys?.it) ? data.keys!.it! : [];
+    const zhArr = Array.isArray(data.keys?.zh) ? data.keys!.zh! : [];
+    if (itArr.length === 0 && zhArr.length === 0) return;
+
+    this.itKeys = new Set(itArr);
+    this.zhKeys = new Set(zhArr);
+    this.manifestLoaded = true;
+    this.packMeta = {
+      ready: true,
+      version: data.version ?? 'v24-kokoro-w1',
+      engine: data.engine ?? 'kokoro-82m',
+      voiceIt: data.voiceIt ?? 'if_sara',
+      voiceZh: data.voiceZh ?? 'zf_001',
+      itCount: data.counts?.it ?? itArr.length,
+      zhCount: data.counts?.zh ?? zhArr.length,
+    };
+  }
+
+  private hydrateManifestFromStorage(): void {
+    try {
+      const raw = window.localStorage.getItem(MANIFEST_LS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as ManifestPayload;
+      this.applyManifestPayload(parsed);
+    } catch {
+      // ignore corrupted storage entry
+    }
+  }
+
+  public preloadManifest(): Promise<void> {
+    this.init();
+    return this.ensureManifestLoaded();
+  }
+
+  private ensureManifestLoaded(): Promise<void> {
+    if (typeof window === 'undefined') return Promise.resolve();
+    if (!this.manifestPromise) {
+      this.manifestPromise = (async () => {
+        try {
+          const controller = new AbortController();
+          const timer = window.setTimeout(() => controller.abort(), 5000);
+          const res = await fetch(`${DEFAULT_AUDIO_PACK_BASE_URL}/manifest.json`, {
+            signal: controller.signal,
+          });
+          window.clearTimeout(timer);
+          if (!res.ok) return;
+          const data = (await res.json()) as ManifestPayload;
+          this.applyManifestPayload(data);
+          try {
+            window.localStorage.setItem(MANIFEST_LS_KEY, JSON.stringify(data));
+          } catch {
+            // ignore quota limits
+          }
+        } catch {
+          // keep hydrated offline manifest if available
+        }
+      })();
+    }
+    return this.manifestPromise;
+  }
+
+  public hasAudioClip(lang: 'it' | 'zh', rawText: string): boolean {
+    const cleaned = cleanSpokenText(rawText);
+    if (!cleaned) return false;
+    const key = ttsClipKey(lang, cleaned);
+    return lang === 'it' ? this.itKeys.has(key) : this.zhKeys.has(key);
+  }
+
+  public getAudioPackMeta(): AudioPackMeta {
+    return { ...this.packMeta };
+  }
+
   public setRate(rate: 0.78 | 0.88): void {
     this.config.rate = rate;
+  }
+
+  public getPlaybackMultiplier(): number {
+    return this.config.rate === 0.78 ? 0.85 : 1.0;
   }
 
   public configure(settings: ParentSettings): void {
     this.config = {
       rate: settings.ttsRate ?? 0.88,
-      voiceEngine: settings.voiceEngine ?? 'browser',
+      voiceEngine: settings.voiceEngine ?? 'neural_pack',
       preferredItVoiceName: settings.preferredItVoiceName,
       preferredZhVoiceName: settings.preferredZhVoiceName,
       aiTtsApiUrl: settings.aiTtsApiUrl?.trim() || 'https://api.openai.com/v1/audio/speech',
@@ -279,11 +345,23 @@ class TtsService {
   }
 
   public speakItalian(text: string, onEnd?: () => void, tone: SpeakTone = 'warm'): void {
-    void this.speakWithLanguage(text, 'it', tone, onEnd);
+    this.speakItalianSequence([text], onEnd, tone);
   }
 
   public speakChinese(text: string, onEnd?: () => void, tone: SpeakTone = 'gentle'): void {
-    void this.speakWithLanguage(text, 'zh', tone, onEnd);
+    this.speakChineseSequence([text], onEnd, tone);
+  }
+
+  public speakItalianSequence(texts: string[], onEnd?: () => void, tone: SpeakTone = 'warm'): void {
+    void this.speakSequenceWithLanguage(texts, 'it', tone, onEnd);
+  }
+
+  public speakChineseSequence(
+    texts: string[],
+    onEnd?: () => void,
+    tone: SpeakTone = 'gentle'
+  ): void {
+    void this.speakSequenceWithLanguage(texts, 'zh', tone, onEnd);
   }
 
   public testVoice(lang: 'it' | 'zh', onEnd?: () => void): void {
@@ -302,19 +380,52 @@ class TtsService {
     }
   }
 
-  private async speakWithLanguage(
-    text: string,
+  private async speakSequenceWithLanguage(
+    texts: string[],
     lang: 'it' | 'zh',
     tone: SpeakTone,
     onEnd?: () => void
   ): Promise<void> {
     this.stop();
     const myGen = this.generation;
-    const cleaned = cleanSpokenText(text);
-    if (!cleaned) {
+    const segments = texts.map((t) => cleanSpokenText(t)).filter(Boolean);
+    if (segments.length === 0) {
       onEnd?.();
       return;
     }
+
+    const playAt = (idx: number) => {
+      if (myGen !== this.generation) return;
+      if (idx >= segments.length) {
+        onEnd?.();
+        return;
+      }
+
+      const next = () => {
+        if (myGen !== this.generation) return;
+        if (idx + 1 >= segments.length) {
+          onEnd?.();
+          return;
+        }
+        this.pauseTimer = window.setTimeout(() => {
+          playAt(idx + 1);
+        }, 200);
+      };
+
+      void this.speakSingleSegment(segments[idx], lang, tone, myGen, next);
+    };
+
+    playAt(0);
+  }
+
+  private async speakSingleSegment(
+    cleaned: string,
+    lang: 'it' | 'zh',
+    tone: SpeakTone,
+    myGen: number,
+    onEnd?: () => void
+  ): Promise<void> {
+    if (myGen !== this.generation) return;
 
     if (this.config.voiceEngine === 'openai_compatible' && this.config.aiTtsApiKey) {
       const playedAi = await this.trySpeakViaAiNeural(cleaned, lang, tone, myGen, onEnd);
@@ -323,7 +434,91 @@ class TtsService {
       }
     }
 
-    this.speakViaBrowserProsody(cleaned, lang, tone, myGen, onEnd);
+    if (this.config.voiceEngine === 'neural_pack') {
+      const playedPack = await this.trySpeakViaNeuralPack(cleaned, lang, myGen, onEnd);
+      if (playedPack || myGen !== this.generation) {
+        return;
+      }
+    }
+
+    this.speakViaBrowserProsody(cleaned, lang, myGen, onEnd);
+  }
+
+  private async trySpeakViaNeuralPack(
+    cleanedText: string,
+    lang: 'it' | 'zh',
+    myGen: number,
+    onEnd?: () => void
+  ): Promise<boolean> {
+    if (typeof window === 'undefined') return false;
+
+    const key = ttsClipKey(lang, cleanedText);
+    const url = `${DEFAULT_AUDIO_PACK_BASE_URL}/${lang}/${key}.mp3`;
+    const playbackRate = this.getPlaybackMultiplier();
+
+    // 1. Check Cache API first (instant 0ms offline hit!)
+    try {
+      if ('caches' in window) {
+        const cache = await window.caches.open(AUDIO_CACHE_NAME);
+        const cached = await cache.match(url);
+        if (myGen !== this.generation) return false;
+        if (cached && cached.ok) {
+          const blob = await cached.blob();
+          if (myGen !== this.generation || blob.size < 256) return false;
+          await audioEngine.playVoiceMedia(blob, playbackRate, onEnd);
+          return true;
+        }
+      }
+    } catch {
+      // fall through to network
+    }
+
+    // 2. Ensure manifest loaded (cap wait at 1800ms so slow network never stalls playback)
+    if (!this.manifestLoaded) {
+      await Promise.race([
+        this.ensureManifestLoaded(),
+        new Promise<void>((resolve) => window.setTimeout(resolve, 1800)),
+      ]);
+      if (myGen !== this.generation) return false;
+    }
+
+    // 3. Skip network completely when manifest confirms clip isn't in pack yet (zero 404s)
+    const keySet = lang === 'it' ? this.itKeys : this.zhKeys;
+    if (this.manifestLoaded && !keySet.has(key)) {
+      return false;
+    }
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      return false;
+    }
+
+    try {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 6500);
+      const res = await fetch(url, { signal: controller.signal });
+      window.clearTimeout(timeoutId);
+
+      if (!res.ok || myGen !== this.generation) {
+        return false;
+      }
+
+      if ('caches' in window) {
+        const clone = res.clone();
+        void window.caches
+          .open(AUDIO_CACHE_NAME)
+          .then((c) => c.put(url, clone))
+          .catch(() => undefined);
+      }
+
+      const blob = await res.blob();
+      if (myGen !== this.generation || blob.size < 256) {
+        return false;
+      }
+      await audioEngine.playVoiceMedia(blob, playbackRate, onEnd);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private async trySpeakViaAiNeural(
@@ -410,7 +605,6 @@ class TtsService {
   private speakViaBrowserProsody(
     cleanedText: string,
     lang: 'it' | 'zh',
-    tone: SpeakTone,
     myGen: number,
     onEnd?: () => void
   ): void {
@@ -419,28 +613,27 @@ class TtsService {
       return;
     }
 
-    const clauses = splitSpokenClauses(cleanedText);
-    if (clauses.length === 0) {
+    const sentences = splitLongSentences(cleanedText);
+    if (sentences.length === 0) {
       onEnd?.();
       return;
     }
 
     const voice = this.resolveBrowserVoice(lang);
     const bcp47 = voice?.lang || (lang === 'it' ? 'it-IT' : 'zh-CN');
+    const rate = this.config.rate === 0.78 ? 0.85 : 0.96;
     audioEngine.setSpeechDucking(true);
 
     const speakChunk = (idx: number) => {
       if (myGen !== this.generation) return;
-      if (idx >= clauses.length) {
+      if (idx >= sentences.length) {
         this.clearTimers();
         audioEngine.setSpeechDucking(false);
         onEnd?.();
         return;
       }
 
-      const clause = clauses[idx];
-      const { pitch, rate, pauseAfterMs } = computeClauseProsody(clause, this.config.rate, tone);
-
+      const chunk = sentences[idx];
       let settled = false;
       const advance = () => {
         if (settled) return;
@@ -448,21 +641,21 @@ class TtsService {
         this.clearTimers();
         if (myGen !== this.generation) return;
 
-        if (idx + 1 >= clauses.length) {
+        if (idx + 1 >= sentences.length) {
           audioEngine.setSpeechDucking(false);
           onEnd?.();
         } else {
           this.pauseTimer = window.setTimeout(() => {
             speakChunk(idx + 1);
-          }, pauseAfterMs);
+          }, 160);
         }
       };
 
       try {
-        const utterance = new SpeechSynthesisUtterance(clause);
+        const utterance = new SpeechSynthesisUtterance(chunk);
         utterance.lang = bcp47;
         utterance.rate = rate;
-        utterance.pitch = pitch;
+        utterance.pitch = 1.0;
         if (voice) {
           utterance.voice = voice;
         }
@@ -470,7 +663,7 @@ class TtsService {
         utterance.onerror = advance;
 
         // Safety watchdog in case iPad Safari drops an utterance onend callback
-        this.watchdogTimer = window.setTimeout(advance, Math.max(4500, clause.length * 170));
+        this.watchdogTimer = window.setTimeout(advance, Math.max(4500, chunk.length * 165));
         window.speechSynthesis.speak(utterance);
       } catch {
         advance();
