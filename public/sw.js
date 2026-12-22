@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isola-di-carta-v24';
+const CACHE_NAME = 'isola-di-carta-v25';
 const PRESERVED_CACHES = new Set([CACHE_NAME, 'isola-audio-pack-v1']);
 const APP_SHELL = [
   './',

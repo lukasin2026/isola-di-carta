@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CompanionBar } from './components/CompanionBar';
+import { DeviceAccessGate } from './components/DeviceAccessGate';
 import type { CompanionMood } from './components/PieghettaAvatar';
 import { FaroGame } from './components/FaroGame';
 import { FumettiGame } from './components/FumettiGame';
@@ -32,6 +33,11 @@ import { audioEngine } from './services/audioEngine';
 import { driveSyncService } from './services/driveSyncService';
 import { DEFAULT_PROFILE, DEFAULT_SETTINGS, DEFAULT_STUDIO, storageService } from './services/storageService';
 import { ttsService } from './services/ttsService';
+import {
+  getLocalDeviceAccessState,
+  hasLegacyLocalAudioManifest,
+  setLocalDeviceAccessState,
+} from './utils/deviceAccess';
 import type {
   AttemptRecord,
   CustomQuestPack,
@@ -71,6 +77,8 @@ export function App() {
   const hasNotifiedSessionStartRef = useRef<boolean>(false);
 
   const [ready, setReady] = useState(false);
+  const [deviceAuthorized, setDeviceAuthorized] = useState(false);
+  const mountedRef = useRef(true);
   const [screen, setScreen] = useState<Screen>({ view: 'roadmap' });
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [settings, setSettings] = useState<ParentSettings>(DEFAULT_SETTINGS);
@@ -179,126 +187,193 @@ export function App() {
     catalogRef.current = questCatalog;
   }, [questCatalog]);
 
+  const initializeAuthorizedApp = useCallback(async () => {
+    const [p, st, stud, att, sess, vc, packs, q, seen, bgmMigrated] = await Promise.all([
+      storageService.getProfile(),
+      storageService.getSettings(),
+      storageService.getStudioState(),
+      storageService.getAttempts(),
+      storageService.getSessions(),
+      storageService.getVoiceClips(),
+      storageService.getCustomPacks(),
+      storageService.getSyncQueue(),
+      storageService.getSeenRuleKinds(),
+      storageService.getBgmAutoEnabledV4(),
+    ]);
+    if (!mountedRef.current) return;
+
+    const pairedSettings = driveSyncService.applyPairingHashIfPresent(st);
+    let activeSettings = pairedSettings ?? st;
+    if (!bgmMigrated) {
+      activeSettings = {
+        ...activeSettings,
+        bgmEnabled: true,
+        bgmVolume: activeSettings.bgmVolume ?? 'soft',
+      };
+      await storageService.saveSettings(activeSettings);
+      await storageService.setBgmAutoEnabledV4(true);
+    } else if (pairedSettings) {
+      await storageService.saveSettings(activeSettings);
+    }
+    if (!mountedRef.current) return;
+
+    const voiceMigratedV24 = await storageService.getVoiceEngineMigratedV24();
+    if (!voiceMigratedV24) {
+      if ((activeSettings.voiceEngine ?? 'browser') === 'browser') {
+        activeSettings = { ...activeSettings, voiceEngine: 'neural_pack' };
+        await storageService.saveSettings(activeSettings);
+      }
+      await storageService.setVoiceEngineMigratedV24(true);
+    }
+
+    ttsService.init();
+    ttsService.configure(activeSettings);
+    void ttsService.preloadManifest();
+    audioEngine.setBgmVolume(activeSettings.bgmVolume ?? 'soft');
+
+    const activePacks = packs.filter((pack) => !isRetiredCustomPack(pack));
+    const staleRetiredPacks = packs.filter((pack) => isRetiredCustomPack(pack));
+    for (const stale of staleRetiredPacks) {
+      void storageService.deleteCustomPack(stale.packId);
+    }
+
+    let latestCompletedIds = p.completedQuestIds;
+    const merged = mergeQuests(activePacks);
+
+    setProfile(p);
+    setSettings(activeSettings);
+    setStudioState(stud);
+    setAttempts(att);
+    setSessions(sess);
+    setVoiceClips(vc);
+    setCustomPacks(activePacks);
+    setPendingSyncCount(q.length);
+    setSeenRuleKinds(seen);
+    setDeviceAuthorized(true);
+    setReady(true);
+
+    const startupCatalog: QuestCatalogItem[] = merged.map((item) => ({
+      id: item.id,
+      module: item.module,
+      subSkill: item.subSkill,
+      level: item.level,
+      schoolSubject: item.schoolSubject,
+      titleIt: item.titleIt,
+      titleZh: item.titleZh,
+    }));
+
+    // Sync pending queue, custom packs, and cloud completion progress silently
+    if (activeSettings.appsScriptUrl && activeSettings.syncToken) {
+      void driveSyncService.flushQueue(activeSettings, startupCatalog).then(async () => {
+        const nextQueue = await storageService.getSyncQueue();
+        if (mountedRef.current) setPendingSyncCount(nextQueue.length);
+      });
+      void driveSyncService.pullCustomPacks(activeSettings).then(async (res) => {
+        if ((res.ok || (res.packsLoaded ?? 0) > 0) && mountedRef.current) {
+          const refreshed = await storageService.getCustomPacks();
+          if (mountedRef.current) {
+            setCustomPacks(refreshed.filter((pack) => !isRetiredCustomPack(pack)));
+          }
+        }
+      });
+      void driveSyncService.pullCloudProgress(activeSettings).then(async (cloud) => {
+        if (!mountedRef.current || !cloud.ok || cloud.completedQuestIds.length === 0) return;
+        const localSet = new Set(latestCompletedIds);
+        const hasNewFromCloud = cloud.completedQuestIds.some((id) => !localSet.has(id));
+        if (!hasNewFromCloud) return;
+
+        const currentProfile = await storageService.getProfile();
+        const unioned = Array.from(
+          new Set([...currentProfile.completedQuestIds, ...cloud.completedQuestIds])
+        );
+        latestCompletedIds = unioned;
+        const updatedProfile: UserProfile = {
+          ...currentProfile,
+          completedQuestIds: unioned,
+          totalQuestsCompleted: Math.max(currentProfile.totalQuestsCompleted, unioned.length),
+        };
+        await storageService.saveProfile(updatedProfile);
+        if (mountedRef.current) setProfile(updatedProfile);
+      });
+    }
+  }, []);
+
   useEffect(() => {
-    let cancelled = false;
+    mountedRef.current = true;
     const initTs = Date.now();
     sessionStartRef.current = initTs;
     lastPlayActivityAtRef.current = initTs;
 
-    async function loadInitialState() {
-      const [p, st, stud, att, sess, vc, packs, q, seen, bgmMigrated] = await Promise.all([
-        storageService.getProfile(),
-        storageService.getSettings(),
-        storageService.getStudioState(),
-        storageService.getAttempts(),
-        storageService.getSessions(),
-        storageService.getVoiceClips(),
-        storageService.getCustomPacks(),
-        storageService.getSyncQueue(),
-        storageService.getSeenRuleKinds(),
-        storageService.getBgmAutoEnabledV4(),
-      ]);
-      if (cancelled) return;
+    async function checkDeviceAndBoot() {
+      const [kvAccessState, bgmMigrated, voiceMigratedV24, p, st, att, sess, seen] =
+        await Promise.all([
+          storageService.getDeviceAccessState(),
+          storageService.getBgmAutoEnabledV4(),
+          storageService.getVoiceEngineMigratedV24(),
+          storageService.getProfile(),
+          storageService.getSettings(),
+          storageService.getAttempts(),
+          storageService.getSessions(),
+          storageService.getSeenRuleKinds(),
+        ]);
+      if (!mountedRef.current) return;
 
-      const pairedSettings = driveSyncService.applyPairingHashIfPresent(st);
-      let activeSettings = pairedSettings ?? st;
-      if (!bgmMigrated) {
-        activeSettings = {
-          ...activeSettings,
-          bgmEnabled: true,
-          bgmVolume: activeSettings.bgmVolume ?? 'soft',
-        };
-        await storageService.saveSettings(activeSettings);
-        await storageService.setBgmAutoEnabledV4(true);
-      } else if (pairedSettings) {
-        await storageService.saveSettings(activeSettings);
+      const lsAccessState = getLocalDeviceAccessState();
+      if (kvAccessState === 'locked' || lsAccessState === 'locked') {
+        setDeviceAuthorized(false);
+        setReady(true);
+        return;
       }
-      if (cancelled) return;
 
-      const voiceMigratedV24 = await storageService.getVoiceEngineMigratedV24();
-      if (!voiceMigratedV24) {
-        if ((activeSettings.voiceEngine ?? 'browser') === 'browser') {
-          activeSettings = { ...activeSettings, voiceEngine: 'neural_pack' };
-          await storageService.saveSettings(activeSettings);
+      const isTrustedExistingDevice =
+        kvAccessState === 'granted' ||
+        lsAccessState === 'granted' ||
+        hasLegacyLocalAudioManifest() ||
+        bgmMigrated ||
+        voiceMigratedV24 ||
+        Boolean(st.appsScriptUrl?.trim() || st.syncToken?.trim()) ||
+        att.length > 0 ||
+        sess.length > 0 ||
+        p.completedQuestIds.length > 0 ||
+        seen.length > 0;
+
+      if (isTrustedExistingDevice) {
+        if (kvAccessState !== 'granted') {
+          await storageService.setDeviceAccessState('granted');
         }
-        await storageService.setVoiceEngineMigratedV24(true);
+        setLocalDeviceAccessState('granted');
+        await initializeAuthorizedApp();
+        return;
       }
 
-      ttsService.init();
-      ttsService.configure(activeSettings);
-      void ttsService.preloadManifest();
-      audioEngine.setBgmVolume(activeSettings.bgmVolume ?? 'soft');
-
-      const activePacks = packs.filter((pack) => !isRetiredCustomPack(pack));
-      const staleRetiredPacks = packs.filter((pack) => isRetiredCustomPack(pack));
-      for (const stale of staleRetiredPacks) {
-        void storageService.deleteCustomPack(stale.packId);
-      }
-
-      let latestCompletedIds = p.completedQuestIds;
-      const merged = mergeQuests(activePacks);
-
-      setProfile(p);
-      setSettings(activeSettings);
-      setStudioState(stud);
-      setAttempts(att);
-      setSessions(sess);
-      setVoiceClips(vc);
-      setCustomPacks(activePacks);
-      setPendingSyncCount(q.length);
-      setSeenRuleKinds(seen);
+      // Brand-new device: stay locked without running migrations, pairing, manifest fetch, or sync
+      setDeviceAuthorized(false);
       setReady(true);
-
-      const startupCatalog: QuestCatalogItem[] = merged.map((item) => ({
-        id: item.id,
-        module: item.module,
-        subSkill: item.subSkill,
-        level: item.level,
-        schoolSubject: item.schoolSubject,
-        titleIt: item.titleIt,
-        titleZh: item.titleZh,
-      }));
-
-      // Sync pending queue, custom packs, and cloud completion progress silently
-      if (activeSettings.appsScriptUrl && activeSettings.syncToken) {
-        void driveSyncService.flushQueue(activeSettings, startupCatalog).then(async () => {
-          const nextQueue = await storageService.getSyncQueue();
-          if (!cancelled) setPendingSyncCount(nextQueue.length);
-        });
-        void driveSyncService.pullCustomPacks(activeSettings).then(async (res) => {
-          if ((res.ok || (res.packsLoaded ?? 0) > 0) && !cancelled) {
-            const refreshed = await storageService.getCustomPacks();
-            if (!cancelled) {
-              setCustomPacks(refreshed.filter((pack) => !isRetiredCustomPack(pack)));
-            }
-          }
-        });
-        void driveSyncService.pullCloudProgress(activeSettings).then(async (cloud) => {
-          if (cancelled || !cloud.ok || cloud.completedQuestIds.length === 0) return;
-          const localSet = new Set(latestCompletedIds);
-          const hasNewFromCloud = cloud.completedQuestIds.some((id) => !localSet.has(id));
-          if (!hasNewFromCloud) return;
-
-          const currentProfile = await storageService.getProfile();
-          const unioned = Array.from(
-            new Set([...currentProfile.completedQuestIds, ...cloud.completedQuestIds])
-          );
-          latestCompletedIds = unioned;
-          const updatedProfile: UserProfile = {
-            ...currentProfile,
-            completedQuestIds: unioned,
-            totalQuestsCompleted: Math.max(currentProfile.totalQuestsCompleted, unioned.length),
-          };
-          await storageService.saveProfile(updatedProfile);
-          if (!cancelled) setProfile(updatedProfile);
-        });
-      }
     }
 
-    void loadInitialState();
+    void checkDeviceAndBoot();
     return () => {
-      cancelled = true;
+      mountedRef.current = false;
     };
+  }, [initializeAuthorizedApp]);
+
+  const handleDeviceUnlocked = useCallback(async () => {
+    await storageService.setDeviceAccessState('granted');
+    setLocalDeviceAccessState('granted');
+    setReady(false);
+    await initializeAuthorizedApp();
+  }, [initializeAuthorizedApp]);
+
+  const handleLockDevice = useCallback(async () => {
+    ttsService.stop();
+    audioEngine.setBgmEnabled(false);
+    setBgmPlaying(false);
+    await storageService.setDeviceAccessState('locked');
+    setLocalDeviceAccessState('locked');
+    setShowParentGate(false);
+    setActiveDrawer(null);
+    setScreen({ view: 'roadmap' });
+    setDeviceAuthorized(false);
   }, []);
 
   const recordPlayActivity = useCallback(
@@ -781,6 +856,10 @@ export function App() {
     );
   }
 
+  if (!deviceAuthorized) {
+    return <DeviceAccessGate onUnlocked={handleDeviceUnlocked} />;
+  }
+
   const isWorld3d = screen.view === 'roadmap' || screen.view === 'plaza';
   const isQuestStage = screen.view === 'quest';
 
@@ -1018,6 +1097,7 @@ export function App() {
             setPendingSyncCount(q.length);
             setSeenRuleKinds(seen);
           }}
+          onLockDevice={() => void handleLockDevice()}
           onBack={returnFromUtility}
         />
       )}

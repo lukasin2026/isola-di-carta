@@ -45,6 +45,7 @@ interface ParentDashboardProps {
   onToggleDemoMode: () => void;
   onSaveSettings: (next: ParentSettings) => Promise<void>;
   onRefreshData: () => Promise<void>;
+  onLockDevice?: () => void;
   onBack: () => void;
 }
 
@@ -144,6 +145,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   onToggleDemoMode,
   onSaveSettings,
   onRefreshData,
+  onLockDevice,
   onBack,
 }) => {
   const [activeTab, setActiveTab] = useState<TabId>('overview');
@@ -955,7 +957,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               </div>
             </div>
 
-            <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-paper)' }}>
+            <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-paper)', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="btn btn--soft btn--sm"
@@ -967,6 +969,15 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               >
                 🗑️ 清空本地所有学习数据
               </button>
+              {onLockDevice && (
+                <button
+                  type="button"
+                  className="btn btn--soft btn--sm"
+                  onClick={onLockDevice}
+                >
+                  🔒 锁定本设备
+                </button>
+              )}
             </div>
           </div>
 

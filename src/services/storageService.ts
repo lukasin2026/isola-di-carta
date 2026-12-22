@@ -181,6 +181,9 @@ export const storageService = {
   getBgmAutoEnabledV4: () => getKv<boolean>('bgmAutoEnabledV4', false),
   setBgmAutoEnabledV4: (done: boolean) => setKv('bgmAutoEnabledV4', done),
 
+  getDeviceAccessState: () => getKv<'granted' | 'locked' | null>('deviceAccessStateV1', null),
+  setDeviceAccessState: (state: 'granted' | 'locked') => setKv('deviceAccessStateV1', state),
+
   getStudioState: () => getKv<StudioCanvasState>('studioCanvas', DEFAULT_STUDIO),
   saveStudioState: (state: StudioCanvasState) => setKv('studioCanvas', state),
 
